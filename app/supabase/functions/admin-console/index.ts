@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     const { data: authData } = await userClient.auth.getUser();
     if (!authData.user) return response({ error: "Nao autenticado" }, 401);
 
-    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const admin = createClient(url, (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!);
     const { data: platformAdmin } = await admin
       .from("platform_admins")
       .select("role, ativo")

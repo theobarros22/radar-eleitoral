@@ -38,3 +38,18 @@ verify_jwt = true
 
 [functions.radar-command-router]
 verify_jwt = true
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = true
+
+[functions.admin-console]
+verify_jwt = true
+
+[functions.criar-campanha]
+verify_jwt = true
+
+[functions.processar-social-analytics]
+verify_jwt = true

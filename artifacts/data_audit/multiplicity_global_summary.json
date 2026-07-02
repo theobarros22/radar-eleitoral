@@ -1,0 +1,12 @@
+{
+  "particoes": 14,
+  "grupos_totais": 3360221,
+  "hist_global": {
+    "1": 0,
+    "2": 3356503,
+    "3": 0,
+    ">3": 3718
+  },
+  "divergentes_totais": 3718,
+  "uniform_duplication_global": false
+}

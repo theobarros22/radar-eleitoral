@@ -1,0 +1,11 @@
+﻿Iniciado em 2026-07-01 22:55:28
+=== RJ 2022 Deputado Federal ===
+{"uf": "RJ", "ano": 2022, "cargo": "Deputado Federal", "linhas_agregadas": 2760, "municipios": 92, "soma_votos": 8333977, "checksum": "1b8c6db172bc6072d6b5768c8d396ba4f6e363b694f1d67cef2a0efaf2ec2686", "modo": "commit"}
+{"ok": true, "run_id": "2db717a6-f042-45c3-a903-7d932c6345b5", "upserts": 2760}
+=== RJ 2022 Deputado Estadual ===
+{"uf": "RJ", "ano": 2022, "cargo": "Deputado Estadual", "linhas_agregadas": 2852, "municipios": 92, "soma_votos": 8067389, "checksum": "ea1f34632425f0a1dfb8ebf33fe92229a7cb44ea7aae4112e6bbff8cc1bfa6f9", "modo": "commit"}
+{"ok": true, "run_id": "34b21a68-124e-4e81-a697-e518ac913d28", "upserts": 2852}
+=== RJ 2024 Vereador ===
+{"uf": "RJ", "ano": 2024, "cargo": "Vereador", "linhas_agregadas": 1317, "municipios": 92, "soma_votos": 8395523, "checksum": "f306296927b54fb1d44c7b4a46e4831f3eb589d7b21e5f326fb416e7c24b6d4b", "modo": "commit"}
+{"ok": true, "run_id": "2dc73a92-8809-4c6c-a862-ff4e3a35a580", "upserts": 1317}
+Concluido em 2026-07-01 22:58:57

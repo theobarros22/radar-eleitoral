@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auditoria e Telemetria Operacional | ESTRATÉGIA ELEITORAL v4.0</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        .terminal-glow {
+            text-shadow: 0 0 8px rgba(91, 168, 160, 0.4);
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(91, 168, 160, 0.05);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        .live-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .3; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-high": "#272b2c",
+                      "surface-container-lowest": "#0b0f10",
+                      "data-blue": "#2D9CDB",
+                      "alert-critical": "#E6534A",
+                      "primary-fixed-dim": "#87d4cb",
+                      "primary-container": "#5ba8a0",
+                      "outline": "#889391",
+                      "on-surface": "#e0e3e4",
+                      "on-tertiary": "#00344e",
+                      "tertiary": "#8ccdff",
+                      "inverse-on-surface": "#2d3132",
+                      "on-surface-variant": "#bec9c6",
+                      "secondary-fixed": "#ffdad6",
+                      "on-primary-container": "#003a36",
+                      "on-error-container": "#ffdad6",
+                      "background": "#101415",
+                      "on-background": "#e0e3e4",
+                      "tertiary-fixed-dim": "#8ccdff",
+                      "error": "#ffb4ab",
+                      "on-primary": "#003733",
+                      "on-tertiary-fixed": "#001e2f",
+                      "surface": "#101415",
+                      "primary-fixed": "#a3f1e8",
+                      "inverse-surface": "#e0e3e4",
+                      "error-container": "#93000a",
+                      "on-secondary-fixed-variant": "#8e1114",
+                      "intel-teal": "#5BA8A0",
+                      "tertiary-fixed": "#cae6ff",
+                      "surface-tint": "#87d4cb",
+                      "on-secondary": "#690006",
+                      "on-primary-fixed-variant": "#00504b",
+                      "secondary": "#ffb4ab",
+                      "on-primary-fixed": "#00201d",
+                      "on-tertiary-container": "#003652",
+                      "on-secondary-container": "#ff9f95",
+                      "secondary-container": "#921416",
+                      "surface-container-low": "#181c1d",
+                      "surface-variant": "#313536",
+                      "surface-container": "#1c2021",
+                      "surface-border": "#1B4D5C",
+                      "tertiary-container": "#38a3e3",
+                      "inverse-primary": "#0e6a63",
+                      "primary": "#87d4cb",
+                      "surface-subtle": "#141A1C",
+                      "on-error": "#690005",
+                      "surface-bright": "#363a3b",
+                      "secondary-fixed-dim": "#ffb4ab",
+                      "surface-container-highest": "#313536",
+                      "outline-variant": "#3f4947",
+                      "on-secondary-fixed": "#410002",
+                      "on-tertiary-fixed-variant": "#004b6f",
+                      "surface-dim": "#101415"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "panel-gap": "1px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "32px",
+                      "base": "4px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter"],
+                      "headline-md-mobile": ["Inter"],
+                      "data-mono-sm": ["JetBrains Mono"],
+                      "label-caps": ["JetBrains Mono"],
+                      "headline-md": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "data-mono-lg": ["JetBrains Mono"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-intel-teal/30">
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center px-margin-desktop w-full sticky top-0 z-50 bg-surface-container-low border-b border-surface-border h-16">
+<div class="font-label-caps text-label-caps text-intel-teal tracking-widest uppercase">
+            ESTRATÉGIA ELEITORAL v4.0
+        </div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container-high px-4 py-1.5 border border-surface-border flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-intel-teal live-pulse"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal uppercase">Live Ops Terminal</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded">
+<span class="material-symbols-outlined">notifications_active</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+<button class="bg-secondary-container text-on-secondary-container px-4 py-1.5 font-label-caps text-label-caps hover:brightness-110 active:scale-95 transition-all">
+                    DEPLOY ALERT
+                </button>
+</div>
+</div>
+</header>
+<div class="flex h-[calc(100vh-64px)] overflow-hidden">
+<!-- Side Navigation Bar -->
+<aside class="w-[320px] h-full border-r border-surface-border bg-surface-container-lowest flex flex-col py-6 shrink-0">
+<div class="px-6 mb-8">
+<div class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">STRATEGIC HUB</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant mt-1">V4.0 ANALYTICS</div>
+</div>
+<nav class="flex-1 overflow-y-auto">
+<!-- Nav items based on JSON mapping -->
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">War Room</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">Executive Dashboard</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-caps text-label-caps">Opportunity Map</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-caps text-label-caps">Territory Ranking</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">biotech</span>
+<span class="font-label-caps text-label-caps">Candidate DNA</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-label-caps text-label-caps">Competition Radar</span>
+</a>
+<div class="h-px bg-surface-border my-2 mx-4 opacity-50"></div>
+<a class="bg-primary-container text-on-primary-container border-l-4 border-primary px-4 py-3 flex items-center gap-3 active:translate-x-1" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-label-caps text-label-caps">Audit &amp; Telemetry</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 hover:bg-surface-container-high active:translate-x-1" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+</nav>
+<div class="mt-auto px-6 pt-4 border-t border-surface-border/30">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">System Integrity</span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">99.8%</span>
+</div>
+<div class="w-full bg-surface-container-high h-1">
+<div class="bg-intel-teal h-full w-[99.8%]"></div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto bg-background relative flex flex-col">
+<div class="scanline"></div>
+<!-- Terminal Header -->
+<div class="p-margin-desktop">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface uppercase tracking-tighter">Auditoria e Telemetria Operacional</h1>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant flex items-center gap-2 mt-2">
+<span class="material-symbols-outlined text-intel-teal text-[18px]">terminal</span>
+                            ROOT@SYSTEM-ALPHA-V4: /VAR/LOG/TELEMETRY_STREAMING_LIVE
+                        </p>
+</div>
+<div class="grid grid-cols-2 md:flex gap-px bg-surface-border p-px border border-surface-border">
+<div class="bg-surface-subtle p-4 min-w-[140px]">
+<div class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">UPTIME</div>
+<div class="font-data-mono-lg text-data-mono-lg text-intel-teal mt-1">142:12:05</div>
+</div>
+<div class="bg-surface-subtle p-4 min-w-[140px]">
+<div class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">INTEGRITY</div>
+<div class="font-data-mono-lg text-data-mono-lg text-intel-teal mt-1">99.82%</div>
+</div>
+</div>
+</div>
+<!-- Filters & Control Row -->
+<div class="flex flex-wrap items-center gap-4 mb-6">
+<div class="flex-1 min-w-[300px] relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-lowest border border-surface-border pl-10 pr-4 py-2 font-data-mono-sm text-data-mono-sm focus:border-intel-teal focus:ring-0 text-on-surface" placeholder="FILTER LOGS BY USER, ACTION OR VERSION..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="bg-surface-container-high border border-surface-border px-4 py-2 font-label-caps text-label-caps text-on-surface hover:border-intel-teal transition-all">
+                            EXPORT CSV
+                        </button>
+<button class="bg-surface-container-high border border-surface-border px-4 py-2 font-label-caps text-label-caps text-on-surface hover:border-intel-teal transition-all">
+                            LIVE PAUSE
+                        </button>
+</div>
+</div>
+<!-- Main Terminal View -->
+<div class="border border-surface-border bg-surface-container-lowest overflow-hidden">
+<!-- Column Headers -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-3 bg-surface-container-low border-b border-surface-border font-label-caps text-label-caps text-intel-teal">
+<div>LEVEL</div>
+<div>TIMESTAMP</div>
+<div>EVENT &amp; DETAILS</div>
+<div>USER</div>
+<div>VERSION</div>
+</div>
+<!-- Timeline Content -->
+<div class="flex flex-col divide-y divide-surface-border/30">
+<!-- Event 1: Critical -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-alert-critical shadow-[0_0_8px_#E6534A]"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-alert-critical font-bold">CRITICAL</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 14:02:11</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">Budget Change Unauthorized Attempt</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: SET_BUDGET_CEILING | Result: BLOCKED | Value Attempt: R$ 5.000.000,00</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">SYS_BOT_A2</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.1-b</div>
+</div>
+<!-- Event 2: Info -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal shadow-[0_0_8px_#5BA8A0]"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">INFO</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 13:58:45</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">IA Recommendation Generated</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: GEN_STRATEGY_MAP | Result: SUCCESS | Model: TACTICAL_NEURAL_V2</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">C.MORAES</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.0-f</div>
+</div>
+<!-- Event 3: Warning -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#8ccdff]"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-tertiary">WARNING</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 13:45:02</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">Media Export Latency</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: EXPORT_RENDER_HD | Result: COMPLETED_SLOW | Time: 45.2s</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">L.SILVA</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.0-f</div>
+</div>
+<!-- Event 4: Info -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">INFO</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 13:30:19</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">Campaign Creation</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: NEW_OBJ_CAMPAIGN | Result: SUCCESS | ID: CAMP_ZN_2024</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">R.FERNANDES</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.0-f</div>
+</div>
+<!-- Event 5: Info -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">INFO</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 13:28:10</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">User Login</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: AUTH_LOGIN | Result: GRANTED | IP: 192.168.10.45</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">R.FERNANDES</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.0-f</div>
+</div>
+<!-- Event 6: Info -->
+<div class="grid grid-cols-[100px_180px_1fr_120px_120px] gap-4 px-6 py-4 items-center hover:bg-intel-teal/[0.03] group transition-all">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal"></span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">INFO</span>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">2023-10-24 13:15:00</div>
+<div class="flex flex-col gap-1">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface font-bold uppercase">Status Change: Regional</div>
+<div class="font-data-mono-sm text-on-surface-variant text-[13px]">Action: UPDATE_MAP_STATUS | Result: SUCCESS | State: CRITICAL_ZONE_A</div>
+</div>
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface">SYSTEM_AUTO</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal">v4.0.0-f</div>
+</div>
+</div>
+<!-- Footer of Terminal -->
+<div class="p-4 bg-surface-container-lowest border-t border-surface-border flex justify-between items-center">
+<div class="font-data-mono-sm text-data-mono-sm text-on-surface-variant/50">
+                            --- END OF CURRENT BUFFER [OFFSET 0x44F2] ---
+                        </div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Memory Usage:</span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">3.4 GB / 16.0 GB</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">DB Latency:</span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">12ms</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Dashboard Stats Sidebar Overlay-style -->
+<div class="p-margin-desktop pt-0 grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<div class="bg-surface-subtle border border-surface-border p-6 relative group overflow-hidden">
+<div class="absolute inset-0 bg-intel-teal/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="font-label-caps text-label-caps text-intel-teal mb-4 uppercase">Integridade Global</div>
+<div class="flex items-end gap-3">
+<div class="font-display-lg text-display-lg terminal-glow">99.8%</div>
+<div class="font-data-mono-sm text-data-mono-sm text-intel-teal mb-2">+0.02%</div>
+</div>
+<div class="mt-4 flex gap-1 h-2">
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal"></div>
+<div class="flex-1 bg-intel-teal/20"></div>
+</div>
+</div>
+<div class="bg-surface-subtle border border-surface-border p-6 relative group overflow-hidden">
+<div class="absolute inset-0 bg-tertiary/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="font-label-caps text-label-caps text-tertiary mb-4 uppercase">Volume de Eventos (24h)</div>
+<div class="flex items-end gap-3">
+<div class="font-display-lg text-display-lg text-on-surface">14.2k</div>
+<div class="font-data-mono-sm text-data-mono-sm text-tertiary mb-2">STABLE</div>
+</div>
+<div class="mt-4 flex items-end gap-1 h-8">
+<div class="w-full bg-tertiary/20 h-1/2"></div>
+<div class="w-full bg-tertiary/40 h-3/4"></div>
+<div class="w-full bg-tertiary h-full"></div>
+<div class="w-full bg-tertiary/60 h-2/3"></div>
+<div class="w-full bg-tertiary/80 h-4/5"></div>
+<div class="w-full bg-tertiary h-full"></div>
+</div>
+</div>
+<div class="bg-surface-subtle border border-surface-border p-6 relative group overflow-hidden">
+<div class="absolute inset-0 bg-alert-critical/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="font-label-caps text-label-caps text-alert-critical mb-4 uppercase">Alertas Críticos</div>
+<div class="flex items-end gap-3">
+<div class="font-display-lg text-display-lg text-alert-critical">03</div>
+<div class="font-data-mono-sm text-data-mono-sm text-alert-critical mb-2">ATTENTION</div>
+</div>
+<div class="mt-4 text-on-surface-variant font-data-mono-sm text-[12px]">
+                        Ultima ocorrência: 0h 12m atrás
+                    </div>
+</div>
+</div>
+<footer class="mt-auto p-margin-desktop border-t border-surface-border/20 flex justify-between items-center text-on-surface-variant/40 font-data-mono-sm text-[10px]">
+<div>© 2023 INTEL-COMMAND SOLUTIONS. ALL RIGHTS RESERVED.</div>
+<div class="flex gap-4">
+<span>LATENCY: 14MS</span>
+<span>SERVER: SA-EAST-1</span>
+<span>ENCRYPTION: AES-256-GCM</span>
+</div>
+</footer>
+</main>
+</div>
+<!-- Floating Action Element for Live Operations -->
+<div class="fixed bottom-8 right-8 z-[100] group">
+<div class="absolute inset-0 bg-intel-teal rounded-full blur-xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+<button class="relative bg-intel-teal text-background w-14 h-14 flex items-center justify-center rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined font-bold">terminal</span>
+<div class="absolute -top-1 -right-1 w-4 h-4 bg-alert-critical rounded-full border-2 border-background live-pulse"></div>
+</button>
+</div>
+<script>
+        // Micro-interactions for terminal-like text generation effect or timestamp updates
+        const updateTimestamps = () => {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0];
+            // Simulate live data update in console-like feel
+            console.log(`[SYS_MONITOR] Heartbeat at ${timeString}`);
+        };
+
+        // Run every minute
+        setInterval(updateTimestamps, 60000);
+
+        // Hover effect for table rows to enhance "scanning" feel
+        document.querySelectorAll('.grid.items-center').forEach(row => {
+            row.addEventListener('mouseenter', () => {
+                row.style.cursor = 'crosshair';
+            });
+        });
+    </script>
+</body></html>

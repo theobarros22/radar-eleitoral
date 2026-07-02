@@ -1,0 +1,16 @@
+# Protecao contra deploy acidental da raiz.
+# Somente o frontend em app/ pode ser enviado para a Vercel.
+*
+!app/
+!app/**
+!vercel.json
+
+# Nunca subir env, scripts operacionais e artefatos para o build da Vercel.
+app/.env*
+app/scripts/
+app/supabase/
+app/dist/
+app/artifacts/
+app/*.log
+app/test_*
+app/*.zip

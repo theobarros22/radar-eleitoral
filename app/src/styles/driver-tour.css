@@ -1,0 +1,116 @@
+/* ===== DRIVER.JS - RADAR ELEITORAL DARK THEME ===== */
+
+.driver-overlay {
+  background: rgba(5, 5, 5, 0.88) !important;
+}
+
+.driver-popover {
+  background: #0E0E0E !important;
+  border: 1px solid rgba(88, 255, 58, 0.25) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 24px rgba(88, 255, 58, 0.08), 0 4px 32px rgba(0,0,0,0.8) !important;
+  color: #E8E8E8 !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  padding: 20px !important;
+  min-width: 280px !important;
+  max-width: 340px !important;
+}
+
+.driver-popover-title {
+  color: #58FF3A !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  margin-bottom: 8px !important;
+  font-family: inherit !important;
+}
+
+.driver-popover-description {
+  color: #A8A8A8 !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  font-family: inherit !important;
+}
+
+.driver-popover-progress-text {
+  color: rgba(88, 255, 58, 0.5) !important;
+  font-size: 9px !important;
+  font-family: inherit !important;
+  letter-spacing: 0.08em !important;
+}
+
+.driver-popover-footer {
+  margin-top: 16px !important;
+  border-top: 1px solid rgba(255,255,255,0.05) !important;
+  padding-top: 14px !important;
+}
+
+.driver-popover-next-btn {
+  background: #58FF3A !important;
+  color: #050505 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  padding: 6px 14px !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+}
+
+.driver-popover-next-btn:hover {
+  background: #7fff60 !important;
+  box-shadow: 0 0 12px rgba(88, 255, 58, 0.4) !important;
+}
+
+.driver-popover-prev-btn {
+  background: transparent !important;
+  border: 1px solid rgba(88, 255, 58, 0.25) !important;
+  border-radius: 0 !important;
+  color: #58FF3A !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  padding: 6px 14px !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+}
+
+.driver-popover-prev-btn:hover {
+  background: rgba(88, 255, 58, 0.08) !important;
+}
+
+.driver-popover-close-btn {
+  color: rgba(255,255,255,0.2) !important;
+  font-size: 18px !important;
+  top: 10px !important;
+  right: 12px !important;
+}
+
+.driver-popover-close-btn:hover {
+  color: rgba(255,255,255,0.6) !important;
+}
+
+.driver-popover-arrow-side-left .driver-popover-arrow {
+  border-right-color: rgba(88, 255, 58, 0.25) !important;
+}
+.driver-popover-arrow-side-right .driver-popover-arrow {
+  border-left-color: rgba(88, 255, 58, 0.25) !important;
+}
+.driver-popover-arrow-side-top .driver-popover-arrow {
+  border-bottom-color: rgba(88, 255, 58, 0.25) !important;
+}
+.driver-popover-arrow-side-bottom .driver-popover-arrow {
+  border-top-color: rgba(88, 255, 58, 0.25) !important;
+}
+
+/* Highlight do elemento */
+.driver-highlighted-element {
+  outline: 1px solid rgba(88, 255, 58, 0.5) !important;
+  box-shadow: 0 0 16px rgba(88, 255, 58, 0.15) !important;
+}

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ESTRATÉGIA ELEITORAL v4.0 | Inteligência de Audiência</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid #1B4D5C;
+        }
+        .data-grid-line {
+            background-image: linear-gradient(to right, #1B4D5C 1px, transparent 1px), linear-gradient(to bottom, #1B4D5C 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "primary-fixed": "#a3f1e8",
+                "on-background": "#e0e3e4",
+                "on-surface": "#e0e3e4",
+                "secondary-fixed-dim": "#ffb4ab",
+                "primary-fixed-dim": "#87d4cb",
+                "data-blue": "#2D9CDB",
+                "on-tertiary-container": "#003652",
+                "on-secondary-fixed": "#410002",
+                "tertiary-fixed-dim": "#8ccdff",
+                "secondary-container": "#921416",
+                "on-primary": "#003733",
+                "tertiary-fixed": "#cae6ff",
+                "surface-border": "#1B4D5C",
+                "on-tertiary-fixed": "#001e2f",
+                "on-surface-variant": "#bec9c6",
+                "tertiary": "#8ccdff",
+                "surface-variant": "#313536",
+                "inverse-on-surface": "#2d3132",
+                "on-secondary": "#690006",
+                "on-primary-fixed": "#00201d",
+                "error-container": "#93000a",
+                "surface-container-highest": "#313536",
+                "on-primary-fixed-variant": "#00504b",
+                "inverse-surface": "#e0e3e4",
+                "surface-container": "#1c2021",
+                "on-error": "#690005",
+                "surface-container-low": "#181c1d",
+                "tertiary-container": "#38a3e3",
+                "surface-subtle": "#141A1C",
+                "background": "#101415",
+                "surface-tint": "#87d4cb",
+                "on-tertiary": "#00344e",
+                "on-error-container": "#ffdad6",
+                "alert-critical": "#E6534A",
+                "secondary": "#ffb4ab",
+                "surface-container-high": "#272b2c",
+                "outline-variant": "#3f4947",
+                "primary": "#87d4cb",
+                "surface-bright": "#363a3b",
+                "on-secondary-container": "#ff9f95",
+                "on-primary-container": "#003a36",
+                "surface-dim": "#101415",
+                "on-tertiary-fixed-variant": "#004b6f",
+                "primary-container": "#5ba8a0",
+                "surface-container-lowest": "#0b0f10",
+                "on-secondary-fixed-variant": "#8e1114",
+                "inverse-primary": "#0e6a63",
+                "intel-teal": "#5BA8A0",
+                "secondary-fixed": "#ffdad6",
+                "outline": "#889391",
+                "surface": "#101415",
+                "error": "#ffb4ab"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+              },
+              "spacing": {
+                "gutter": "16px",
+                "margin-mobile": "16px",
+                "base": "4px",
+                "panel-gap": "1px",
+                "margin-desktop": "32px"
+              },
+              "fontFamily": {
+                "label-caps": ["JetBrains Mono"],
+                "display-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "data-mono-sm": ["JetBrains Mono"],
+                "body-md": ["Inter"],
+                "data-mono-lg": ["JetBrains Mono"],
+                "headline-md-mobile": ["Inter"]
+              },
+              "fontSize": {
+                "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            },
+          }
+        }
+    </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 w-full h-16 bg-surface-container-low border-b border-surface-border flex justify-between items-center px-margin-desktop z-50">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</span>
+<div class="h-6 w-px bg-surface-border mx-2"></div>
+<nav class="hidden md:flex gap-6 items-center font-data-mono-sm text-data-mono-sm">
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">WAR ROOM</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">METRICAS</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">ALERTAS</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary-container text-on-primary-container px-4 py-2 font-label-caps text-label-caps hover:bg-opacity-90 transition-all">GERAR BRIEFING</button>
+<div class="flex items-center gap-3 ml-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">account_balance_wallet</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">history_edu</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">settings_input_component</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center border border-primary overflow-hidden">
+<img alt="Avatar do Consultor Estratégico" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfkf_bzSQz5QI6G6kKhWKj2UsqBeOa0i4ccAanG3qOtxyexp3RMyPDDyEn07JRbf_TTHXVvZojkbXhMwAbwOdMbZGP5bLE6B6ujZV7sK31YHP97a8XJe-8-iqpZR9ml60rBfY31Wpl4Qqz9TQ3-o6eXNh5wW5pfvYNBwfUKS9Jt72Ptzl3dbrUo_Nn59H52Z2OgnbMBHVs2wqpFaZ92t3S300zsY8umiZcJbCyA_qVM6qeEzz48VWfR7uBiO_AdnhGyN4sSH5dnhCY"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex h-screen pt-16">
+<!-- Sidebar Navigation -->
+<aside class="w-[320px] bg-surface border-r border-surface-border flex flex-col h-full z-40 overflow-y-auto">
+<div class="p-6 border-b border-surface-border">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 bg-primary/20 flex items-center justify-center border border-primary">
+<span class="material-symbols-outlined text-primary">security</span>
+</div>
+<div>
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold">CAMPANHA MAJORITÁRIA</h2>
+<p class="font-label-caps text-[10px] text-on-surface-variant">GO/BR - ORÇAMENTO: R$ 12.4M</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4 font-label-caps text-label-caps">
+<!-- Navigation Items from JSON -->
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">security</span> War Room
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span> Dashboard Executivo
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">map</span> Mapa de Oportunidades
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">leaderboard</span> Ranking de Territórios
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">fingerprint</span> DNA do Candidato
+                </a>
+<!-- NEW ITEM: Inteligência de Audiência -->
+<a class="bg-primary-container/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">groups_2</span> Inteligência de Audiência
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">compare_arrows</span> Match Territorial
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">radar</span> Radar de Concorrência
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">factory</span> Central de Produção
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">speed</span> Central de Execução
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">campaign</span> Centro de Mídia
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">gavel</span> Compliance
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">description</span> Relatórios Auditáveis
+                </a>
+<a class="px-4 py-3 flex items-center gap-3 text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">settings</span> Configurações
+                </a>
+</nav>
+<div class="p-4 mt-auto space-y-2">
+<button class="w-full bg-intel-teal text-background py-3 font-label-caps text-label-caps font-bold hover:brightness-110 transition-all">ENVIAR PARA PRODUÇÃO</button>
+<div class="flex border-t border-surface-border pt-4">
+<div class="w-1/2 flex items-center justify-center gap-2 text-on-surface-variant hover:text-primary cursor-pointer text-label-caps font-label-caps">
+<span class="material-symbols-outlined text-sm">psychology</span> IA
+                    </div>
+<div class="w-px h-6 bg-surface-border"></div>
+<div class="w-1/2 flex items-center justify-center gap-2 text-on-surface-variant hover:text-primary cursor-pointer text-label-caps font-label-caps">
+<span class="material-symbols-outlined text-sm">help_outline</span> Suporte
+                    </div>
+</div>
+</div>
+</aside>
+<!-- Main Dashboard Content -->
+<main class="flex-1 overflow-y-auto bg-surface-container-lowest p-6 custom-scroll">
+<!-- Page Header Area -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-display-lg text-display-lg font-bold text-on-surface uppercase">Inteligência de Audiência</h1>
+<div class="flex items-center gap-4 mt-1 font-data-mono-sm text-data-mono-sm text-primary">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> TRANSMISSÃO EM TEMPO REAL</span>
+<span class="text-on-surface-variant">ÚLTIMA ATUALIZAÇÃO: 14:32:01 - 22/10/2023</span>
+</div>
+</div>
+<div class="flex gap-2">
+<div class="bg-surface-subtle border border-surface-border px-4 py-2 flex items-center gap-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TIMELINE:</span>
+<div class="flex gap-2">
+<button class="px-2 py-1 text-[10px] font-bold border border-primary text-primary">24H</button>
+<button class="px-2 py-1 text-[10px] font-bold border border-surface-border text-on-surface-variant">7D</button>
+<button class="px-2 py-1 text-[10px] font-bold border border-surface-border text-on-surface-variant">30D</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 1: Visão Geral (Strategic KPIs) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-panel-gap bg-surface-border mb-8 border border-surface-border">
+<!-- KPI Card -->
+<div class="bg-surface-subtle p-4 relative group">
+<div class="flex justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">SEGUIDORES TOTAIS</span>
+<span class="material-symbols-outlined text-primary text-sm">trending_up</span>
+</div>
+<div class="font-data-mono-lg text-display-lg text-primary">1.24M</div>
+<div class="mt-2 flex items-center gap-2">
+<span class="text-[10px] font-data-mono-sm text-intel-teal">+12.4K</span>
+<div class="h-[2px] flex-1 bg-surface-container-highest">
+<div class="h-full bg-primary w-3/4"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-subtle p-4">
+<div class="flex justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">ALCANCE ACUMULADO</span>
+<span class="material-symbols-outlined text-primary text-sm">share</span>
+</div>
+<div class="font-data-mono-lg text-display-lg text-on-surface">8.92M</div>
+<div class="mt-2 text-[10px] font-data-mono-sm text-intel-teal">CRESCIMENTO 14% ESTA SEMANA</div>
+</div>
+<div class="bg-surface-subtle p-4">
+<div class="flex justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">ENGAGEMENT RATE</span>
+<span class="material-symbols-outlined text-primary text-sm">bolt</span>
+</div>
+<div class="font-data-mono-lg text-display-lg text-on-surface">4.82%</div>
+<div class="mt-2 text-[10px] font-data-mono-sm text-on-surface-variant">AVG. INDÚSTRIA: 2.1%</div>
+</div>
+<div class="bg-surface-subtle p-4">
+<div class="flex justify-between mb-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">MENÇÕES ESPONTÂNEAS</span>
+<span class="material-symbols-outlined text-secondary text-sm">emergency</span>
+</div>
+<div class="font-data-mono-lg text-display-lg text-secondary">2.1K</div>
+<div class="mt-2 text-[10px] font-data-mono-sm text-secondary">ALERTA DE SENTIMENTO: NEUTRO</div>
+</div>
+</div>
+<!-- Main Data Canvas -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- SECTION 2 & 6: Demografia & Saúde Digital -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<!-- Saúde Digital Panel -->
+<div class="glass-panel p-6 flex flex-col justify-between h-[320px]">
+<div class="flex justify-between">
+<h3 class="font-label-caps text-label-caps text-primary">SCORE DE SAÚDE DIGITAL</h3>
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">REF: DASH_V4</span>
+</div>
+<div class="relative flex items-center justify-center py-8">
+<svg class="w-48 h-48 transform -rotate-90">
+<circle class="text-surface-container-highest" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-dasharray="502" stroke-dashoffset="100" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-data-mono-lg text-4xl font-bold text-on-surface">84</span>
+<span class="font-label-caps text-[10px] text-intel-teal">ESTÁVEL</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span>CONSISTÊNCIA</span>
+<span class="text-primary">92%</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span>RETENÇÃO</span>
+<span class="text-primary">76%</span>
+</div>
+</div>
+</div>
+<!-- Demographics Breakdown -->
+<div class="glass-panel p-6">
+<h3 class="font-label-caps text-label-caps text-primary mb-6">DEMOGRAFIA DA AUDIÊNCIA</h3>
+<div class="space-y-6">
+<div>
+<div class="flex justify-between mb-2">
+<span class="font-data-mono-sm text-xs">GÊNERO: FEMININO</span>
+<span class="font-data-mono-sm text-xs">54%</span>
+</div>
+<div class="h-2 bg-surface-container-highest">
+<div class="h-full bg-primary" style="width: 54%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-2">
+<span class="font-data-mono-sm text-xs">FAIXA: 18-34 ANOS</span>
+<span class="font-data-mono-sm text-xs">68%</span>
+</div>
+<div class="h-2 bg-surface-container-highest">
+<div class="h-full bg-secondary" style="width: 68%"></div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-4">
+<div class="bg-surface-container p-2 text-center">
+<div class="text-[10px] font-label-caps text-on-surface-variant">IG</div>
+<div class="text-xs font-data-mono-sm text-primary">Jovem</div>
+</div>
+<div class="bg-surface-container p-2 text-center">
+<div class="text-[10px] font-label-caps text-on-surface-variant">FB</div>
+<div class="text-xs font-data-mono-sm text-primary">45+</div>
+</div>
+<div class="bg-surface-container p-2 text-center">
+<div class="text-[10px] font-label-caps text-on-surface-variant">TT</div>
+<div class="text-xs font-data-mono-sm text-primary">Z-Gen</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 3 & 5: Mapa e Temas -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-gutter">
+<!-- Geographic Map / Digital vs Physical -->
+<div class="glass-panel flex-1 min-h-[400px] relative overflow-hidden">
+<div class="absolute top-6 left-6 z-10">
+<h3 class="font-label-caps text-label-caps text-primary">DISTRIBUIÇÃO GEOGRÁFICA vs. IMPACTO DIGITAL</h3>
+<p class="font-data-mono-sm text-[10px] text-on-surface-variant uppercase">Camada: Calor de Audiência Digital</p>
+</div>
+<div class="absolute top-6 right-6 z-10 flex flex-col gap-2">
+<div class="bg-surface p-2 border border-surface-border flex items-center gap-2">
+<div class="w-3 h-3 bg-primary"></div>
+<span class="text-[10px] font-label-caps">FORTE PRESENÇA</span>
+</div>
+<div class="bg-surface p-2 border border-surface-border flex items-center gap-2">
+<div class="w-3 h-3 bg-secondary"></div>
+<span class="text-[10px] font-label-caps">OPORTUNIDADE</span>
+</div>
+</div>
+<!-- Simulated Map Area -->
+<div class="w-full h-full bg-surface-container-lowest data-grid-line opacity-30"></div>
+<img class="absolute inset-0 w-full h-full object-cover mix-blend-overlay grayscale contrast-125" data-alt="A highly technical satellite-style map of a metropolitan region showing heat map overlays in vibrant teal and orange indicating high audience density areas. The visual style is clinical and analytical, reminiscent of military intelligence software with glowing grid lines and data point clusters in a deep dark theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClGKVlsuIuizsyBYJAR9NCwkpFcKme0t-QEHEciENFD5g_znxztHzYu-nJTwDsSiJTTGT0Vg-Lbpha9I1aqIK55fzyDB8fruOg2xU8xglkb-izIBbP2r1SqvcoRzdzWXNJZkSNybIHNNtfa-yLrWh08x7anmS8lIz73ZrzXNMiEolapqGgb0yS4IzydZE8toWLi7KfocBbBAo3YVMQkSh6RbTzTareExHSak0MLMrkvNW3N65-Hk0dIhhqezxCmDhQ69Cba5BLmqXx"/>
+<!-- Data Overlays on Map -->
+<div class="absolute bottom-6 left-6 right-6 flex justify-between items-end pointer-events-none">
+<div class="bg-surface/80 backdrop-blur-md p-4 border border-primary w-64 pointer-events-auto">
+<div class="font-label-caps text-[10px] text-primary mb-2">OPORTUNIDADE DE EXPANSÃO</div>
+<div class="flex justify-between items-center mb-1">
+<span class="text-xs">São José dos Campos</span>
+<span class="text-secondary font-data-mono-sm text-xs">+18%</span>
+</div>
+<p class="text-[10px] text-on-surface-variant">Alta circulação física com baixo engajamento digital segmentado.</p>
+</div>
+<div class="flex flex-col gap-2">
+<button class="bg-surface-container hover:bg-primary/20 p-2 border border-surface-border pointer-events-auto">
+<span class="material-symbols-outlined text-primary">add</span>
+</button>
+<button class="bg-surface-container hover:bg-primary/20 p-2 border border-surface-border pointer-events-auto">
+<span class="material-symbols-outlined text-primary">remove</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Themes Ranking -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter h-[200px]">
+<div class="glass-panel p-4 overflow-y-auto">
+<h3 class="font-label-caps text-label-caps text-primary mb-4">TOP TEMAS (ENGAGEMENT)</h3>
+<table class="w-full text-left font-data-mono-sm">
+<thead class="border-b border-surface-border">
+<tr class="text-[10px] text-on-surface-variant">
+<th class="pb-2">TEMA</th>
+<th class="pb-2 text-right">VOLUME</th>
+<th class="pb-2 text-right">SHARE</th>
+</tr>
+</thead>
+<tbody class="text-xs">
+<tr class="border-b border-surface-border/20 hover:bg-surface-container-high cursor-default">
+<td class="py-2">Segurança Pública</td>
+<td class="py-2 text-right text-primary">42.5K</td>
+<td class="py-2 text-right">38%</td>
+</tr>
+<tr class="border-b border-surface-border/20 hover:bg-surface-container-high cursor-default">
+<td class="py-2">Saúde Coletiva</td>
+<td class="py-2 text-right text-primary">28.1K</td>
+<td class="py-2 text-right">25%</td>
+</tr>
+<tr class="hover:bg-surface-container-high cursor-default">
+<td class="py-2">Economia Local</td>
+<td class="py-2 text-right text-primary">15.9K</td>
+<td class="py-2 text-right">14%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="glass-panel p-4 flex flex-col justify-center items-center text-center">
+<span class="material-symbols-outlined text-secondary text-4xl mb-2">emergency_home</span>
+<h4 class="font-label-caps text-xs text-secondary">LACUNA DE AUDIÊNCIA</h4>
+<p class="text-xs text-on-surface-variant mt-1">O tema 'Educação Técnica' possui alta demanda latente mas baixa produção atual.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 4: Melhor Performance -->
+<div class="mt-8">
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-label-caps text-label-caps text-primary">RECURSOS DE ALTA PERFORMANCE (MÍDIA)</h2>
+<button class="flex items-center gap-2 text-primary font-label-caps text-[10px] hover:underline">VER TODOS OS ATIVOS <span class="material-symbols-outlined text-sm">arrow_forward</span></button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+<!-- Media Card -->
+<div class="glass-panel overflow-hidden group">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A cinematic documentary-style thumbnail showing a candidate engaging with a diverse crowd of supporters in a modern urban park at sunset. The lighting is golden and high-contrast, framed with technical UI elements in the corners showing viewership counts and engagement spikes in glowing teal typography. Dark, professional election intelligence vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4BKf4wW9SERHWn9ABXIga3cuajyYOoAHWn8x19TqNsX88dRHtfe0dTtgZ6vCTMDrbolvd_MkwB1uHa28ZWhKohNGzI9aQxbGIkZZOUiD6RRxoccobJ_8Bk5Dbl4NQxSeePtJZ7MJZg-QWLS3Zd3KasBtHD_hlN2F6ngt2Wvg2qldD8acMYjdfkvkLcffaFt8b5iu2H6v5IGZwB1gbiqPsTbQWBnOz2PWMZJEFbySZfKP6MOY21gKbnj7LO3kOUxgYClMAqQ6ws14j"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+<div class="absolute top-2 right-2 bg-primary text-background px-2 py-1 text-[10px] font-bold">REEL</div>
+</div>
+<div class="p-3">
+<div class="font-data-mono-sm text-[10px] text-primary mb-1">DATA: 21 OUT, 18:00</div>
+<h4 class="text-xs font-bold truncate">Visita ao Hub de Inovação...</h4>
+<div class="flex justify-between mt-3">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">visibility</span>
+<span class="text-[10px] font-data-mono-sm">124K</span>
+</div>
+<div class="flex items-center gap-1 text-intel-teal">
+<span class="material-symbols-outlined text-[14px]">favorite</span>
+<span class="text-[10px] font-data-mono-sm">12K</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Repeat Cards -->
+<div class="glass-panel overflow-hidden group">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A professional social media graphic showing a series of clean data visualizations and bar charts about local economic growth. The design is modern, with dark backgrounds, teal accents, and sleek typography. The mood is confident and evidence-based for an electoral campaign dashboard interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwvOzkJrWgfJ_lwWr4zmoeBODj22mBC0GUSG8NZ2-n70POIePIexZxj2soYM_WHSp0dl_wA82bLEitO1UpfJqYS5-2MY7yHoLgHCKXghkXYkusY0CTHgnhTNVhkI238oVlt1YKQJ01HGOJvU-NvsekNiOw1h3t5iGZhI8SJwXZv_QkqOUS0owBGrB-Imrpxgg3NuGKrbRghNM8icZY8NlAUXuQWvgjhvFz6ky4kMaTezOVurVS7sr85VH4yKytwo0jduLHecnJV_ue"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+<div class="absolute top-2 right-2 bg-primary text-background px-2 py-1 text-[10px] font-bold">CARROSSEL</div>
+</div>
+<div class="p-3">
+<div class="font-data-mono-sm text-[10px] text-primary mb-1">DATA: 20 OUT, 12:30</div>
+<h4 class="text-xs font-bold truncate">5 Metas para a Saúde...</h4>
+<div class="flex justify-between mt-3">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">visibility</span>
+<span class="text-[10px] font-data-mono-sm">89K</span>
+</div>
+<div class="flex items-center gap-1 text-intel-teal">
+<span class="material-symbols-outlined text-[14px]">favorite</span>
+<span class="text-[10px] font-data-mono-sm">9.4K</span>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel overflow-hidden group">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A vertical format video still showing a candidate speaking directly to the camera in a modern studio environment with a dark grey backdrop. Subtle blue rim lighting on the candidate's silhouette. Subtitles are visible in a sleek font. The style is authoritative yet accessible for a high-stakes campaign broadcast." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUju_7ALYN6Uu8s1w0fM-5TLFfPf-HfZooiYJkThYG1BVi7pbgfP4ltIadTfXnSrQ6Y_DvK2DYGLcTS4Y5IWZz93ecP0yXULyjcAsBpiEJHudagDi9xjKPk890-YpEoaK7WV94P7NRbOP9ovFC3Ul818uHOu8U2GKEzbw1zAajtTX8LcCKL2M6KsFgG0s1L_vkameNQjSTiWApG_h8Bj1Fq-2rReaIYBKoWsg1oLuET0OI5FrcrAJAuQ8tlOOkvhurHZkvqyRRzIXu"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+<div class="absolute top-2 right-2 bg-secondary text-background px-2 py-1 text-[10px] font-bold">TIKTOK</div>
+</div>
+<div class="p-3">
+<div class="font-data-mono-sm text-[10px] text-primary mb-1">DATA: 19 OUT, 21:15</div>
+<h4 class="text-xs font-bold truncate">Resposta ao Debate sobre...</h4>
+<div class="flex justify-between mt-3">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">visibility</span>
+<span class="text-[10px] font-data-mono-sm">450K</span>
+</div>
+<div class="flex items-center gap-1 text-intel-teal">
+<span class="material-symbols-outlined text-[14px]">favorite</span>
+<span class="text-[10px] font-data-mono-sm">34K</span>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel overflow-hidden group">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A wide panoramic shot of a major political rally in a city square at night, with thousands of supporters waving flags. The image is processed with high contrast and deep blacks, featuring glowing orange and teal status markers overlaid on key points of the crowd. This illustrates a major campaign event from an analytical perspective." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBb7jmbMgspGH8bTmYYOESRs08Gu7o5EFtUlb6nYF_yXiSEt9icbsCvY9PVWycPzBuF8U7PyulVhipWLGK9W1RlTs_NgH4TBzBpmqUc2f4kHNPsiLojXF7XnX71S2IycnvZvjxtXNhSSoFZsC2SyvyN1B3ugRwoYVSaFuJoKq6T_LjXnf4h0_I36pc2pmRjmu7lLconr70n2dKRJJtzulxfjpVya_c3g7KAUIvZ2MNA3PZFWbxf6J9F1Y9qskJkZ9rIdMbxnYFkMcIM"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60"></div>
+<div class="absolute top-2 right-2 bg-primary text-background px-2 py-1 text-[10px] font-bold">YOUTUBE</div>
+</div>
+<div class="p-3">
+<div class="font-data-mono-sm text-[10px] text-primary mb-1">DATA: 18 OUT, 20:00</div>
+<h4 class="text-xs font-bold truncate">Grande Comício em...</h4>
+<div class="flex justify-between mt-3">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]">visibility</span>
+<span class="text-[10px] font-data-mono-sm">56K</span>
+</div>
+<div class="flex items-center gap-1 text-intel-teal">
+<span class="material-symbols-outlined text-[14px]">favorite</span>
+<span class="text-[10px] font-data-mono-sm">2.1K</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 7: IA Insights Panel (Bottom Float) -->
+<div class="mt-8 glass-panel p-6 border-l-4 border-l-primary relative overflow-hidden">
+<!-- Decorative background for IA -->
+<div class="absolute -right-20 -top-20 opacity-10">
+<span class="material-symbols-outlined text-[200px]">psychology</span>
+</div>
+<div class="flex items-center gap-4 mb-4 relative z-10">
+<div class="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<h3 class="font-label-caps text-label-caps text-primary">IA STRATEGY INSIGHTS</h3>
+<p class="text-[10px] text-on-surface-variant font-data-mono-sm">ALGORITMO VIBRANT_V4.1 ANALISANDO... COMPLETO.</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter relative z-10">
+<div class="bg-surface-container/50 p-4 border border-surface-border">
+<h4 class="font-label-caps text-[10px] text-primary mb-2">LACUNA DETECTADA</h4>
+<p class="text-xs">Baixo engajamento em homens 45-60 anos no setor Norte. Sugestão: Conteúdo sobre 'Segurança no Comércio' em formato Facebook Native.</p>
+</div>
+<div class="bg-surface-container/50 p-4 border border-surface-border">
+<h4 class="font-label-caps text-[10px] text-primary mb-2">PREVISÃO DE VIRALIZAÇÃO</h4>
+<p class="text-xs">Tópico 'Custo de Vida' está em tendência ascendente (+340% em 6h). Otimize o vídeo de resposta do candidato para postagem às 19:30.</p>
+</div>
+<div class="bg-surface-container/50 p-4 border border-surface-border">
+<h4 class="font-label-caps text-[10px] text-primary mb-2">RECOMENDAÇÃO DE MÍDIA</h4>
+<p class="text-xs">Carrosséis com dados estatísticos performaram 3x melhor que vídeos curtos para a pauta 'Saúde'. Repetir formato para 'Saneamento'.</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Side Live Feed (Contextual Side Panel) -->
+<aside class="hidden xl:flex w-[320px] bg-surface/40 backdrop-blur-md border-l border-surface-border flex-col overflow-hidden">
+<div class="p-6 border-b border-surface-border">
+<h3 class="font-label-caps text-label-caps text-primary">LIVE FEED: INTERAÇÕES</h3>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-4">
+<!-- Feed Item -->
+<div class="flex gap-3">
+<div class="w-1 h-full bg-primary self-stretch"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">14:31:02</span>
+<span class="text-[10px] font-bold text-intel-teal">ENGAGEMENT SPIKE</span>
+</div>
+<p class="text-[11px] leading-tight text-on-surface">Post "Segurança" recebeu 400 comentários em < 5 minutos. Viralização em curso.</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-1 h-full bg-secondary self-stretch"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">14:28:45</span>
+<span class="text-[10px] font-bold text-secondary">SENTIMENT ALERT</span>
+</div>
+<p class="text-[11px] leading-tight text-on-surface">Detecção de 12 perfis bots propagando desinformação sobre 'Saúde' no Twitter.</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-1 h-full bg-primary self-stretch opacity-30"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">14:20:10</span>
+<span class="text-[10px] font-bold text-on-surface-variant">NEW FOLLOWERS</span>
+</div>
+<p class="text-[11px] leading-tight text-on-surface-variant">+1.2k novos seguidores originados do compartilhamento orgânico de influencer local.</p>
+</div>
+</div>
+<!-- Simulated data flow noise -->
+<div class="pt-8 opacity-20 font-data-mono-sm text-[8px] space-y-1">
+<p>SYNCING_DATA_NODES: 0x8F92... OK</p>
+<p>API_REQUEST_LIMIT: 82%... OK</p>
+<p>STREAM_ENCRYPTION: AES-256... OK</p>
+<p>GEO_LOC_MAPPING: SJC/CAMPINAS... OK</p>
+</div>
+</div>
+</aside>
+</div>
+<!-- Micro-interaction Script -->
+<script>
+        // Simple interactive effect for KPI cards
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mouseenter', () => {
+                panel.style.borderColor = '#87d4cb';
+                panel.style.transition = 'all 0.3s ease';
+            });
+            panel.addEventListener('mouseleave', () => {
+                panel.style.borderColor = '#1B4D5C';
+            });
+        });
+
+        // Simulating live updates on the health score circle
+        const circle = document.querySelector('circle.text-primary');
+        if (circle) {
+            setInterval(() => {
+                const offset = 100 + Math.random() * 20 - 10;
+                circle.style.strokeDashoffset = offset;
+                circle.style.transition = 'stroke-dashoffset 2s ease-in-out';
+            }, 3000);
+        }
+    </script>
+</body></html>

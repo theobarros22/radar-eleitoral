@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid #1B4D5C;
+        }
+        .glow-border:hover {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 10px rgba(91, 168, 160, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        .radar-grid {
+            background-image: radial-gradient(circle, #1B4D5C 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "on-primary-container": "#003a36",
+                "surface-variant": "#313536",
+                "surface-container": "#1c2021",
+                "surface-bright": "#363a3b",
+                "on-surface": "#e0e3e4",
+                "surface-dim": "#101415",
+                "on-surface-variant": "#bec9c6",
+                "primary-fixed-dim": "#87d4cb",
+                "secondary-container": "#921416",
+                "tertiary-fixed-dim": "#8ccdff",
+                "secondary-fixed": "#ffdad6",
+                "on-primary-fixed": "#00201d",
+                "on-tertiary-container": "#003652",
+                "background": "#101415",
+                "data-blue": "#2D9CDB",
+                "inverse-primary": "#0e6a63",
+                "on-secondary-fixed-variant": "#8e1114",
+                "primary-fixed": "#a3f1e8",
+                "on-secondary": "#690006",
+                "tertiary-container": "#38a3e3",
+                "primary": "#87d4cb",
+                "on-primary": "#003733",
+                "on-tertiary-fixed-variant": "#004b6f",
+                "primary-container": "#5ba8a0",
+                "on-error-container": "#ffdad6",
+                "error": "#ffb4ab",
+                "surface-border": "#1B4D5C",
+                "outline-variant": "#3f4947",
+                "on-tertiary": "#00344e",
+                "on-primary-fixed-variant": "#00504b",
+                "error-container": "#93000a",
+                "on-secondary-container": "#ff9f95",
+                "tertiary": "#8ccdff",
+                "tertiary-fixed": "#cae6ff",
+                "surface-container-lowest": "#0b0f10",
+                "on-error": "#690005",
+                "inverse-on-surface": "#2d3132",
+                "intel-teal": "#5BA8A0",
+                "alert-critical": "#E6534A",
+                "outline": "#889391",
+                "on-tertiary-fixed": "#001e2f",
+                "surface-container-high": "#272b2c",
+                "on-background": "#e0e3e4",
+                "inverse-surface": "#e0e3e4",
+                "surface-subtle": "#141A1C",
+                "on-secondary-fixed": "#410002",
+                "surface-container-low": "#181c1d",
+                "secondary": "#ffb4ab",
+                "secondary-fixed-dim": "#ffb4ab",
+                "surface-container-highest": "#313536",
+                "surface": "#101415",
+                "surface-tint": "#87d4cb"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+              },
+              "spacing": {
+                "margin-mobile": "16px",
+                "gutter": "16px",
+                "margin-desktop": "32px",
+                "base": "4px",
+                "panel-gap": "1px"
+              },
+              "fontFamily": {
+                "data-mono-sm": ["JetBrains Mono"],
+                "data-mono-lg": ["JetBrains Mono"],
+                "body-md": ["Inter"],
+                "label-caps": ["JetBrains Mono"],
+                "display-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "headline-md-mobile": ["Inter"]
+              },
+              "fontSize": {
+                "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md overflow-hidden">
+<!-- TopAppBar Mapping -->
+<header class="bg-surface-container-low dark:bg-surface-container-low flex justify-between items-center w-full px-margin-desktop h-16 z-50 border-b border-surface-border fixed top-0">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-data-mono-sm text-data-mono-sm text-primary border-b-2 border-primary pb-1" href="#">WAR ROOM</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">METRICAS</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">ALERTAS</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-lg font-label-caps text-label-caps hover:bg-primary transition-colors">GERAR BRIEFING</button>
+<div class="flex gap-3 ml-4 border-l border-surface-border pl-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">account_balance_wallet</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">history_edu</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">settings_input_component</span>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary ml-2">
+<img alt="Avatar do Consultor Estratégico" data-alt="Close-up portrait of a professional strategic consultant in a high-tech electoral war room environment. The lighting is cold and clinical with hints of teal and orange reflecting on the subject's face from nearby data monitors. The atmosphere is intense and serious, reflecting the high-stakes nature of modern political strategy. Professional corporate aesthetic with deep dark background tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLirsXQZKPiAlEfUT9MmKJLa6giQ83pGXLyR5gO5f0xjsodvY08dyMqnjuWjDC_wbwZEOiBd4Od5Cs-5l84e_g3Ca4R1p4Af8pEV_U8TcQqo94rw4X1Fs9wlR9Zu-BViAxagxoEOiHvoHbPP7f7CYFG76pq1IoNbX8PO1R2ahKpCKwgsJtm3A0jTk1XOjX-x_eTNF5FSwnlzWuEliIadbEZyypRfnitaS2uyphtaHcF92yIYvXwE7FVG8krhLApHoQTB72sFPsB_8d"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex pt-16 h-screen overflow-hidden">
+<!-- SideNavBar Mapping -->
+<aside class="fixed left-0 top-0 h-full w-[320px] bg-surface dark:bg-surface border-r border-surface-border bg-surface-subtle/80 backdrop-blur-md flex flex-col pt-16 z-40">
+<div class="p-6 border-b border-surface-border">
+<div class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold">CAMPANHA MAJORITÁRIA</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant mt-1 opacity-70">GO/BR - ORÇAMENTO: R$ 12.4M</div>
+</div>
+<nav class="flex-1 overflow-y-auto py-4">
+<div class="bg-primary-container/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer translate-x-1">
+<span class="material-symbols-outlined">security</span>
+<span class="font-label-caps text-label-caps">War Room</span>
+</div>
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">Dashboard Executivo</span>
+</div>
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-caps text-label-caps">Mapa de Oportunidades</span>
+</div>
+<!-- ... other items for brevity, following the same pattern ... -->
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer">
+<span class="material-symbols-outlined">fingerprint</span>
+<span class="font-label-caps text-label-caps">DNA do Candidato</span>
+</div>
+</nav>
+<div class="p-4 bg-surface-container-low border-t border-surface-border">
+<button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-caps text-label-caps hover:bg-primary-container transition-colors mb-4">
+                    ENVIAR PARA PRODUÇÃO
+                </button>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3 px-2 py-1 text-on-surface-variant hover:text-primary cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-sm">psychology</span>
+<span class="font-label-caps text-[10px]">Explicação IA</span>
+</div>
+<div class="flex items-center gap-3 px-2 py-1 text-on-surface-variant hover:text-primary cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-sm">help_outline</span>
+<span class="font-label-caps text-[10px]">Suporte</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[320px] mr-[320px] flex-1 overflow-y-auto p-margin-desktop space-y-gutter relative">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface">Central de Narrativas</h1>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Conversão de dados territoriais em linhas de ataque e defesa.</p>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">Status: Sincronizado</span>
+<div class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></div>
+</div>
+</div>
+<!-- Territory Grid -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Map Overview Component -->
+<div class="col-span-8 glass-panel p-6 rounded-lg relative overflow-hidden h-[400px]">
+<div class="flex justify-between items-center mb-4">
+<span class="font-label-caps text-label-caps text-intel-teal">VISÃO TERRITORIAL: MARICÁ</span>
+<div class="flex gap-2">
+<span class="bg-surface-container px-2 py-1 rounded text-[10px] font-data-mono-sm text-on-surface-variant">DENSIDADE: ALTA</span>
+<span class="bg-surface-container px-2 py-1 rounded text-[10px] font-data-mono-sm text-on-surface-variant">SENTIMENTO: VOLÁTIL</span>
+</div>
+</div>
+<div class="absolute inset-0 z-0 opacity-40 pointer-events-none">
+<img alt="Mapa de Calor Territorial" class="w-full h-full object-cover grayscale brightness-50 contrast-125" data-alt="Satellite thermal map view of a metropolitan area showing heat signatures and data overlays in shades of deep teal and glowing cyan. The map highlights urban density and movement patterns with technical grid lines and coordinate markers. The overall aesthetic is surgical and high-tech, fitting a tactical command center environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnVO2Dir-tD0Pq51gvzvavBWKSSdV0Y4FGYJ46krEo0I3dp2S-ICf9k3I7z6ReWDdCW37FOvQnkJqd-zGa6_F-Cy5UPX5NkkZkIr6g7k-NcRFOgEw24MvPyXlub4ayS6zoNChLdCh_2i6M4NR_aOpVAQ2QpaLKfTi-9U7Mh9n3Gxl1VNSBbKmWN6CBbuhipItPJHS-iWd6SXmtELA5c56u8gyPa2gL_kj2tQdxGeknrVB2hNvo8z9IvOT8uv9ShCOPFsGTEY7lcaQd"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent"></div>
+</div>
+<div class="relative z-10 flex flex-col justify-end h-full pointer-events-none">
+<div class="grid grid-cols-3 gap-4 mb-4">
+<div class="glass-panel p-4 border-l-4 border-intel-teal">
+<div class="text-[10px] font-label-caps text-on-surface-variant">TEMA DOMINANTE</div>
+<div class="text-on-surface font-bold">SEGURANÇA COMUNITÁRIA</div>
+</div>
+<div class="glass-panel p-4 border-l-4 border-alert-critical">
+<div class="text-[10px] font-label-caps text-on-surface-variant">TENSÃO ATUAL</div>
+<div class="text-on-surface font-bold">TRANSPORTE PÚBLICO</div>
+</div>
+<div class="glass-panel p-4 border-l-4 border-data-blue">
+<div class="text-[10px] font-label-caps text-on-surface-variant">OPORTUNIDADE</div>
+<div class="text-on-surface font-bold">PROGRAMAS SOCIAIS</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Radar Chart Component -->
+<div class="col-span-4 glass-panel p-6 rounded-lg flex flex-col justify-between">
+<div class="flex justify-between">
+<span class="font-label-caps text-label-caps text-intel-teal">PILARES DE COMUNICAÇÃO</span>
+<span class="material-symbols-outlined text-on-surface-variant">query_stats</span>
+</div>
+<div class="flex-1 flex items-center justify-center relative py-6">
+<div class="w-48 h-48 rounded-full border border-surface-border radar-grid flex items-center justify-center">
+<!-- SVG Radar Mock -->
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 100 100">
+<polygon fill="rgba(91, 168, 160, 0.4)" points="50,10 85,35 75,75 25,75 15,35" stroke="#5BA8A0" stroke-width="1"></polygon>
+<circle cx="50" cy="50" fill="none" r="40" stroke="#1B4D5C" stroke-dasharray="2 2"></circle>
+<circle cx="50" cy="50" fill="none" r="20" stroke="#1B4D5C" stroke-dasharray="2 2"></circle>
+</svg>
+</div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 text-[9px] font-label-caps text-on-surface-variant">AUTORIDADE</div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[9px] font-label-caps text-on-surface-variant">CUIDADO</div>
+<div class="absolute top-1/2 right-0 -translate-y-1/2 text-[9px] font-label-caps text-on-surface-variant">INOVAÇÃO</div>
+<div class="absolute top-1/2 left-0 -translate-y-1/2 text-[9px] font-label-caps text-on-surface-variant">REVOLTA</div>
+</div>
+<div class="pt-4 border-t border-surface-border">
+<div class="flex justify-between items-center text-[11px] font-data-mono-sm">
+<span class="text-on-surface-variant">CONCORDÂNCIA IA</span>
+<span class="text-intel-teal">94%</span>
+</div>
+<div class="w-full h-1 bg-surface-container mt-2">
+<div class="w-[94%] h-full bg-intel-teal"></div>
+</div>
+</div>
+</div>
+<!-- Strategic Narrative Cards -->
+<div class="col-span-12 grid grid-cols-4 gap-gutter mt-4">
+<!-- Recommended Narrative -->
+<div class="glass-panel p-5 rounded-lg glow-border transition-all">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-intel-teal">record_voice_over</span>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">NARRATIVA RECOMENDADA</h3>
+</div>
+<p class="text-on-surface font-bold leading-tight">"Proteção integral da família e preservação dos valores locais."</p>
+<div class="mt-4 flex gap-2">
+<span class="bg-primary-container/10 border border-primary/30 text-primary text-[10px] px-2 py-0.5 font-data-mono-sm">ALTA CONVERSÃO</span>
+</div>
+</div>
+<!-- Archetype -->
+<div class="glass-panel p-5 rounded-lg glow-border transition-all">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-intel-teal">psychology_alt</span>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">ARQUÉTIPO</h3>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container border border-surface-border flex items-center justify-center">
+<span class="material-symbols-outlined text-intel-teal">shield_with_heart</span>
+</div>
+<div>
+<div class="text-on-surface font-bold">O PROTETOR</div>
+<div class="text-[10px] font-data-mono-sm text-on-surface-variant">Perfil: Empatia &amp; Segurança</div>
+</div>
+</div>
+</div>
+<!-- Tone -->
+<div class="glass-panel p-5 rounded-lg glow-border transition-all">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-intel-teal">settings_voice</span>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">TOM DE COMUNICAÇÃO</h3>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="bg-surface-container-high px-2 py-1 text-[10px] font-data-mono-sm border border-surface-border">SÉRIO</span>
+<span class="bg-surface-container-high px-2 py-1 text-[10px] font-data-mono-sm border border-surface-border">ACOLHEDOR</span>
+<span class="bg-surface-container-high px-2 py-1 text-[10px] font-data-mono-sm border border-surface-border">RESOLUTIVO</span>
+</div>
+</div>
+<!-- Emotion -->
+<div class="glass-panel p-5 rounded-lg glow-border transition-all">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-intel-teal">mood</span>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">EMOÇÃO PREDOMINANTE</h3>
+</div>
+<div class="flex items-end gap-3">
+<div class="text-3xl font-bold text-data-blue">ESPERANÇA</div>
+<div class="text-xs text-on-surface-variant pb-1">Tendência: Estável</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- IA Recommendations Sidebar -->
+<aside class="fixed right-0 top-0 h-full w-[320px] bg-surface dark:bg-surface border-l border-surface-border bg-surface-subtle/80 backdrop-blur-md pt-16 z-40 p-6 flex flex-col gap-6">
+<div>
+<h2 class="font-label-caps text-label-caps text-intel-teal mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">bolt</span> RECOMENDAÇÕES IA
+                </h2>
+<div class="space-y-3">
+<div class="p-4 bg-surface-container-high border border-surface-border rounded-lg relative overflow-hidden group hover:border-intel-teal transition-colors">
+<div class="absolute top-0 right-0 p-1">
+<span class="text-[8px] bg-intel-teal text-on-primary-container px-1 font-bold">PRIORIDADE</span>
+</div>
+<p class="text-sm font-medium mb-2">Contraponto ao boato sobre corte no auxílio-gás.</p>
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-data-mono-sm text-on-surface-variant">URGÊNCIA: ALTA</span>
+<button class="text-intel-teal text-[10px] font-bold">VER DATASET</button>
+</div>
+</div>
+<div class="p-4 bg-surface-container-high border border-surface-border rounded-lg hover:border-intel-teal transition-colors">
+<p class="text-sm font-medium mb-2">Explorar vídeo de depoimento sobre a nova creche municipal.</p>
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-data-mono-sm text-on-surface-variant">TIPO: PROPOSITIVO</span>
+<button class="text-intel-teal text-[10px] font-bold">ADOTAR</button>
+</div>
+</div>
+</div>
+</div>
+<div>
+<h2 class="font-label-caps text-label-caps text-intel-teal mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">dynamic_feed</span> FORMATOS SUGERIDOS
+                </h2>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3 bg-surface-container-low border border-surface-border rounded flex flex-col items-center gap-2 hover:bg-surface-container-high cursor-pointer transition-all">
+<span class="material-symbols-outlined text-on-surface-variant">movie</span>
+<span class="text-[10px] font-label-caps">REELS</span>
+</div>
+<div class="p-3 bg-surface-container-low border border-surface-border rounded flex flex-col items-center gap-2 hover:bg-surface-container-high cursor-pointer transition-all">
+<span class="material-symbols-outlined text-on-surface-variant">view_carousel</span>
+<span class="text-[10px] font-label-caps">CAROUSEL</span>
+</div>
+<div class="p-3 bg-surface-container-low border border-surface-border rounded flex flex-col items-center gap-2 hover:bg-surface-container-high cursor-pointer transition-all">
+<span class="material-symbols-outlined text-on-surface-variant">podcasts</span>
+<span class="text-[10px] font-label-caps">AUDIO DROP</span>
+</div>
+<div class="p-3 bg-surface-container-low border border-surface-border rounded flex flex-col items-center gap-2 hover:bg-surface-container-high cursor-pointer transition-all">
+<span class="material-symbols-outlined text-on-surface-variant">newspaper</span>
+<span class="text-[10px] font-label-caps">WHATSAPP</span>
+</div>
+</div>
+</div>
+<div class="mt-auto">
+<div class="p-4 bg-primary-container/10 border border-primary/20 rounded-lg">
+<div class="flex items-center gap-2 text-primary mb-2">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+<span class="text-[10px] font-label-caps">INSIGHT DA HORA</span>
+</div>
+<p class="text-[11px] leading-relaxed text-on-surface-variant">
+                        "O engajamento em temas de segurança cresceu 14% nas últimas 2 horas. Recomenda-se antecipar a publicação do vídeo de 'Patrulha Comunitária'."
+                    </p>
+</div>
+</div>
+</aside>
+</div>
+<!-- Live Feed Layer (Micro-interaction Background) -->
+<div class="fixed bottom-0 left-0 w-full h-8 bg-surface-container-low/80 backdrop-blur-sm border-t border-surface-border z-50 flex items-center px-6 overflow-hidden">
+<div class="flex gap-8 animate-marquee whitespace-nowrap">
+<span class="text-[10px] font-data-mono-sm flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-intel-teal"></span> MARICÁ: SENTIMENTO +2.4%
+            </span>
+<span class="text-[10px] font-data-mono-sm flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-alert-critical"></span> ALERTA: FAKE NEWS DETECTADA NO TELEGRAM
+            </span>
+<span class="text-[10px] font-data-mono-sm flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-data-blue"></span> MENCÕES CANDIDATO: 4.2k/hr
+            </span>
+<span class="text-[10px] font-data-mono-sm flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-intel-teal"></span> NITEROI: EQUILÍBRIO DE NARRATIVA ALCANÇADO
+            </span>
+</div>
+</div>
+<style>
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+    </style>
+<script>
+        // Simple micro-interaction for active states
+        document.querySelectorAll('.glow-border').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>

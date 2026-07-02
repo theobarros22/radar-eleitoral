@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_2024.py", line 344, in <module>
+    etl_votacao_secao()
+    ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_2024.py", line 220, in etl_votacao_secao
+    dst.write(src.read())
+    ~~~~~~~~~^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device

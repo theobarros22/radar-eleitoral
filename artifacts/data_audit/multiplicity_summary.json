@@ -1,0 +1,18 @@
+{
+  "sp_2022_df": {
+    "grupos": 1114620,
+    "hist": {
+      "2": 1114620
+    },
+    "divergentes": 0,
+    "uniform_2x": true
+  },
+  "sp_2024_vereador": {
+    "grupos": 157848,
+    "hist": {
+      "2": 157848
+    },
+    "divergentes": 0,
+    "uniform_2x": true
+  }
+}

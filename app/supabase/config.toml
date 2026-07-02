@@ -1,0 +1,40 @@
+project_id = "oshiovjmopuyrxzborli"
+
+[functions.calcular-scores]
+verify_jwt = true
+
+[functions.classify-risk]
+verify_jwt = true
+
+[functions.explain-recommendation]
+verify_jwt = true
+
+[functions.generate-narrative]
+verify_jwt = true
+
+[functions.gerar-briefing]
+verify_jwt = true
+
+[functions.gerar-estrategia-midia]
+verify_jwt = true
+
+[functions.varrer-noticias]
+verify_jwt = true
+
+[functions.registrar-auth-event]
+verify_jwt = true
+
+[functions.ativar-acesso]
+verify_jwt = false
+
+[functions.analisar-crise]
+verify_jwt = true
+
+[functions.gerar-narrativa]
+verify_jwt = true
+
+[functions.monitor-reputation]
+verify_jwt = true
+
+[functions.radar-command-router]
+verify_jwt = true

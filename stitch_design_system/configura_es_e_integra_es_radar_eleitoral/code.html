@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#272b2c",
+                    "surface-container-lowest": "#0b0f10",
+                    "data-blue": "#2D9CDB",
+                    "alert-critical": "#E6534A",
+                    "primary-fixed-dim": "#87d4cb",
+                    "primary-container": "#5ba8a0",
+                    "outline": "#889391",
+                    "on-surface": "#e0e3e4",
+                    "on-tertiary": "#00344e",
+                    "tertiary": "#8ccdff",
+                    "inverse-on-surface": "#2d3132",
+                    "on-surface-variant": "#bec9c6",
+                    "secondary-fixed": "#ffdad6",
+                    "on-primary-container": "#003a36",
+                    "on-error-container": "#ffdad6",
+                    "background": "#101415",
+                    "on-background": "#e0e3e4",
+                    "tertiary-fixed-dim": "#8ccdff",
+                    "error": "#ffb4ab",
+                    "on-primary": "#003733",
+                    "on-tertiary-fixed": "#001e2f",
+                    "surface": "#101415",
+                    "primary-fixed": "#a3f1e8",
+                    "inverse-surface": "#e0e3e4",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#8e1114",
+                    "intel-teal": "#5BA8A0",
+                    "tertiary-fixed": "#cae6ff",
+                    "surface-tint": "#87d4cb",
+                    "on-secondary": "#690006",
+                    "on-primary-fixed-variant": "#00504b",
+                    "secondary": "#ffb4ab",
+                    "on-primary-fixed": "#00201d",
+                    "on-tertiary-container": "#003652",
+                    "on-secondary-container": "#ff9f95",
+                    "secondary-container": "#921416",
+                    "surface-container-low": "#181c1d",
+                    "surface-variant": "#313536",
+                    "surface-container": "#1c2021",
+                    "surface-border": "#1B4D5C",
+                    "tertiary-container": "#38a3e3",
+                    "inverse-primary": "#0e6a63",
+                    "primary": "#87d4cb",
+                    "surface-subtle": "#141A1C",
+                    "on-error": "#690005",
+                    "surface-bright": "#363a3b",
+                    "secondary-fixed-dim": "#ffb4ab",
+                    "surface-container-highest": "#313536",
+                    "outline-variant": "#3f4947",
+                    "on-secondary-fixed": "#410002",
+                    "on-tertiary-fixed-variant": "#004b6f",
+                    "surface-dim": "#101415"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "panel-gap": "1px",
+                    "margin-mobile": "16px",
+                    "margin-desktop": "32px",
+                    "base": "4px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "headline-md-mobile": ["Inter"],
+                    "data-mono-sm": ["JetBrains Mono"],
+                    "label-caps": ["JetBrains Mono"],
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "data-mono-lg": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0F10;
+            color: #e0e3e4;
+        }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid #1B4D5C;
+        }
+        .active-glow {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 15px rgba(91, 168, 160, 0.2);
+        }
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #5BA8A0;
+        }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot {
+            transform: translateX(100%);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container border-b border-surface-border flex justify-between items-center px-margin-desktop h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-intel-teal">VANGUARD COMMAND</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-bright transition-colors p-2 rounded">notifications</span>
+<span class="material-symbols-outlined cursor-pointer text-primary font-bold p-2 rounded">settings</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-bright transition-colors p-2 rounded">account_circle</span>
+</div>
+</div>
+</header>
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-[320px] z-40 bg-surface-subtle border-r border-surface-border bg-opacity-60 backdrop-blur-xl flex flex-col pt-20 pb-8 h-full hidden md:flex">
+<div class="px-6 mb-10">
+<h2 class="font-headline-md text-headline-md text-primary tracking-tight">STRATCOM</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">Operational Alpha</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">War Room</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span class="font-label-caps text-label-caps">Narratives</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">Media Performance</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span class="font-label-caps text-label-caps">Crisis Room</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">video_settings</span>
+<span class="font-label-caps text-label-caps">Production</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-caps text-label-caps">Compliance</span>
+</a>
+</nav>
+<div class="px-6 pt-4 mt-4 border-t border-surface-border">
+<button class="w-full py-3 bg-secondary-container text-secondary font-label-caps text-label-caps tracking-widest active:scale-95 transition-transform">
+                DEPLOY ALERT
+            </button>
+</div>
+<div class="mt-auto space-y-1">
+<a class="flex items-center gap-3 text-primary border-l-2 border-primary bg-primary-container/10 px-6 py-3" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-on-surface px-6 py-3 hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-caps text-label-caps">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-[320px] pt-20 px-4 md:px-margin-desktop h-screen overflow-y-auto scroll-hide pb-20">
+<div class="max-w-6xl mx-auto space-y-8">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<span class="font-label-caps text-label-caps text-intel-teal mb-1 block">COMMAND CENTER</span>
+<h1 class="font-display-lg text-display-lg tracking-tight">System Controls</h1>
+</div>
+<div class="flex items-center gap-2 font-data-mono-sm text-data-mono-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></span>
+                    LAST SYNCED: 04:12:00 UTC
+                </div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Candidate Profile Section -->
+<section class="col-span-12 lg:col-span-8 glass-panel p-6">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">CANDIDATE PROFILE</h3>
+<button class="text-intel-teal text-xs font-bold hover:underline transition-all">EDIT PROFILE</button>
+</div>
+<div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+<div class="relative w-32 h-32 flex-shrink-0 group">
+<div class="absolute inset-0 border-2 border-intel-teal/30 rounded-lg transform rotate-3 transition-transform group-hover:rotate-0"></div>
+<img alt="Candidate Portrait" class="w-full h-full object-cover rounded-lg relative z-10" data-alt="A professional and commanding headshot of a political candidate in a dark navy suit against a deep charcoal gray backdrop. The lighting is dramatic and cinematic, highlighting strong facial features and an expression of focused leadership. The overall aesthetic is high-contrast, premium, and sophisticated, aligning with a tech-forward election intelligence command center." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAHCVoqax1jnBOTJq0IGbeHvICivBNR5b0P4U2LbSc930mJok_PeV_vMlC6gIOjnd1w8QL7_12vx_I_ZbyPJ6uvNdwIvt_YPrTNZsRLqMlRFuPmoGhI5wVElWKBOYU-72kM6AxyOp5bXvRz3rXF80YaqiR1EEZnsWcPqwBkBXHcHs-Xdc0SjB5_Y8vglAJNiQCXqIctg8vIBD28-wJ2SZU3T9HfonZXPeG918GtKuZBcuRQiBHnWexwlPS_SbBAvLnH_O7RHU_CbX2"/>
+<div class="absolute bottom-0 right-0 z-20 bg-primary-container p-1 rounded-sm">
+<span class="material-symbols-outlined text-xs text-on-primary-container">edit</span>
+</div>
+</div>
+<div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+<div class="space-y-1">
+<label class="font-label-caps text-[10px] text-on-surface-variant opacity-60">LEGAL NAME</label>
+<p class="font-headline-md text-headline-md">ALEXANDER VANGUARD</p>
+</div>
+<div class="space-y-1">
+<label class="font-label-caps text-[10px] text-on-surface-variant opacity-60">PARTY AFFILIATION</label>
+<p class="font-headline-md text-headline-md text-intel-teal">CENTRAL PROGRESSIVE</p>
+</div>
+<div class="space-y-1">
+<label class="font-label-caps text-[10px] text-on-surface-variant opacity-60">TARGET OFFICE</label>
+<p class="font-headline-md text-headline-md">SENATE - DISTRICT 09</p>
+</div>
+<div class="space-y-1">
+<label class="font-label-caps text-[10px] text-on-surface-variant opacity-60">CAMPAIGN ID</label>
+<p class="font-data-mono-lg text-data-mono-lg tracking-widest text-outline">#OP-ALPHA-2024</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Subscription & Plan -->
+<section class="col-span-12 lg:col-span-4 glass-panel p-6 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">PLAN &amp; SUBSCRIPTION</h3>
+<span class="bg-primary-container/20 text-intel-teal px-2 py-1 text-[10px] font-bold rounded">ELITE TIER</span>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-end">
+<span class="font-body-md text-body-md">Intelligence Credits</span>
+<span class="font-data-mono-lg text-data-mono-lg">842 / 1,000</span>
+</div>
+<div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden">
+<div class="bg-intel-teal h-full w-[84.2%]"></div>
+</div>
+<p class="text-xs text-on-surface-variant">Credits reset in <span class="text-intel-teal">12 days</span>. Data processing active.</p>
+</div>
+</div>
+<button class="mt-8 w-full py-3 bg-intel-teal text-surface-container-lowest font-label-caps text-label-caps font-bold transition-all hover:brightness-110 active:scale-[0.98]">
+                        UPGRADE COMMAND TIER
+                    </button>
+</section>
+<!-- Integrations Section -->
+<section class="col-span-12 glass-panel p-6">
+<div class="flex justify-between items-center mb-8">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">DATA INTEGRATIONS</h3>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="text-[10px] font-bold text-on-surface-variant">SYSTEMS OPTIMAL</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+<!-- Meta Ads -->
+<div class="bg-surface-container p-4 border border-surface-border flex flex-col gap-4 group hover:border-intel-teal/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="w-10 h-10 bg-blue-600/20 flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-blue-500">ads_click</span>
+</div>
+<div class="relative inline-block w-8 h-4 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-on-surface border-4 appearance-none cursor-pointer z-10" id="meta" name="meta" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-surface-container-highest cursor-pointer" for="meta"></label>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">Meta Ads Manager</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Connected as: AV_CAMP_01</p>
+</div>
+</div>
+<!-- Instagram -->
+<div class="bg-surface-container p-4 border border-surface-border flex flex-col gap-4 group hover:border-intel-teal/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="w-10 h-10 bg-pink-600/20 flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-pink-500">photo_camera</span>
+</div>
+<div class="relative inline-block w-8 h-4 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-on-surface border-4 appearance-none cursor-pointer z-10" id="ig" name="ig" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-surface-container-highest cursor-pointer" for="ig"></label>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">Instagram</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Live Insight Feed</p>
+</div>
+</div>
+<!-- Facebook -->
+<div class="bg-surface-container p-4 border border-surface-border flex flex-col gap-4 group hover:border-intel-teal/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="w-10 h-10 bg-blue-800/20 flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-blue-700">groups</span>
+</div>
+<div class="relative inline-block w-8 h-4 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-on-surface border-4 appearance-none cursor-pointer z-10" id="fb" name="fb" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-surface-container-highest cursor-pointer" for="fb"></label>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">Facebook</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Audience Graph Active</p>
+</div>
+</div>
+<!-- TikTok -->
+<div class="bg-surface-container p-4 border border-surface-border flex flex-col gap-4 group hover:border-intel-teal/50 transition-colors opacity-60 grayscale hover:grayscale-0 hover:opacity-100">
+<div class="flex justify-between items-start">
+<div class="w-10 h-10 bg-white/10 flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-on-surface">bolt</span>
+</div>
+<div class="relative inline-block w-8 h-4 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-on-surface border-4 appearance-none cursor-pointer z-10" id="tt" name="tt" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-surface-container-highest cursor-pointer" for="tt"></label>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">TikTok</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter text-alert-critical">Disconnected</p>
+</div>
+</div>
+<!-- YouTube -->
+<div class="bg-surface-container p-4 border border-surface-border flex flex-col gap-4 group hover:border-intel-teal/50 transition-colors">
+<div class="flex justify-between items-start">
+<div class="w-10 h-10 bg-red-600/20 flex items-center justify-center rounded">
+<span class="material-symbols-outlined text-red-500">videocam</span>
+</div>
+<div class="relative inline-block w-8 h-4 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-on-surface border-4 appearance-none cursor-pointer z-10" id="yt" name="yt" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-surface-container-highest cursor-pointer" for="yt"></label>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-sm">YouTube</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Analytics Tunneling</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Team Management Section -->
+<section class="col-span-12 glass-panel p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">TEAM ARCHITECTURE</h3>
+<p class="text-xs text-on-surface-variant mt-1">Manage operational permissions and strategic access levels.</p>
+</div>
+<button class="bg-transparent border border-intel-teal text-intel-teal px-6 py-2 font-label-caps text-label-caps hover:bg-intel-teal hover:text-background transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">person_add</span>
+                            INVITE OPERATIVE
+                        </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-border text-on-surface-variant font-label-caps text-[10px] tracking-widest">
+<th class="pb-4 pl-2">MEMBER</th>
+<th class="pb-4">OPERATIONAL ROLE</th>
+<th class="pb-4">ACCESS CLEARANCE</th>
+<th class="pb-4">LAST ACTIVITY</th>
+<th class="pb-4 text-right pr-2">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="border-b border-surface-border/30 hover:bg-surface-container-high transition-colors group">
+<td class="py-4 pl-2 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center text-[10px] font-bold border border-intel-teal/30">JD</div>
+<div>
+<p class="font-bold">Jordan Decker</p>
+<p class="text-[10px] text-on-surface-variant">j.decker@command.hq</p>
+</div>
+</td>
+<td class="py-4">
+<span class="font-data-mono-sm text-xs">Lead Data Scientist</span>
+</td>
+<td class="py-4">
+<span class="px-2 py-0.5 bg-intel-teal/10 text-intel-teal border border-intel-teal/20 text-[10px] font-bold rounded">ADMIN</span>
+</td>
+<td class="py-4 text-on-surface-variant text-xs">
+                                        Active Now
+                                    </td>
+<td class="py-4 text-right pr-2">
+<button class="text-on-surface-variant hover:text-intel-teal transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+<tr class="border-b border-surface-border/30 hover:bg-surface-container-high transition-colors group">
+<td class="py-4 pl-2 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container/20 flex items-center justify-center text-[10px] font-bold border border-secondary/30">MS</div>
+<div>
+<p class="font-bold">Maria Santos</p>
+<p class="text-[10px] text-on-surface-variant">m.santos@command.hq</p>
+</div>
+</td>
+<td class="py-4">
+<span class="font-data-mono-sm text-xs">Field Comms Manager</span>
+</td>
+<td class="py-4">
+<span class="px-2 py-0.5 bg-surface-container-highest text-on-surface-variant border border-outline/20 text-[10px] font-bold rounded">OPERATIVE</span>
+</td>
+<td class="py-4 text-on-surface-variant text-xs">
+                                        2h 45m ago
+                                    </td>
+<td class="py-4 text-right pr-2">
+<button class="text-on-surface-variant hover:text-intel-teal transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+<tr class="border-b border-surface-border/30 hover:bg-surface-container-high transition-colors group">
+<td class="py-4 pl-2 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-container/20 flex items-center justify-center text-[10px] font-bold border border-tertiary/30">KL</div>
+<div>
+<p class="font-bold">Kevin Lee</p>
+<p class="text-[10px] text-on-surface-variant">k.lee@command.hq</p>
+</div>
+</td>
+<td class="py-4">
+<span class="font-data-mono-sm text-xs">Media Strategist</span>
+</td>
+<td class="py-4">
+<span class="px-2 py-0.5 bg-surface-container-highest text-on-surface-variant border border-outline/20 text-[10px] font-bold rounded">OPERATIVE</span>
+</td>
+<td class="py-4 text-on-surface-variant text-xs">
+                                        Yesterday
+                                    </td>
+<td class="py-4 text-right pr-2">
+<button class="text-on-surface-variant hover:text-intel-teal transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Mobile Navigation Bar -->
+<nav class="md:hidden fixed bottom-0 w-full h-16 bg-surface-container border-t border-surface-border flex justify-around items-center px-4 z-50">
+<span class="material-symbols-outlined text-on-surface-variant">dashboard</span>
+<span class="material-symbols-outlined text-on-surface-variant">campaign</span>
+<span class="material-symbols-outlined text-on-surface-variant">analytics</span>
+<span class="material-symbols-outlined text-primary font-bold">settings</span>
+<span class="material-symbols-outlined text-on-surface-variant">account_circle</span>
+</nav>
+<script>
+        // Micro-interaction for toggles
+        document.querySelectorAll('.toggle-checkbox').forEach(toggle => {
+            toggle.addEventListener('change', (e) => {
+                const parent = e.target.closest('.bg-surface-container');
+                if (e.target.checked) {
+                    parent.classList.remove('opacity-60', 'grayscale');
+                    // Add success ping
+                    const ping = document.createElement('div');
+                    ping.className = 'absolute top-0 left-0 w-full h-full border border-intel-teal animate-ping opacity-20 pointer-events-none';
+                    parent.appendChild(ping);
+                    setTimeout(() => ping.remove(), 1000);
+                } else {
+                    parent.classList.add('opacity-60', 'grayscale');
+                }
+            });
+        });
+    </script>
+</body></html>

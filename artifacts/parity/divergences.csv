@@ -1,0 +1,2 @@
+entidade,sqlite,supabase,diferenca,provavel_causa,severidade,acao_recomendada
+ALL,N/A,N/A,N/A,DATA_MISSING (No DB URL),CRITICAL,Fornecer RADAR_DB_URL

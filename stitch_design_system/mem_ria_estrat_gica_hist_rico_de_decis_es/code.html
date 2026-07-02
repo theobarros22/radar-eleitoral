@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Memória Estratégica | VANGUARD COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-container": "#003a36",
+                    "surface-variant": "#313536",
+                    "surface-container": "#1c2021",
+                    "surface-bright": "#363a3b",
+                    "on-surface": "#e0e3e4",
+                    "surface-dim": "#101415",
+                    "on-surface-variant": "#bec9c6",
+                    "primary-fixed-dim": "#87d4cb",
+                    "secondary-container": "#921416",
+                    "tertiary-fixed-dim": "#8ccdff",
+                    "secondary-fixed": "#ffdad6",
+                    "on-primary-fixed": "#00201d",
+                    "on-tertiary-container": "#003652",
+                    "background": "#101415",
+                    "data-blue": "#2D9CDB",
+                    "inverse-primary": "#0e6a63",
+                    "on-secondary-fixed-variant": "#8e1114",
+                    "primary-fixed": "#a3f1e8",
+                    "on-secondary": "#690006",
+                    "tertiary-container": "#38a3e3",
+                    "primary": "#87d4cb",
+                    "on-primary": "#003733",
+                    "on-tertiary-fixed-variant": "#004b6f",
+                    "primary-container": "#5ba8a0",
+                    "on-error-container": "#ffdad6",
+                    "error": "#ffb4ab",
+                    "surface-border": "#1B4D5C",
+                    "outline-variant": "#3f4947",
+                    "on-tertiary": "#00344e",
+                    "on-primary-fixed-variant": "#00504b",
+                    "error-container": "#93000a",
+                    "on-secondary-container": "#ff9f95",
+                    "tertiary": "#8ccdff",
+                    "tertiary-fixed": "#cae6ff",
+                    "surface-container-lowest": "#0b0f10",
+                    "on-error": "#690005",
+                    "inverse-on-surface": "#2d3132",
+                    "intel-teal": "#5BA8A0",
+                    "alert-critical": "#E6534A",
+                    "outline": "#889391",
+                    "on-tertiary-fixed": "#001e2f",
+                    "surface-container-high": "#272b2c",
+                    "on-background": "#e0e3e4",
+                    "inverse-surface": "#e0e3e4",
+                    "surface-subtle": "#141A1C",
+                    "on-secondary-fixed": "#410002",
+                    "surface-container-low": "#181c1d",
+                    "secondary": "#ffb4ab",
+                    "secondary-fixed-dim": "#ffb4ab",
+                    "surface-container-highest": "#313536",
+                    "surface": "#101415",
+                    "surface-tint": "#87d4cb"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "gutter": "16px",
+                    "margin-desktop": "32px",
+                    "base": "4px",
+                    "panel-gap": "1px"
+            },
+            "fontFamily": {
+                    "data-mono-sm": ["JetBrains Mono"],
+                    "data-mono-lg": ["JetBrains Mono"],
+                    "body-md": ["Inter"],
+                    "label-caps": ["JetBrains Mono"],
+                    "display-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "headline-md-mobile": ["Inter"]
+            },
+            "fontSize": {
+                    "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #101415;
+            color: #e0e3e4;
+        }
+        /* Custom Scrollbar for Tactical Density */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #141A1C; }
+        ::-webkit-scrollbar-thumb { background: #1B4D5C; border-radius: 0px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5BA8A0; }
+
+        .tactical-border {
+            border: 1px solid #1B4D5C;
+        }
+        .glow-teal:hover {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 8px rgba(91, 168, 160, 0.2);
+        }
+        .timeline-line {
+            background: repeating-linear-gradient(to bottom, transparent, transparent 4px, #1B4D5C 4px, #1B4D5C 8px);
+        }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container border-b border-surface-border h-16 flex justify-between items-center px-margin-desktop">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-bold tracking-tighter text-intel-teal">VANGUARD COMMAND</span>
+<div class="hidden md:flex items-center bg-surface-dim border border-surface-border px-3 py-1.5 rounded">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-data-mono-sm font-data-mono-sm text-on-surface w-64 placeholder:text-surface-variant" placeholder="QUERY STRATEGIC LOGS..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="hover:bg-surface-bright transition-colors cursor-pointer active:opacity-80 p-2">
+<span class="material-symbols-outlined text-primary" data-icon="notifications">notifications</span>
+</button>
+<button class="hover:bg-surface-bright transition-colors cursor-pointer active:opacity-80 p-2">
+<span class="material-symbols-outlined text-primary" data-icon="settings">settings</span>
+</button>
+<button class="hover:bg-surface-bright transition-colors cursor-pointer active:opacity-80 p-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="account_circle">account_circle</span>
+<span class="font-label-caps text-label-caps text-intel-teal hidden md:block">OPERATOR_01</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[320px] z-40 bg-surface-subtle border-r border-surface-border bg-opacity-60 backdrop-blur-xl flex flex-col pt-20 pb-8 transition-all">
+<div class="px-6 mb-8 flex items-center gap-4">
+<div class="w-10 h-10 bg-intel-teal flex items-center justify-center rounded-sm">
+<span class="material-symbols-outlined text-background" data-icon="military_tech">military_tech</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary leading-tight">STRATCOM</h2>
+<p class="font-label-caps text-[10px] text-on-surface-variant">OPERATIONAL ALPHA</p>
+</div>
+</div>
+<nav class="flex-1 px-2 space-y-1">
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-3 hover:bg-surface-container-high transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                War Room
+            </a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-3 hover:bg-surface-container-high transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+                Narratives
+            </a>
+<a class="flex items-center gap-4 text-primary border-l-2 border-primary bg-primary-container/10 px-4 py-3 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+                Memória Estratégica
+            </a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-3 hover:bg-surface-container-high transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                Media Performance
+            </a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-3 hover:bg-surface-container-high transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+                Crisis Room
+            </a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-3 hover:bg-surface-container-high transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+                Compliance
+            </a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full bg-secondary-container text-on-secondary-fixed font-label-caps text-label-caps py-3 tracking-widest hover:opacity-90 active:scale-[0.98] transition-all">
+                DEPLOY ALERT
+            </button>
+<div class="mt-6 flex flex-col gap-2">
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-2 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-4 py-2 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help">help</span>
+                    Support
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="pl-[320px] pt-16 min-h-screen">
+<div class="p-margin-desktop">
+<!-- Page Header & Filters -->
+<header class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2 tracking-tight">MEMÓRIA ESTRATÉGICA</h1>
+<div class="flex items-center gap-4 font-data-mono-sm text-data-mono-sm text-intel-teal">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></span> SYSTEM ONLINE</span>
+<span class="text-surface-variant">|</span>
+<span>RECORDS: 1,284 DECISIONS</span>
+</div>
+</div>
+<div class="flex flex-wrap gap-3 glass-panel p-4 tactical-border rounded-lg">
+<div class="flex flex-col gap-1">
+<span class="font-label-caps text-[10px] text-on-surface-variant">DATE RANGE</span>
+<div class="flex items-center bg-surface-dim border border-surface-border px-3 py-2 rounded">
+<input class="bg-transparent border-none focus:ring-0 text-data-mono-sm font-data-mono-sm text-on-surface p-0" type="date"/>
+<span class="mx-2 text-surface-variant">→</span>
+<input class="bg-transparent border-none focus:ring-0 text-data-mono-sm font-data-mono-sm text-on-surface p-0" type="date"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-caps text-[10px] text-on-surface-variant">CAMPAIGN TYPE</span>
+<select class="bg-surface-dim border border-surface-border px-3 py-2 rounded font-data-mono-sm text-data-mono-sm text-on-surface focus:ring-1 focus:ring-intel-teal min-w-[160px]">
+<option>ALL OPERATIONS</option>
+<option>DIGITAL OFFENSIVE</option>
+<option>CRISIS DEFENSE</option>
+<option>GRASSROOTS MOB</option>
+</select>
+</div>
+<button class="bg-intel-teal text-background font-label-caps text-label-caps px-6 h-[42px] mt-auto hover:bg-primary transition-colors">
+                        APPLY FILTERS
+                    </button>
+</div>
+</header>
+<!-- Timeline Visualization -->
+<div class="relative">
+<!-- Vertical Line -->
+<div class="absolute left-6 top-0 bottom-0 w-[2px] timeline-line opacity-30"></div>
+<!-- Timeline Items -->
+<div class="space-y-12">
+<!-- Entry 1 -->
+<div class="relative pl-16 group">
+<!-- Date Marker -->
+<div class="absolute left-2.5 top-0 w-8 h-8 rounded-full bg-surface-dim border-2 border-intel-teal flex items-center justify-center z-10 group-hover:scale-110 transition-transform">
+<div class="w-2 h-2 bg-intel-teal rounded-full"></div>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<!-- Tactical Card -->
+<div class="col-span-12 lg:col-span-8 bg-surface-subtle tactical-border p-6 glow-teal transition-all">
+<div class="flex justify-between items-start mb-4 border-b border-surface-border pb-3">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-intel-teal">24 OCT 2023 // 14:30 GMT</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-1">OFFENSIVE NARRATIVE PIVOT</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="bg-intel-teal/10 text-intel-teal font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">PRIORITY: HIGH</span>
+<span class="bg-data-blue/10 text-data-blue font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">TYPE: MEDIA</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">CAMPAIGN CONTEXT</label>
+<p class="font-body-md text-body-md text-on-surface">Sudden drop in voter engagement within the 18-24 demographic following competitor's tax reform proposal.</p>
+</div>
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">DECISION TAKEN</label>
+<p class="font-body-md text-body-md text-primary font-semibold italic">"Immediate launch of Operation 'Future Guard' – shifting focus from policy numbers to lifestyle impact."</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">RATIONALE</label>
+<p class="font-body-md text-body-md text-on-surface">Algorithmic analysis showed 'economic anxiety' was being weaponized. Emotional framing required to neutralize technical jargon.</p>
+</div>
+<div class="bg-surface-container-high p-4 rounded-sm border-l-2 border-intel-teal">
+<label class="font-label-caps text-[10px] text-intel-teal block mb-1">OBSERVED RESULT</label>
+<div class="flex items-center gap-4">
+<span class="text-display-lg font-data-mono-lg text-intel-teal">+18%</span>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant leading-tight">Sentiment recovery within 48h. Direct counter-narrative saturation reached 72%.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Side Panel -->
+<div class="hidden lg:block lg:col-span-4 space-y-4">
+<div class="bg-surface-subtle tactical-border p-4">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant mb-3">TELEMETRY_SNAP</h4>
+<div class="h-32 w-full relative overflow-hidden bg-surface-dim">
+<div class="absolute inset-0 opacity-20">
+<div class="w-full h-full" style="background-image: radial-gradient(circle at 2px 2px, #5BA8A0 1px, transparent 0); background-size: 16px 16px;"></div>
+</div>
+<div class="absolute bottom-4 left-4 right-4 h-12 flex items-end gap-1">
+<div class="bg-intel-teal w-full h-[20%]"></div>
+<div class="bg-intel-teal w-full h-[35%]"></div>
+<div class="bg-intel-teal w-full h-[65%]"></div>
+<div class="bg-intel-teal w-full h-[90%] animate-pulse"></div>
+<div class="bg-intel-teal w-full h-[45%]"></div>
+</div>
+</div>
+<div class="mt-4 flex justify-between font-data-mono-sm text-[11px] text-on-surface-variant">
+<span>REACH: 1.2M</span>
+<span class="text-intel-teal">ALPHA_STABLE</span>
+</div>
+</div>
+<div class="bg-surface-subtle tactical-border p-4">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant mb-2">AUTHORS</h4>
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full bg-surface-bright border border-intel-teal flex items-center justify-center text-[10px] font-bold">OP1</div>
+<div class="w-8 h-8 rounded-full bg-surface-bright border border-intel-teal flex items-center justify-center text-[10px] font-bold">ST2</div>
+<div class="w-8 h-8 rounded-full bg-intel-teal border border-intel-teal flex items-center justify-center text-[10px] font-bold text-background">+4</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Entry 2 (Crisis Record) -->
+<div class="relative pl-16 group">
+<div class="absolute left-2.5 top-0 w-8 h-8 rounded-full bg-surface-dim border-2 border-alert-critical flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-alert-critical text-sm" data-icon="priority_high">priority_high</span>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<div class="col-span-12 lg:col-span-8 bg-surface-subtle tactical-border p-6 border-l-4 border-l-alert-critical">
+<div class="flex justify-between items-start mb-4 border-b border-surface-border pb-3">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-alert-critical">19 OCT 2023 // 03:15 GMT</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-1">EMERGENCY AD WITHDRAWAL</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="bg-alert-critical/10 text-alert-critical font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">CRITICAL</span>
+<span class="bg-surface-container-high text-on-surface-variant font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">TYPE: BUDGET</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">CAMPAIGN CONTEXT</label>
+<p class="font-body-md text-body-md text-on-surface">Leak of internal polling data causing immediate stock volatility and donor concern.</p>
+</div>
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">DECISION TAKEN</label>
+<p class="font-body-md text-body-md text-alert-critical font-semibold">"Suspension of all $100k+ TV buys. Redirecting 100% of liquidity to digital reputation defense."</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">RATIONALE</label>
+<p class="font-body-md text-body-md text-on-surface">Broadcast ads were too static. Need for dynamic, minute-by-minute response capabilities only available in digital.</p>
+</div>
+<div class="bg-alert-critical/5 p-4 rounded-sm border-l-2 border-alert-critical">
+<label class="font-label-caps text-[10px] text-alert-critical block mb-1">OBSERVED RESULT</label>
+<div class="flex items-center gap-4">
+<span class="text-display-lg font-data-mono-lg text-alert-critical">-4%</span>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant leading-tight">Burn rate slowed. Volatility stabilized but negative reach peaked at 4M before decay.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="hidden lg:block lg:col-span-4 space-y-4">
+<div class="h-full bg-surface-subtle tactical-border p-4 flex flex-col justify-center items-center text-center opacity-60">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant mb-2" data-icon="monitoring">monitoring</span>
+<p class="font-label-caps text-label-caps">DATA_PURGED</p>
+<p class="font-data-mono-sm text-[10px] mt-1 text-on-surface-variant">Confidentiality Protocol #812</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Entry 3 (Success Case) -->
+<div class="relative pl-16 group">
+<div class="absolute left-2.5 top-0 w-8 h-8 rounded-full bg-surface-dim border-2 border-data-blue flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-data-blue text-sm" data-icon="auto_graph">auto_graph</span>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<div class="col-span-12 lg:col-span-8 bg-surface-subtle tactical-border p-6 glow-teal">
+<div class="flex justify-between items-start mb-4 border-b border-surface-border pb-3">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-data-blue">15 OCT 2023 // 10:00 GMT</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-1">VOLUNTEER MOBILIZATION SCALING</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="bg-data-blue/10 text-data-blue font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">STRATEGIC</span>
+<span class="bg-surface-container-high text-on-surface-variant font-data-mono-sm text-[11px] px-2 py-0.5 tactical-border">TYPE: FIELD</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">CAMPAIGN CONTEXT</label>
+<p class="font-body-md text-body-md text-on-surface">Saturation reached in urban centers. Growth stalling in key suburban districts.</p>
+</div>
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">DECISION TAKEN</label>
+<p class="font-body-md text-body-md text-data-blue font-semibold">"Gamification of canvassing apps with localized leaderboards and peer-to-peer verification."</p>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="font-label-caps text-[10px] text-on-surface-variant block mb-1">RATIONALE</label>
+<p class="font-body-md text-body-md text-on-surface">Behavioral data suggested competitive friction would drive suburban engagement where 'purpose-driven' appeals failed.</p>
+</div>
+<div class="bg-data-blue/5 p-4 rounded-sm border-l-2 border-data-blue">
+<label class="font-label-caps text-[10px] text-data-blue block mb-1">OBSERVED RESULT</label>
+<div class="flex items-center gap-4">
+<span class="text-display-lg font-data-mono-lg text-data-blue">x2.5</span>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant leading-tight">Door-knock frequency increased 250% in 'Target 2' districts. Data quality improved by 40%.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="hidden lg:block lg:col-span-4">
+<div class="bg-surface-subtle tactical-border h-full overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale brightness-50 opacity-40" data-alt="A high-tech control room with multiple glowing displays showing data visualizations, thermal maps, and strategic heatmaps. The lighting is dominated by deep blues and surgical teals, creating an atmosphere of intense focus and military-grade intelligence. The style is hyper-modern and tactical, consistent with a high-stakes operational command center." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcHJrhODT-0SlR2kTBEXSDnGWDx0FIPzSJwVOj3lKYHUunKKlB8C3s1JCKpisNmN30htlugg1vwrKDyx1TL_usz2uaPQKMcxXwgQerZh3Cj6Zx6PHn_72lsr1TAa084Xc8-uFeQCMCjPU2YVeoYTadCfqtjRbkL4jyqoVpH-q3OkyQ0ZWO78LTH2I_lS2HxZHaf7iCezC38SUdyz4rKk1lTeqxPi3YqHrNA5OSWWuIWSi08TW_xd4-jdSgf36coFyWIY_0ANTHYNxm"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="text-center p-4">
+<span class="material-symbols-outlined text-intel-teal text-4xl" data-icon="location_on">location_on</span>
+<p class="font-label-caps text-label-caps mt-2">SECTOR_B4 VISUALS</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Load More & Export -->
+<div class="mt-12 flex justify-center items-center gap-4 border-t border-surface-border pt-8">
+<button class="tactical-border px-8 py-3 font-label-caps text-label-caps text-on-surface-variant hover:bg-surface-bright transition-all">
+                    LOAD OLDER RECORDS
+                </button>
+<button class="tactical-border px-8 py-3 font-label-caps text-label-caps text-intel-teal hover:bg-intel-teal/10 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="download">download</span>
+                    EXPORT LOG (.XLS / .PDF)
+                </button>
+</div>
+</div>
+</main>
+<!-- Side Data Feed (Hidden on Mobile) -->
+<div class="fixed right-0 top-16 bottom-0 w-80 bg-surface-subtle border-l border-surface-border hidden xl:flex flex-col p-6 overflow-y-auto">
+<h3 class="font-label-caps text-label-caps text-intel-teal mb-6 flex justify-between items-center">
+            LIVE CONTINUITY FEED
+            <span class="material-symbols-outlined animate-spin text-sm" data-icon="refresh">refresh</span>
+</h3>
+<div class="space-y-6">
+<div class="border-b border-surface-border pb-4">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-intel-teal"></span>
+<span class="font-data-mono-sm text-[11px] text-on-surface-variant">09:12 // LOG_AUTO</span>
+</div>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface">New entry detected: Sentiment re-calibration in Northern Corridor.</p>
+</div>
+<div class="border-b border-surface-border pb-4">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-data-blue"></span>
+<span class="font-data-mono-sm text-[11px] text-on-surface-variant">08:45 // ANALYST_5</span>
+</div>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface">Rationale updated for Decision #1279. New correlation found.</p>
+</div>
+<div class="border-b border-surface-border pb-4">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-alert-critical"></span>
+<span class="font-data-mono-sm text-[11px] text-on-surface-variant">07:20 // SYSTEM_ALERT</span>
+</div>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface">Result variance exceeds 15% on Decision #1260. Review required.</p>
+</div>
+</div>
+<div class="mt-auto pt-6">
+<div class="bg-surface-dim p-4 tactical-border border-dashed">
+<h4 class="font-label-caps text-[10px] text-on-surface-variant mb-2">QUICK SEARCH TAGS</h4>
+<div class="flex flex-wrap gap-2">
+<span class="text-[10px] font-data-mono-sm border border-surface-border px-2 py-0.5 hover:bg-surface-bright cursor-pointer">#PIVOT</span>
+<span class="text-[10px] font-data-mono-sm border border-surface-border px-2 py-0.5 hover:bg-surface-bright cursor-pointer">#BUDGET</span>
+<span class="text-[10px] font-data-mono-sm border border-surface-border px-2 py-0.5 hover:bg-surface-bright cursor-pointer">#CRISIS_DECAY</span>
+<span class="text-[10px] font-data-mono-sm border border-surface-border px-2 py-0.5 hover:bg-surface-bright cursor-pointer">#ALPHA_WIN</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+        // Micro-interactions and interactive logic
+        document.querySelectorAll('.glow-teal').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Search Bar Focus Effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('border-intel-teal');
+            searchInput.parentElement.classList.add('shadow-[0_0_10px_rgba(91,168,160,0.1)]');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('border-intel-teal');
+            searchInput.parentElement.classList.remove('shadow-[0_0_10px_rgba(91,168,160,0.1)]');
+        });
+    </script>
+</body></html>

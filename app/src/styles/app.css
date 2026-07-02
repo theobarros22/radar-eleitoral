@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+/* ============================================
+   KINETIC COMMAND — RADAR ELEITORAL v5.0
+   Military-Grade Command Center / Neon Green
+   ============================================ */
+
+@theme {
+  /* Surface — Deep Black tiers */
+  --color-surface: #131313;
+  --color-surface-dim: #0E0E0E;
+  --color-surface-low: #1C1B1B;
+  --color-surface-container: #201F1F;
+  --color-surface-high: #2A2A2A;
+  --color-surface-highest: #353534;
+  --color-surface-border: #2A2A2A;
+  --color-surface-subtle: #1A1A1A;
+  --color-surface-variant: #353534;
+
+  /* Text */
+  --color-on-surface: #E5E2E1;
+  --color-on-surface-variant: #BBCBB1;
+  --color-on-primary: #043900;
+
+  /* Primary — Radar Neon Green */
+  --color-primary: #58FF3A;
+  --color-primary-bright: #78FF5B;
+  --color-primary-dim: #38E41A;
+  --color-primary-fixed: #78FF5B;
+  --color-primary-container: #107300;
+  --color-primary-text: #F6FFEC;
+
+  /* Secondary — Neon Green alt */
+  --color-secondary: #62E430;
+  --color-secondary-container: #154C00;
+
+  /* Critical / Risk Red */
+  --color-critical: #FF5C5C;
+  --color-critical-bright: #FFB4AB;
+  --color-critical-container: #93000A;
+  --color-critical-on: #FFDAD6;
+
+  /* Positive Green */
+  --color-positive: #39D353;
+
+  /* Warning / Swing Yellow */
+  --color-warning: #FFD93D;
+
+  /* Tertiary — Emerald */
+  --color-data-blue: #68FC76;
+  --color-data-blue-bright: #4BE260;
+  --color-data-blue-container: #005316;
+
+  /* Error */
+  --color-error: #FFB4AB;
+  --color-error-container: #93000A;
+
+  /* Outline */
+  --color-outline: #86957D;
+  --color-outline-variant: #3D4B36;
+
+  /* Fonts — Space Grotesk for display, Inter for body, JetBrains Mono for data */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* Radius — Sharp Brutal (0px) */
+  --radius-sm: 0px;
+  --radius-default: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  /* Spacing */
+  --spacing-panel-gap: 1px;
+  --spacing-gutter: 16px;
+  --spacing-unit: 4px;
+}
+
+/* Base */
+body {
+  background-color: var(--color-surface-dim);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography utilities */
+.text-display-lg {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.text-headline-lg {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.text-headline-md {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.text-data-lg {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+}
+
+.text-data-sm {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.0;
+}
+
+.text-label-caps {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Glassmorphism — Terminal glass */
+.glass {
+  background: rgba(14, 14, 14, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Panel base — Sharp edges, no radius */
+.panel {
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-surface-border);
+  border-radius: 0;
+}
+
+.panel:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px rgba(88, 255, 58, 0.15);
+}
+
+/* Active indicator (vertical bar) */
+.active-indicator {
+  border-left: 2px solid var(--color-primary);
+}
+
+/* Glow effects — Phosphorous CRT */
+.glow-primary {
+  box-shadow: 0 0 12px rgba(88, 255, 58, 0.3);
+}
+
+.glow-critical {
+  box-shadow: 0 0 12px rgba(255, 92, 92, 0.3);
+}
+
+.glow-warning {
+  box-shadow: 0 0 12px rgba(255, 217, 61, 0.3);
+}
+
+/* Active/selected module border glow */
+.panel-active {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px rgba(88, 255, 58, 0.25);
+}
+
+/* Grid background overlay (subtle 10% opacity) */
+.grid-overlay {
+  background-image:
+    linear-gradient(rgba(88, 255, 58, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88, 255, 58, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-dim);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-border);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* Leaflet overrides for dark theme */
+.leaflet-container {
+  background: var(--color-surface-dim) !important;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+}
+
+/* Status chips */
+.chip-positive {
+  background: rgba(57, 211, 83, 0.15);
+  color: #39D353;
+}
+
+.chip-warning {
+  background: rgba(255, 217, 61, 0.15);
+  color: #FFD93D;
+}
+
+.chip-critical {
+  background: rgba(255, 92, 92, 0.15);
+  color: #FF5C5C;
+}
+
+.chip-neutral {
+  background: rgba(42, 42, 42, 0.5);
+  color: var(--color-on-surface-variant);
+}
+
+/* File upload button — high-contrast premium */
+input[type="file"]::file-selector-button {
+  background: #16A34A;
+  color: #FFFFFF;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: #22C55E;
+  color: #021006;
+  border-color: rgba(34, 197, 94, 0.7);
+}

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 0%, rgba(91, 168, 160, 0.1) 50%, transparent 100%);
+            animation: scanline 8s linear infinite;
+        }
+        .radar-pulse {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #E6534A;
+            box-shadow: 0 0 0 0 rgba(230, 83, 74, 0.7);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(230, 83, 74, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(230, 83, 74, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(230, 83, 74, 0); }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1B4D5C; border-radius: 2px; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "surface-subtle": "#141A1C",
+                        "primary-container": "#5ba8a0",
+                        "on-primary-fixed-variant": "#00504b",
+                        "surface-container": "#1c2021",
+                        "surface-bright": "#363a3b",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-container": "#003a36",
+                        "surface-tint": "#87d4cb",
+                        "surface-container-low": "#181c1d",
+                        "surface": "#101415",
+                        "inverse-primary": "#0e6a63",
+                        "primary-fixed-dim": "#87d4cb",
+                        "on-surface-variant": "#bec9c6",
+                        "error-container": "#93000a",
+                        "on-surface": "#e0e3e4",
+                        "on-primary": "#003733",
+                        "secondary-container": "#921416",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2d3132",
+                        "tertiary": "#8ccdff",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "on-tertiary-container": "#003652",
+                        "on-secondary-container": "#ff9f95",
+                        "inverse-surface": "#e0e3e4",
+                        "on-primary-fixed": "#00201d",
+                        "alert-critical": "#E6534A",
+                        "on-tertiary-fixed": "#001e2f",
+                        "primary": "#87d4cb",
+                        "surface-variant": "#313536",
+                        "outline": "#889391",
+                        "background": "#101415",
+                        "outline-variant": "#3f4947",
+                        "primary-fixed": "#a3f1e8",
+                        "on-tertiary": "#00344e",
+                        "surface-dim": "#101415",
+                        "surface-container-high": "#272b2c",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "on-background": "#e0e3e4",
+                        "secondary": "#ffb4ab",
+                        "surface-container-lowest": "#0b0f10",
+                        "intel-teal": "#5BA8A0",
+                        "surface-border": "#1B4D5C",
+                        "data-blue": "#2D9CDB",
+                        "on-secondary": "#690006",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#410002",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "tertiary-fixed": "#cae6ff",
+                        "on-error": "#690005",
+                        "tertiary-container": "#38a3e3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "panel-gap": "1px",
+                        "margin-mobile": "16px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "headline-md-mobile": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "data-mono-lg": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                        "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface overflow-hidden">
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 w-full h-16 bg-surface-container-low border-b border-surface-border flex justify-between items-center px-margin-desktop z-[60]">
+<div class="flex items-center gap-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</h1>
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">WAR ROOM</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">METRICAS</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">ALERTAS</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="font-data-mono-sm text-data-mono-sm px-4 py-2 border border-surface-border hover:bg-surface-container-high transition-colors">APROVAR COMPLIANCE</button>
+<button class="font-data-mono-sm text-data-mono-sm px-4 py-2 bg-primary-container text-on-primary-container font-bold hover:opacity-80 transition-opacity">GERAR BRIEFING</button>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary cursor-pointer p-2 hover:bg-surface-container-high rounded transition-colors">account_balance_wallet</span>
+<span class="material-symbols-outlined text-primary cursor-pointer p-2 hover:bg-surface-container-high rounded transition-colors">settings_input_component</span>
+</div>
+</div>
+</header>
+<!-- Side Navigation Shell -->
+<aside class="fixed left-0 top-0 h-full w-[320px] bg-surface border-r border-surface-border z-50 pt-16 flex flex-col">
+<div class="p-6 border-b border-surface-border bg-surface-subtle/80 backdrop-blur-md">
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold">CAMPANHA MAJORITÁRIA</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1">GO/BR - ORÇAMENTO: R$ 12.4M</p>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<div class="py-2">
+<div class="bg-primary-container/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined">map</span>
+                    MAPA DE OPORTUNIDADES
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">security</span>
+                    WAR ROOM
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">analytics</span>
+                    DASHBOARD EXECUTIVO
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">leaderboard</span>
+                    RANKING DE TERRITÓRIOS
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">fingerprint</span>
+                    DNA DO CANDIDATO
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">compare_arrows</span>
+                    MATCH TERRITORIAL
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">radar</span>
+                    RADAR DE CONCORRÊNCIA
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">campaign</span>
+                    CENTRO DE MÍDIA
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer hover:bg-surface-container-high transition-all duration-150">
+<span class="material-symbols-outlined">gavel</span>
+                    COMPLIANCE
+                </div>
+</div>
+<!-- Map Layers Panel -->
+<div class="p-4 bg-surface-subtle border-y border-surface-border mt-4">
+<h3 class="font-label-caps text-label-caps text-primary mb-4">CAMADAS DE INTELIGÊNCIA</h3>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2 bg-surface-container border border-surface-border rounded cursor-pointer hover:border-intel-teal transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-intel-teal text-[18px]">gradient</span>
+<span class="font-data-mono-sm text-[13px]">Afinidade Territorial</span>
+</div>
+<div class="w-8 h-4 bg-intel-teal/20 rounded-full relative">
+<div class="absolute right-0 top-0 w-4 h-4 bg-intel-teal rounded-full shadow-lg"></div>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container border border-surface-border rounded cursor-pointer hover:border-alert-critical transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-alert-critical text-[18px]">warning</span>
+<span class="font-data-mono-sm text-[13px]">Risco Territorial</span>
+</div>
+<div class="w-8 h-4 bg-alert-critical/20 rounded-full relative">
+<div class="absolute right-0 top-0 w-4 h-4 bg-alert-critical rounded-full shadow-lg"></div>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container border border-surface-border rounded cursor-pointer hover:border-data-blue transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-data-blue text-[18px]">sensors</span>
+<span class="font-data-mono-sm text-[13px]">Potencial de Mídia</span>
+</div>
+<div class="w-8 h-4 bg-data-blue/20 rounded-full relative">
+<div class="absolute left-0 top-0 w-4 h-4 bg-surface-container-highest border border-surface-border rounded-full shadow-lg"></div>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container border border-surface-border rounded cursor-pointer hover:border-primary transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">forum</span>
+<span class="font-data-mono-sm text-[13px]">Narrativa Dominante</span>
+</div>
+<div class="w-8 h-4 bg-primary/20 rounded-full relative">
+<div class="absolute left-0 top-0 w-4 h-4 bg-surface-container-highest border border-surface-border rounded-full shadow-lg"></div>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-container border border-surface-border rounded cursor-pointer hover:border-secondary transition-colors group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[18px]">visibility</span>
+<span class="font-data-mono-sm text-[13px]">Concorrência Observável</span>
+</div>
+<div class="w-8 h-4 bg-secondary/20 rounded-full relative">
+<div class="absolute left-0 top-0 w-4 h-4 bg-surface-container-highest border border-surface-border rounded-full shadow-lg"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-surface-subtle border-t border-surface-border">
+<button class="w-full bg-primary-container text-on-primary-container py-3 font-label-caps text-label-caps font-bold tracking-widest hover:brightness-110 active:translate-y-px transition-all">
+                ENVIAR PARA PRODUÇÃO
+            </button>
+</div>
+</aside>
+<!-- Main Content: Geo-Intelligence Map -->
+<main class="ml-[320px] pt-16 h-screen relative bg-surface-container-lowest overflow-hidden">
+<!-- Interactive Map Canvas Placeholder -->
+<div class="absolute inset-0 z-0">
+<img alt="Digital tactical map of Maricá region" class="w-full h-full object-cover opacity-60 grayscale brightness-[0.3]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoq1pe-wo2hG_w1OTw7aW9ai7OzOEMqPD8QiLitHSITwbyPRJ_P1dTsgnZrjtgHTydrbCxVox8nBx6yBNQxd1lLtVnZWTIYYT89zwEoDt1FmoiNQUZOobR5cfTqunVaAGDCcV4BFqa61beetQk2nQy3sGAQQaC-1og_ahtPR3ZXh40WPX79A8eNEIYC6ctwIv4LOAGLn65cvGngfZ4NSBTOznkFXpWADL5x1kgP-rPBi29ZElIvrLkfNOIhvYD0iRXwgYGcn6XiRYi"/>
+<div class="absolute inset-0 scanline pointer-events-none"></div>
+<!-- Map Interactive Zones -->
+<div class="absolute top-[40%] left-[50%] w-32 h-24 bg-intel-teal/20 border-2 border-intel-teal rounded cursor-pointer flex items-center justify-center hover:bg-intel-teal/30 transition-all group" onclick="toggleDrawer()">
+<div class="radar-pulse"></div>
+<span class="font-label-caps text-label-caps text-intel-teal opacity-0 group-hover:opacity-100 transition-opacity">ZONA 42</span>
+</div>
+<div class="absolute top-[20%] left-[30%] w-20 h-20 bg-alert-critical/20 border-2 border-alert-critical rounded cursor-pointer flex items-center justify-center hover:bg-alert-critical/30 transition-all group">
+<span class="font-label-caps text-label-caps text-alert-critical">RISCO ALTO</span>
+</div>
+</div>
+<!-- Radar Military Controls -->
+<div class="absolute bottom-10 right-10 flex flex-col gap-4 z-40">
+<div class="bg-surface-subtle/80 backdrop-blur-md border border-surface-border p-2 flex flex-col gap-2 rounded shadow-2xl">
+<button class="material-symbols-outlined p-2 text-primary hover:bg-surface-container-high transition-colors">add</button>
+<div class="h-px bg-surface-border w-full"></div>
+<button class="material-symbols-outlined p-2 text-primary hover:bg-surface-container-high transition-colors">remove</button>
+</div>
+<button class="bg-surface-subtle/80 backdrop-blur-md border border-surface-border p-3 text-primary rounded-full hover:bg-surface-container-high transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">explore</span>
+</button>
+</div>
+<!-- Telemetry Stats Overlays -->
+<div class="absolute top-8 right-8 flex gap-4 z-40">
+<div class="bg-surface-container/60 backdrop-blur-xl border border-surface-border p-4 w-48">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">GEO_COORD</span>
+<span class="font-data-mono-sm text-[10px] text-intel-teal">LIVE</span>
+</div>
+<div class="font-data-mono-lg text-data-mono-lg text-primary">22.9194° S</div>
+<div class="font-data-mono-lg text-data-mono-lg text-primary">42.8183° W</div>
+</div>
+<div class="bg-surface-container/60 backdrop-blur-xl border border-surface-border p-4 w-48">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">OP_VOLUME</span>
+<span class="material-symbols-outlined text-alert-critical text-sm">trending_up</span>
+</div>
+<div class="font-data-mono-lg text-data-mono-lg text-on-surface">R$ 2.45M</div>
+<div class="font-label-caps text-[10px] text-alert-critical mt-1">+14.2% EST.</div>
+</div>
+</div>
+</main>
+<!-- Side Drawer: Intelligence Details -->
+<div class="fixed right-0 top-0 h-full w-[400px] bg-surface-subtle/95 backdrop-blur-3xl border-l border-surface-border z-[70] translate-x-full transition-transform duration-500 ease-in-out flex flex-col shadow-[-20px_0_40px_rgba(0,0,0,0.5)]" id="intel-drawer">
+<div class="p-6 border-b border-surface-border flex justify-between items-center bg-surface-container-low">
+<div>
+<h3 class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold">ZONA 42 - MARICÁ</h3>
+<p class="font-label-caps text-label-caps text-on-surface-variant">INTELIGÊNCIA TERRITORIAL ATIVA</p>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-on-surface" onclick="toggleDrawer()">close</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+<!-- Strategic Scores Grid -->
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-surface-container border border-surface-border p-3">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">SCORE IOC</p>
+<p class="font-data-mono-lg text-data-mono-lg text-intel-teal">84.2</p>
+</div>
+<div class="bg-surface-container border border-surface-border p-3">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">SCORE IAT</p>
+<p class="font-data-mono-lg text-data-mono-lg text-data-blue">62.8</p>
+</div>
+<div class="bg-surface-container border border-surface-border p-3">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">CVP 24H</p>
+<p class="font-data-mono-lg text-data-mono-lg text-alert-critical">12.5%</p>
+</div>
+<div class="bg-surface-container border border-surface-border p-3">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">AFINIDADE MÍDIA</p>
+<p class="font-data-mono-lg text-data-mono-lg text-primary">91.4</p>
+</div>
+</div>
+<!-- Dominant Theme Section -->
+<section class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">forum</span>
+<h4 class="font-label-caps text-label-caps text-primary">NARRATIVA DOMINANTE</h4>
+</div>
+<div class="bg-surface-container-high p-4 border-l-4 border-alert-critical">
+<p class="font-headline-md-mobile text-[18px] font-bold text-on-surface uppercase tracking-tight">SEGURANÇA PÚBLICA</p>
+<p class="font-body-md text-[14px] text-on-surface-variant mt-2 leading-tight">Sentimento negativo em relação ao policiamento ostensivo no centro urbano aumentou 8% no último ciclo.</p>
+</div>
+</section>
+<!-- Recommended Narrative Section -->
+<section class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-intel-teal text-[20px]">campaign</span>
+<h4 class="font-label-caps text-label-caps text-primary">NARRATIVA RECOMENDADA</h4>
+</div>
+<div class="bg-surface-container-high p-4 border-l-4 border-intel-teal">
+<p class="font-headline-md-mobile text-[18px] font-bold text-intel-teal uppercase tracking-tight">VIGILÂNCIA INTELIGENTE</p>
+<p class="font-body-md text-[14px] text-on-surface-variant mt-2 leading-tight">Neutralizar críticas através da promoção do "Cinturão Digital" e tecnologia de monitoramento integrado.</p>
+</div>
+</section>
+<!-- AI Recommendation Section -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-intel-teal text-[20px]">auto_awesome</span>
+<h4 class="font-label-caps text-label-caps text-primary">RECOMENDAÇÃO IA</h4>
+</div>
+<span class="font-data-mono-sm text-[10px] text-intel-teal/60">CONFIDENCE: 92%</span>
+</div>
+<div class="bg-surface-container border border-intel-teal/30 p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-intel-teal/5 rounded-full -mr-8 -mt-8"></div>
+<p class="font-body-md text-body-md text-primary font-bold">Implantar Anúncios de 15s</p>
+<p class="font-body-md text-[14px] text-on-surface-variant mt-2">Foco central em projetos de <span class="text-on-surface">revigoração urbana</span> e iluminação inteligente. Target: Masculino, 25-45 anos.</p>
+</div>
+</section>
+<!-- Deployment Metrics -->
+<div class="space-y-2">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant">CUSTO ESTIMADO DE OPERAÇÃO</h4>
+<div class="flex justify-between items-center py-2 border-b border-surface-border">
+<span class="font-data-mono-sm text-[13px]">Mídia Programática</span>
+<span class="font-data-mono-sm text-[13px] text-intel-teal">R$ 14.500</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-surface-border">
+<span class="font-data-mono-sm text-[13px]">Produção Criativa</span>
+<span class="font-data-mono-sm text-[13px] text-intel-teal">R$ 8.200</span>
+</div>
+</div>
+</div>
+<div class="p-6 bg-surface-container-low border-t border-surface-border">
+<button class="w-full bg-intel-teal text-background py-4 font-label-caps text-label-caps font-bold tracking-[0.2em] flex items-center justify-center gap-3 hover:brightness-110 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
+                GERAR AÇÃO
+            </button>
+</div>
+</div>
+<script>
+        function toggleDrawer() {
+            const drawer = document.getElementById('intel-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
+        // Simulating some interactive markers behavior
+        document.querySelectorAll('.zone-marker').forEach(marker => {
+            marker.addEventListener('click', () => {
+                toggleDrawer();
+            });
+        });
+    </script>
+</body></html>

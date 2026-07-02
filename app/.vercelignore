@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+supabase/
+scripts/
+*.db
+*.db-*
+*.sql
+*.zip
+*.log
+artifacts/
+test_*

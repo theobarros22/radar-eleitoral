@@ -1,0 +1,68 @@
+{
+  "connection": "success",
+  "database": "postgres",
+  "user": "redacted",
+  "project_ref": "oshiovjmopuyrxzborli",
+  "schemas_accessible": [
+    "auth",
+    "cron",
+    "extensions",
+    "graphql",
+    "graphql_public",
+    "information_schema",
+    "net",
+    "pg_catalog",
+    "pg_temp_0",
+    "pg_temp_13",
+    "pg_temp_21",
+    "pg_temp_40",
+    "pg_temp_41",
+    "pg_temp_59",
+    "pg_temp_6",
+    "pg_temp_7",
+    "pg_toast",
+    "pg_toast_temp_0",
+    "pg_toast_temp_13",
+    "pg_toast_temp_21",
+    "pg_toast_temp_40",
+    "pg_toast_temp_41",
+    "pg_toast_temp_59",
+    "pg_toast_temp_6",
+    "pg_toast_temp_7",
+    "pgbouncer",
+    "public",
+    "realtime",
+    "storage",
+    "supabase_migrations",
+    "vault"
+  ],
+  "tables_found": [
+    "tse_votacao_secao",
+    "tse_perfil_eleitorado",
+    "campanhas",
+    "scores_territoriais"
+  ],
+  "years_found": [
+    2022,
+    2024
+  ],
+  "offices_found": [],
+  "row_counts": {
+    "total_tse_votacao_secao": 7632606
+  },
+  "write_test": "not_executed",
+  "credentials_logged": false,
+  "tse_votacao_secao_columns": [
+    "id",
+    "ano_eleicao",
+    "nr_turno",
+    "sg_uf",
+    "cd_municipio",
+    "nr_zona",
+    "nr_secao",
+    "nr_candidato",
+    "nm_candidato",
+    "sg_partido",
+    "qt_votos"
+  ]
+}

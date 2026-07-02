@@ -1,0 +1,6 @@
+﻿=== SP 2022 Deputado Federal ===
+{"uf": "SP", "ano": 2022, "cargo": "Deputado Federal", "linhas_agregadas": 20640, "municipios": 645, "soma_votos": 22785931, "checksum": "984401d2d2db30fc77d91cf5539b8d8f54c682f542f4ef32f5a45143fc21876d", "modo": "dry-run"}
+=== SP 2022 Deputado Estadual ===
+{"uf": "SP", "ano": 2022, "cargo": "Deputado Estadual", "linhas_agregadas": 20640, "municipios": 645, "soma_votos": 21444739, "checksum": "b5cba767b772ce7265a31bff54e0e5757d4d226cb7b13fcb41808f3b7767aa5e", "modo": "dry-run"}
+=== SP 2024 Vereador ===
+{"uf": "SP", "ano": 2024, "cargo": "Vereador", "linhas_agregadas": 6637, "municipios": 645, "soma_votos": 21417790, "checksum": "cd8279a1d284634f0cd2958a9fbd1f2902c4a2db7b45a76735aebab0ce09d762", "modo": "dry-run"}

@@ -1,0 +1,19 @@
+node_modules/
+.vinxi/
+.output/
+dist/
+.vercel/
+
+# Env — nunca commitar
+.env
+.env.*
+!.env.example
+*.env
+scripts/.env
+scripts/.env.local
+
+# Dados e artefatos
+*.db
+*.log
+*.zip
+__pycache__/

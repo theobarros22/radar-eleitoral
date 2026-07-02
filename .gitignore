@@ -1,0 +1,40 @@
+# Segredos — NUNCA commitar (valores reais ficam em D:\PROJETO RADAR ELEITORAL\.secrets\)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dados locais pesados (mover para D:\PROJETO RADAR ELEITORAL\dados\)
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+migration_csvs/
+locais_cep.csv
+tmp/
+
+# Builds e dependencias
+node_modules/
+dist/
+.vercel/
+.output/
+.vinxi/
+__pycache__/
+*.pyc
+
+# Outros produtos (nao fazem parte do Radar)
+sinal-verde-dev-server/
+sinal-verde-dev-preview/
+placeholder-sinalverde/
+placeholder/
+
+# Logs e artefatos de execucao
+*.log
+refresh_out.txt
+refresh_err.txt
+refresh_resumo_error.txt
+refresh_resumo_output.txt
+*.zip

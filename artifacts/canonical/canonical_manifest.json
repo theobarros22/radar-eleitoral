@@ -1,0 +1,18 @@
+{
+  "fonte": "radar_eleitoral.db",
+  "dedup_key": "municipio,zona,sq_candidato,partido,qt_votos",
+  "recortes": [
+    {
+      "tag": "sp_2022_deputado_federal",
+      "municipios": 645,
+      "votos_dedup": 22785931,
+      "checksum_csv": "ee5dec1d6e1072c9"
+    },
+    {
+      "tag": "sp_2024_vereador",
+      "municipios": 645,
+      "votos_dedup": 21417790,
+      "checksum_csv": "588bd71f5e333153"
+    }
+  ]
+}

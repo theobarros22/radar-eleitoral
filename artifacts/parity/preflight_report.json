@@ -1,0 +1,13 @@
+{
+  "connection": "failed",
+  "database": null,
+  "user": null,
+  "schemas_accessible": [],
+  "tables_found": [],
+  "years_found": [],
+  "offices_found": [],
+  "row_counts": {},
+  "write_test": "not_executed",
+  "credentials_logged": false,
+  "error_type": "ENV_MISSING"
+}

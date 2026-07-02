@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auditable Reports | VANGUARD COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .glow-border:hover {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 10px rgba(91, 168, 160, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5BA8A0;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#272b2c",
+                        "surface-container-lowest": "#0b0f10",
+                        "data-blue": "#2D9CDB",
+                        "alert-critical": "#E6534A",
+                        "primary-fixed-dim": "#87d4cb",
+                        "primary-container": "#5ba8a0",
+                        "outline": "#889391",
+                        "on-surface": "#e0e3e4",
+                        "on-surface-variant": "#bec9c6",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-container": "#003a36",
+                        "on-error-container": "#ffdad6",
+                        "background": "#101415",
+                        "on-background": "#e0e3e4",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "error": "#ffb4ab",
+                        "on-primary": "#003733",
+                        "on-tertiary-fixed": "#001e2f",
+                        "surface": "#101415",
+                        "primary-fixed": "#a3f1e8",
+                        "inverse-surface": "#e0e3e4",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "intel-teal": "#5BA8A0",
+                        "tertiary-fixed": "#cae6ff",
+                        "surface-tint": "#87d4cb",
+                        "on-secondary": "#690006",
+                        "on-primary-fixed-variant": "#00504b",
+                        "secondary": "#ffb4ab",
+                        "on-primary-fixed": "#00201d",
+                        "on-tertiary-container": "#003652",
+                        "on-secondary-container": "#ff9f95",
+                        "secondary-container": "#921416",
+                        "surface-container-low": "#181c1d",
+                        "surface-variant": "#313536",
+                        "surface-container": "#1c2021",
+                        "surface-border": "#1B4D5C",
+                        "tertiary-container": "#38a3e3",
+                        "inverse-primary": "#0e6a63",
+                        "primary": "#87d4cb",
+                        "surface-subtle": "#141A1C",
+                        "on-error": "#690005",
+                        "surface-bright": "#363a3b",
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "outline-variant": "#3f4947",
+                        "on-secondary-fixed": "#410002",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "surface-dim": "#101415"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "panel-gap": "1px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-mono-lg": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-intel-teal selection:text-surface">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container border-b border-surface-border h-16 flex justify-between items-center px-margin-desktop">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-bold tracking-tighter text-intel-teal">VANGUARD COMMAND</span>
+<div class="hidden md:flex items-center gap-2 bg-surface-container-low px-3 py-1.5 border border-surface-border">
+<span class="material-symbols-outlined text-intel-teal text-[18px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-caps font-label-caps w-64 placeholder:text-outline-variant" placeholder="QUERY VAULT..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-bright p-2 transition-colors cursor-pointer">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-bright p-2 transition-colors cursor-pointer">settings</button>
+<div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center border border-primary/30">
+<span class="material-symbols-outlined text-primary text-[20px]">account_circle</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[320px] z-40 bg-surface-subtle border-r border-surface-border bg-opacity-60 backdrop-blur-xl flex flex-col pt-20 pb-8">
+<div class="px-8 mb-8">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 bg-intel-teal flex items-center justify-center">
+<span class="material-symbols-outlined text-surface font-bold">shield</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary leading-tight">STRATCOM</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">Operational Alpha</p>
+</div>
+</div>
+<button class="w-full mt-6 bg-secondary-container text-on-secondary-container py-3 font-label-caps text-label-caps hover:brightness-110 transition-all active:scale-[0.98]">
+                DEPLOY ALERT
+            </button>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-8 py-3 transition-all group" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">War Room</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-8 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span class="font-label-caps text-label-caps">Narratives</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-8 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">Media Performance</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-8 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span class="font-label-caps text-label-caps">Crisis Room</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-8 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">video_settings</span>
+<span class="font-label-caps text-label-caps">Production</span>
+</a>
+<a class="flex items-center gap-4 text-primary border-l-2 border-primary bg-primary-container/10 px-8 py-3 transition-all" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-caps text-label-caps font-bold">Compliance</span>
+</a>
+</nav>
+<div class="px-8 pt-4 border-t border-surface-border">
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-0 py-2 transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-on-surface px-0 py-2 transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+<span class="font-label-caps text-label-caps">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="pl-[320px] pt-16 min-h-screen">
+<div class="p-margin-desktop space-y-gutter">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-8 border-b border-surface-border pb-4">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface uppercase tracking-tight">Vault: Auditable Reports</h1>
+<p class="font-data-mono-sm text-data-mono-sm text-intel-teal">CENTRAL COMPLIANCE ARCHIVE / SESSION_ID: 882-VX-09</p>
+</div>
+<div class="flex gap-4">
+<button class="px-4 py-2 bg-surface-container border border-surface-border font-label-caps text-label-caps hover:bg-surface-bright flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+                        FILTER REGISTRY
+                    </button>
+<button class="px-4 py-2 bg-intel-teal text-surface font-label-caps text-label-caps hover:brightness-110 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+                        FORCE RE-SYNC
+                    </button>
+</div>
+</div>
+<!-- Summary Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Card 1 -->
+<div class="bg-surface-subtle border border-surface-border p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 font-data-mono-sm text-data-mono-sm text-outline-variant opacity-50">METRIC_01</div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-2">Total Reports Generated</p>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">1,402</span>
+<span class="font-data-mono-sm text-data-mono-sm text-intel-teal">+12.4%</span>
+</div>
+<div class="mt-4 h-1 bg-surface-container-high w-full">
+<div class="h-full bg-intel-teal w-3/4"></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-subtle border border-surface-border p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 font-data-mono-sm text-data-mono-sm text-outline-variant opacity-50">METRIC_02</div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-2">Pending Audits</p>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-secondary">24</span>
+<span class="font-data-mono-sm text-data-mono-sm text-alert-critical uppercase">Action Required</span>
+</div>
+<div class="mt-4 flex gap-1">
+<div class="h-1 bg-secondary w-full"></div>
+<div class="h-1 bg-secondary w-full"></div>
+<div class="h-1 bg-surface-container-high w-full"></div>
+<div class="h-1 bg-surface-container-high w-full"></div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-subtle border border-surface-border p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 font-data-mono-sm text-data-mono-sm text-outline-variant opacity-50">METRIC_03</div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-2">Avg Reliability Score</p>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-tertiary">98.2%</span>
+<span class="font-data-mono-sm text-data-mono-sm text-tertiary uppercase">Alpha Tier</span>
+</div>
+<div class="mt-4 h-1 bg-surface-container-high w-full relative">
+<div class="h-full bg-tertiary w-[98%] shadow-[0_0_8px_#8ccdff]"></div>
+</div>
+</div>
+</div>
+<!-- Reports Vault Table -->
+<div class="bg-surface-subtle border border-surface-border">
+<div class="p-4 border-b border-surface-border flex justify-between items-center bg-surface-container-low">
+<h3 class="font-label-caps text-label-caps text-intel-teal">MASTER REGISTRY — RECENT ENTRIES</h3>
+<span class="font-data-mono-sm text-data-mono-sm text-outline-variant">AUTO-REFRESH: ACTIVE (5s)</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container/30">
+<th class="p-4 border-b border-surface-border font-bold">Timestamp</th>
+<th class="p-4 border-b border-surface-border font-bold">Campaign / Report ID</th>
+<th class="p-4 border-b border-surface-border font-bold">Territory</th>
+<th class="p-4 border-b border-surface-border font-bold">Type</th>
+<th class="p-4 border-b border-surface-border font-bold">V</th>
+<th class="p-4 border-b border-surface-border font-bold">Status</th>
+<th class="p-4 border-b border-surface-border font-bold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-data-mono-sm text-data-mono-sm">
+<!-- Entry 1 -->
+<tr class="hover:bg-surface-container-high transition-colors group">
+<td class="p-4 border-b border-surface-border/50 text-outline">2023.11.24 14:20:11</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="font-bold text-on-surface">Relatório de Micro-targeting Maricá</div>
+<div class="text-[10px] text-outline-variant tracking-widest">ID: RJ-772-ALPHA</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-on-surface-variant">Rio de Janeiro</td>
+<td class="p-4 border-b border-surface-border/50">
+<span class="bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[11px] uppercase">Demographics</span>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-outline">v2.1</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-intel-teal"></div>
+<span class="text-intel-teal uppercase">Verified</span>
+</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Entry 2 -->
+<tr class="hover:bg-surface-container-high transition-colors group">
+<td class="p-4 border-b border-surface-border/50 text-outline">2023.11.24 12:45:00</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="font-bold text-on-surface">Análise de Sentimento Regional SP</div>
+<div class="text-[10px] text-outline-variant tracking-widest">ID: SP-102-SIGMA</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-on-surface-variant">São Paulo</td>
+<td class="p-4 border-b border-surface-border/50">
+<span class="bg-tertiary/10 text-tertiary border border-tertiary/20 px-2 py-0.5 text-[11px] uppercase">Social Matrix</span>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-outline">v1.4</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="flex items-center gap-2 animate-pulse">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-secondary uppercase">Processing</span>
+</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-1.5 border border-surface-border opacity-50 cursor-not-allowed">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 border border-surface-border opacity-50 cursor-not-allowed">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Entry 3 -->
+<tr class="hover:bg-surface-container-high transition-colors group">
+<td class="p-4 border-b border-surface-border/50 text-outline">2023.11.23 23:11:59</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="font-bold text-on-surface">Relatório de Conformidade Criativa</div>
+<div class="text-[10px] text-outline-variant tracking-widest">ID: GLO-441-GAVEL</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-on-surface-variant">National</td>
+<td class="p-4 border-b border-surface-border/50">
+<span class="bg-secondary/10 text-secondary border border-secondary/20 px-2 py-0.5 text-[11px] uppercase">Compliance Audit</span>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-outline">v4.0</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-intel-teal"></div>
+<span class="text-intel-teal uppercase">Verified</span>
+</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Entry 4 -->
+<tr class="hover:bg-surface-container-high transition-colors group">
+<td class="p-4 border-b border-surface-border/50 text-outline">2023.11.23 18:05:22</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="font-bold text-on-surface">Telemetry Drift Correction</div>
+<div class="text-[10px] text-outline-variant tracking-widest">ID: FIX-009-OMEGA</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-on-surface-variant">Brasília (DF)</td>
+<td class="p-4 border-b border-surface-border/50">
+<span class="bg-outline/10 text-outline border border-outline/20 px-2 py-0.5 text-[11px] uppercase">Telemetry</span>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-outline">v1.0</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-alert-critical"></div>
+<span class="text-alert-critical uppercase">Flagged</span>
+</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-1.5 border border-surface-border hover:border-secondary text-secondary transition-all">
+<span class="material-symbols-outlined text-[18px]">report_problem</span>
+</button>
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Entry 5 -->
+<tr class="hover:bg-surface-container-high transition-colors group">
+<td class="p-4 border-b border-surface-border/50 text-outline">2023.11.23 09:12:44</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="font-bold text-on-surface">Psychographic Profiling Core</div>
+<div class="text-[10px] text-outline-variant tracking-widest">ID: GEN-112-BRAVO</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-on-surface-variant">Minas Gerais</td>
+<td class="p-4 border-b border-surface-border/50">
+<span class="bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[11px] uppercase">Psychographics</span>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-outline">v3.8</td>
+<td class="p-4 border-b border-surface-border/50">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-intel-teal"></div>
+<span class="text-intel-teal uppercase">Verified</span>
+</div>
+</td>
+<td class="p-4 border-b border-surface-border/50 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+<button class="p-1.5 border border-surface-border hover:border-intel-teal text-on-surface-variant hover:text-intel-teal transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 border-t border-surface-border flex justify-between items-center bg-surface-container-low/50 font-label-caps text-label-caps">
+<div class="flex gap-4">
+<button class="text-outline hover:text-on-surface">PREVIOUS</button>
+<span class="text-on-surface">PAGE 01 / 144</span>
+<button class="text-intel-teal hover:brightness-125">NEXT</button>
+</div>
+<div class="text-outline-variant">
+                        TOTAL ENTRIES: 1,402
+                    </div>
+</div>
+</div>
+<!-- Footer Details/Telemetry -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mt-8">
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<p class="font-label-caps text-[10px] text-outline mb-2">LAST BACKUP</p>
+<p class="font-data-mono-sm text-on-surface">2023.11.24 04:00:00 UTC</p>
+</div>
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<p class="font-label-caps text-[10px] text-outline mb-2">ENCRYPTION LEVEL</p>
+<p class="font-data-mono-sm text-intel-teal">AES-256-GCM / HSM SIGNED</p>
+</div>
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<p class="font-label-caps text-[10px] text-outline mb-2">NODE CLUSTER</p>
+<p class="font-data-mono-sm text-on-surface">ST-ALPHA-01 (ACTIVE)</p>
+</div>
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<p class="font-label-caps text-[10px] text-outline mb-2">ACCESS AUDIT</p>
+<p class="font-data-mono-sm text-on-surface-variant">3 ADMINS ONLINE</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Micro-interaction Scripts -->
+<script>
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if(!e.target.closest('button')) {
+                    // Logic for selecting a report row
+                    document.querySelectorAll('tr').forEach(r => r.classList.remove('bg-primary-container/10'));
+                    row.classList.add('bg-primary-container/10');
+                }
+            });
+        });
+
+        // Simulating live data update pips
+        setInterval(() => {
+            const pips = document.querySelectorAll('.rounded-full.bg-intel-teal');
+            const randomPip = pips[Math.floor(Math.random() * pips.length)];
+            if(randomPip) {
+                randomPip.classList.add('animate-ping');
+                setTimeout(() => randomPip.classList.remove('animate-ping'), 1000);
+            }
+        }, 3000);
+    </script>
+</body></html>

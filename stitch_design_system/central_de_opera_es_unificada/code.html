@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ESTRATÉGIA ELEITORAL v4.0 - Central de Execução</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "surface-subtle": "#141A1C",
+                        "primary-container": "#5ba8a0",
+                        "on-primary-fixed-variant": "#00504b",
+                        "surface-container": "#1c2021",
+                        "surface-bright": "#363a3b",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-container": "#003a36",
+                        "surface-tint": "#87d4cb",
+                        "surface-container-low": "#181c1d",
+                        "surface": "#101415",
+                        "inverse-primary": "#0e6a63",
+                        "primary-fixed-dim": "#87d4cb",
+                        "on-surface-variant": "#bec9c6",
+                        "error-container": "#93000a",
+                        "on-surface": "#e0e3e4",
+                        "on-primary": "#003733",
+                        "secondary-container": "#921416",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2d3132",
+                        "tertiary": "#8ccdff",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "on-tertiary-container": "#003652",
+                        "on-secondary-container": "#ff9f95",
+                        "inverse-surface": "#e0e3e4",
+                        "on-primary-fixed": "#00201d",
+                        "alert-critical": "#E6534A",
+                        "on-tertiary-fixed": "#001e2f",
+                        "primary": "#87d4cb",
+                        "surface-variant": "#313536",
+                        "outline": "#889391",
+                        "background": "#101415",
+                        "outline-variant": "#3f4947",
+                        "primary-fixed": "#a3f1e8",
+                        "on-tertiary": "#00344e",
+                        "surface-dim": "#101415",
+                        "surface-container-high": "#272b2c",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "on-background": "#e0e3e4",
+                        "secondary": "#ffb4ab",
+                        "surface-container-lowest": "#0b0f10",
+                        "intel-teal": "#5BA8A0",
+                        "surface-border": "#1B4D5C",
+                        "data-blue": "#2D9CDB",
+                        "on-secondary": "#690006",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#410002",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "tertiary-fixed": "#cae6ff",
+                        "on-error": "#690005",
+                        "tertiary-container": "#38a3e3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "panel-gap": "1px",
+                        "margin-mobile": "16px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "headline-md-mobile": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "data-mono-lg": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                        "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #101415;
+            color: #e0e3e4;
+            overflow: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .kanban-column {
+            scrollbar-width: thin;
+            scrollbar-color: #1B4D5C transparent;
+        }
+        .kanban-column::-webkit-scrollbar {
+            width: 4px;
+        }
+        .kanban-column::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        .glass-effect {
+            backdrop-filter: blur(20px);
+            background: rgba(20, 26, 28, 0.6);
+        }
+        .card-border-glow:hover {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 10px rgba(91, 168, 160, 0.2);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen font-body-md text-body-md">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 z-50 bg-surface-container-low dark:bg-surface-container-low border-b border-surface-border sticky top-0">
+<div class="flex items-center gap-6">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</h1>
+<nav class="hidden md:flex items-center gap-8 font-data-mono-sm text-data-mono-sm">
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">WAR ROOM</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">METRICAS</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">ALERTAS</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface-container-highest font-label-caps text-label-caps text-primary hover:bg-surface-container-high transition-colors">APROVAR COMPLIANCE</button>
+<button class="px-4 py-2 bg-primary font-label-caps text-label-caps text-on-primary hover:opacity-90 transition-opacity">GERAR BRIEFING</button>
+</div>
+<div class="flex gap-2 ml-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-highest p-2 rounded">account_balance_wallet</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-highest p-2 rounded">history_edu</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-highest p-2 rounded">settings_input_component</span>
+</div>
+<img alt="Avatar do Consultor Estratégico" class="w-8 h-8 rounded-full border border-surface-border" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNbedXTQZJ6z9MSaUuPMHwlXi1cV8ADyVhqub8lci7w-YFcSYIpylYD6SzVjpVlJ3yTK6aW6rkPYCjv7S2AE0TX3cTrxNI40AtmwKfQQ2y58uR3oGxzUA1q6GGYb-KpU0ah3ziPHgGuzsQMT2Ff_o6LYz8YhB5TwXB3MPijHc5379OBoGRDCEzc9n8RvtOwj8wSxDXz7fC4_sEbMFQ6y8JplaEgIJ7ftXy4kluLX_WUNpAApLDQjcQaQ4jdYUkBimSO3IPCFbjjCad"/>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col h-full w-[320px] bg-surface dark:bg-surface border-r border-surface-border bg-surface-subtle/80 backdrop-blur-md shrink-0 overflow-y-auto">
+<div class="p-6 border-b border-surface-border">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container/20 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">campaign</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface">CAMPANHA MAJORITÁRIA</div>
+<div class="font-data-mono-sm text-[10px] text-on-surface-variant">GO/BR - ORÇAMENTO: R$ 12.4M</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4">
+<ul class="space-y-1">
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">security</span> War Room
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">analytics</span> Dashboard Executivo
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">map</span> Mapa de Oportunidades
+                </li>
+<li class="bg-primary-container/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">factory</span> Central de Execução
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">campaign</span> Plano de Mídia
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">groups</span> Equipes de Rua
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">description</span> Relatórios de Impacto
+                </li>
+<li class="text-on-surface-variant hover:bg-surface-container-high transition-all duration-150 px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">gavel</span> Compliance
+                </li>
+</ul>
+</nav>
+<div class="p-4 border-t border-surface-border">
+<button class="w-full bg-intel-teal text-background py-3 font-label-caps text-label-caps hover:opacity-90 transition-opacity">
+                ENVIAR PARA PRODUÇÃO
+            </button>
+<div class="mt-4 flex flex-col gap-2">
+<div class="flex items-center gap-3 px-2 py-1 text-on-surface-variant font-label-caps text-[10px] cursor-pointer hover:text-on-surface">
+<span class="material-symbols-outlined text-[16px]">psychology</span> Explicação IA
+                </div>
+<div class="flex items-center gap-3 px-2 py-1 text-on-surface-variant font-label-caps text-[10px] cursor-pointer hover:text-on-surface">
+<span class="material-symbols-outlined text-[16px]">help_outline</span> Suporte
+                </div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col min-w-0 bg-background overflow-hidden relative">
+<!-- Page Header & Progress Tracker -->
+<div class="p-6 border-b border-surface-border bg-surface-subtle/40 backdrop-blur-md">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold uppercase">Central de Execução Operacional</h2>
+<p class="font-data-mono-sm text-on-surface-variant text-[12px]">FLUXO INTEGRADO: DA ANÁLISE AO RELATÓRIO FINAL</p>
+</div>
+<div class="flex gap-4">
+<div class="bg-surface-container border border-surface-border px-4 py-2 flex items-center gap-3">
+<span class="font-label-caps text-[10px] text-on-surface-variant">FLUXO MÉDIO:</span>
+<span class="font-data-mono-sm text-primary text-[12px]">82% EFICIÊNCIA</span>
+</div>
+</div>
+</div>
+<!-- Progress Tracker -->
+<div class="flex items-center justify-between px-4 py-4 bg-surface-container-low border border-surface-border rounded-lg relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-intel-teal/5 to-transparent pointer-events-none"></div>
+<div class="flex-1 flex items-center relative">
+<!-- Step 1: Análise -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full bg-intel-teal text-background flex items-center justify-center font-bold text-[12px]">1</div>
+<span class="font-label-caps text-[9px] text-intel-teal">ANÁLISE</span>
+</div>
+<div class="flex-1 h-[2px] bg-intel-teal mx-2 opacity-50"></div>
+<!-- Step 2: Produção -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full bg-intel-teal text-background flex items-center justify-center font-bold text-[12px]">2</div>
+<span class="font-label-caps text-[9px] text-intel-teal">PRODUÇÃO</span>
+</div>
+<div class="flex-1 h-[2px] bg-intel-teal mx-2 opacity-50"></div>
+<!-- Step 3: Compliance -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[12px] animate-pulse">3</div>
+<span class="font-label-caps text-[9px] text-primary">COMPLIANCE</span>
+</div>
+<div class="flex-1 h-[2px] bg-surface-border mx-2"></div>
+<!-- Step 4: Mídia -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full border-2 border-surface-border bg-surface text-on-surface-variant flex items-center justify-center font-bold text-[12px]">4</div>
+<span class="font-label-caps text-[9px] text-on-surface-variant">MÍDIA</span>
+</div>
+<div class="flex-1 h-[2px] bg-surface-border mx-2"></div>
+<!-- Step 5: Execução -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full border-2 border-surface-border bg-surface text-on-surface-variant flex items-center justify-center font-bold text-[12px]">5</div>
+<span class="font-label-caps text-[9px] text-on-surface-variant">EXECUÇÃO</span>
+</div>
+<div class="flex-1 h-[2px] bg-surface-border mx-2"></div>
+<!-- Step 6: Relatório -->
+<div class="flex flex-col items-center gap-2 z-10">
+<div class="w-8 h-8 rounded-full border-2 border-surface-border bg-surface text-on-surface-variant flex items-center justify-center font-bold text-[12px]">6</div>
+<span class="font-label-caps text-[9px] text-on-surface-variant">RELATÓRIO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Kanban Board -->
+<div class="flex-1 overflow-x-auto p-4 flex gap-4">
+<!-- Col: Análise (Dpto: Marketing/Estratégia) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-data-blue border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-data-blue"></span> ANÁLISE
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">03</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded card-border-glow transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-data-blue/10 text-data-blue font-data-mono-sm text-[10px] px-2 py-0.5 rounded border border-data-blue/20">ESTRATÉGIA</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Monitoramento de Sentimento: Zona Norte</h4>
+<p class="text-[11px] text-on-surface-variant mb-3">Departamento: Marketing</p>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Ana" class="w-5 h-5 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMxog3hSYP2c4DgKmmDMx5ZYxvpiT17UfQ2QeFPOlq75ommlyokOMIC5rAx1GBAY8VIXYq6SyCwn_6TepFQbZjd98IY-IW6H0LTzZStcasFZ9RL-mfRk-QVlBBjiqR9mRuZ8CejUhc7fUmG88gBrKrs1FjVY-WZJ02x72WouqtycK0dNznT7Vy9CaaaK4m3ZWUmN6NEz9q0F7Lp4ZANcUnXK8TxNB9vs3sYYWre2PTIyQEqUL0rEwq5KxVEch9tYihFgIWiuFVdHu2"/>
+<span class="font-data-mono-sm text-[10px]">Estratégista</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-data-blue">trending_up</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Col: Produção (Dpto: Marketing/Criativo) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-intel-teal border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal"></span> PRODUÇÃO
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">05</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded card-border-glow transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-intel-teal/10 text-intel-teal font-data-mono-sm text-[10px] px-2 py-0.5 rounded border border-intel-teal/20">VÍDEO</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Spot TV: "Educação em Primeiro Lugar"</h4>
+<p class="text-[11px] text-on-surface-variant mb-3">Departamento: Marketing</p>
+<div class="flex items-center justify-between">
+<div class="flex -space-x-2">
+<img alt="Ana" class="w-5 h-5 rounded-full border border-surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMxog3hSYP2c4DgKmmDMx5ZYxvpiT17UfQ2QeFPOlq75ommlyokOMIC5rAx1GBAY8VIXYq6SyCwn_6TepFQbZjd98IY-IW6H0LTzZStcasFZ9RL-mfRk-QVlBBjiqR9mRuZ8CejUhc7fUmG88gBrKrs1FjVY-WZJ02x72WouqtycK0dNznT7Vy9CaaaK4m3ZWUmN6NEz9q0F7Lp4ZANcUnXK8TxNB9vs3sYYWre2PTIyQEqUL0rEwq5KxVEch9tYihFgIWiuFVdHu2"/>
+<img alt="Marcos" class="w-5 h-5 rounded-full border border-surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_KvebQOAxjxljFyY18Wl9q8_IO3hapQOJRGNd1RdxnJ557W2EDiXo8jsS8veFkfHE-le46OZgNO6P-X3zoUgixSdCZnnwaDh7Atdr8m2ZeL2TOS4boomlECVyTGnOFWGkcs16TEjhFPLO0ahdFjU5OnSBWhnQCg9kBLRQIPhifyxguN10nuXIhlzE2sWMvZmPw3pJyI808E5ibcA3PhneRHcHh11mMHnresG4YRWyCRhw0QZzFIVQMiTPf-kuaKDo-qlyAa-ge8pY"/>
+</div>
+<span class="font-data-mono-sm text-[10px] text-intel-teal">RENDERING 80%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Col: Compliance (Dpto: Jurídico/Compliance) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-secondary border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> COMPLIANCE
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">02</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded border-l-4 border-l-secondary card-border-glow transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-secondary/10 text-secondary font-data-mono-sm text-[10px] px-2 py-0.5 rounded border border-secondary/20">REVISÃO LEGAL</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">priority_high</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Análise de Peça: Confronto Candidato X</h4>
+<p class="text-[11px] text-on-surface-variant mb-3">Departamento: Compliance</p>
+<button class="w-full py-2 font-label-caps text-[9px] bg-secondary-container text-on-secondary-container hover:opacity-90 transition-opacity rounded">ABRIR PARECER JURÍDICO</button>
+</div>
+</div>
+</div>
+<!-- Col: Mídia (Dpto: Mídia/Digital) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-tertiary border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> MÍDIA
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">04</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded card-border-glow transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-tertiary/10 text-tertiary font-data-mono-sm text-[10px] px-2 py-0.5 rounded border border-tertiary/20">ADS</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Programação: Youtube Bumper Ads</h4>
+<p class="text-[11px] text-on-surface-variant mb-3">Departamento: Mídia</p>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">schedule</span>
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">INÍCIO: 18:00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Col: Execução (Dpto: Rua/Território) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-alert-critical border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-alert-critical"></span> EXECUÇÃO
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">08</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded card-border-glow transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-alert-critical/10 text-alert-critical font-data-mono-sm text-[10px] px-2 py-0.5 rounded border border-alert-critical/20">RUA</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Panfletagem: Feira Central (Manhã)</h4>
+<p class="text-[11px] text-on-surface-variant mb-3">Departamento: Rua</p>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-alert-critical">location_on</span>
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">42 EQUIPES ATIVAS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Col: Relatório (Dpto: BI/Dados) -->
+<div class="w-80 shrink-0 flex flex-col bg-surface-container-low border-t-4 border-t-primary-fixed border-x border-b border-surface-border rounded-b-lg">
+<div class="p-3 flex justify-between items-center bg-surface-container/50">
+<span class="font-label-caps text-label-caps text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-fixed"></span> RELATÓRIO
+                    </span>
+<span class="bg-surface-container-highest px-2 py-0.5 font-data-mono-sm text-[10px] text-on-surface-variant rounded">12</span>
+</div>
+<div class="flex-1 overflow-y-auto kanban-column p-2 space-y-2">
+<div class="bg-surface-subtle border border-surface-border p-3 rounded opacity-75">
+<div class="flex justify-between items-start mb-2">
+<span class="bg-surface-container-highest text-on-surface-variant font-data-mono-sm text-[10px] px-2 py-0.5 rounded">BI</span>
+<span class="material-symbols-outlined text-intel-teal text-[16px]">check_circle</span>
+</div>
+<h4 class="font-body-md font-semibold text-on-surface text-[13px] leading-tight mb-2">Impacto Digital: Live de Ontem</h4>
+<p class="text-[11px] text-on-surface-variant">Departamento: Compliance (Auditoria)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Telemetry Bar -->
+<div class="h-10 bg-surface-container-low border-t border-surface-border flex items-center px-6 justify-between shrink-0">
+<div class="flex gap-6 items-center">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></span>
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">FLUXO OPERACIONAL EM TEMPO REAL</span>
+</div>
+<div class="font-data-mono-sm text-[10px] text-on-surface-variant">LATENCY: 14MS</div>
+</div>
+<div class="flex gap-4">
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">INTEGRAÇÃO DE DADOS: 100%</span>
+<span class="font-data-mono-sm text-[10px] text-on-surface-variant">TIMESTAMP: 14:23:02 Z-03</span>
+</div>
+</div>
+</main>
+</div>
+<!-- Floating Action Button -->
+<button class="fixed bottom-12 right-8 w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-105 transition-transform active:scale-95 z-[60]">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<script>
+    document.querySelectorAll('.card-border-glow').forEach(card => {
+        card.addEventListener('mousedown', () => {
+            card.style.transform = 'scale(0.98)';
+            card.style.opacity = '0.8';
+        });
+        card.addEventListener('mouseup', () => {
+            card.style.transform = 'scale(1)';
+            card.style.opacity = '1';
+        });
+    });
+</script>
+</body></html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --surface: #101415;
+            --primary: #87d4cb;
+        }
+        body {
+            background-color: var(--surface);
+            color: #e0e3e4;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1c2021;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1B4D5C;
+        }
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            background: rgba(20, 26, 28, 0.8);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#003a36",
+                        "surface-variant": "#313536",
+                        "surface-container": "#1c2021",
+                        "surface-bright": "#363a3b",
+                        "on-surface": "#e0e3e4",
+                        "surface-dim": "#101415",
+                        "on-surface-variant": "#bec9c6",
+                        "primary-fixed-dim": "#87d4cb",
+                        "secondary-container": "#921416",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-fixed": "#00201d",
+                        "on-tertiary-container": "#003652",
+                        "background": "#101415",
+                        "data-blue": "#2D9CDB",
+                        "inverse-primary": "#0e6a63",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "primary-fixed": "#a3f1e8",
+                        "on-secondary": "#690006",
+                        "tertiary-container": "#38a3e3",
+                        "primary": "#87d4cb",
+                        "on-primary": "#003733",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "primary-container": "#5ba8a0",
+                        "on-error-container": "#ffdad6",
+                        "error": "#ffb4ab",
+                        "surface-border": "#1B4D5C",
+                        "outline-variant": "#3f4947",
+                        "on-tertiary": "#00344e",
+                        "on-primary-fixed-variant": "#00504b",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#ff9f95",
+                        "tertiary": "#8ccdff",
+                        "tertiary-fixed": "#cae6ff",
+                        "surface-container-lowest": "#0b0f10",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#2d3132",
+                        "intel-teal": "#5BA8A0",
+                        "alert-critical": "#E6534A",
+                        "outline": "#889391",
+                        "on-tertiary-fixed": "#001e2f",
+                        "surface-container-high": "#272b2c",
+                        "on-background": "#e0e3e4",
+                        "inverse-surface": "#e0e3e4",
+                        "surface-subtle": "#141A1C",
+                        "on-secondary-fixed": "#410002",
+                        "surface-container-low": "#181c1d",
+                        "secondary": "#ffb4ab",
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "surface": "#101415",
+                        "surface-tint": "#87d4cb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "16px",
+                        "margin-desktop": "32px",
+                        "base": "4px",
+                        "panel-gap": "1px"
+                    },
+                    "fontFamily": {
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "data-mono-lg": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-md-mobile": ["Inter"]
+                    },
+                    "fontSize": {
+                        "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="flex h-screen w-full">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-[320px] bg-surface border-r border-surface-border bg-surface-subtle/80 backdrop-blur-md flex flex-col z-[60]">
+<div class="p-8 border-b border-surface-border">
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</h1>
+<div class="mt-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-primary">CAMPANHA MAJORITÁRIA</div>
+<div class="font-data-mono-sm text-[10px] text-on-surface-variant">GO/BR - ORÇAMENTO: R$ 12.4M</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 overflow-y-auto custom-scrollbar py-4">
+<div class="font-label-caps text-label-caps px-8 mb-2 text-outline">TERMINAL NAV</div>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150 group" href="#">
+<span class="material-symbols-outlined group-active:translate-x-1">security</span>
+<span class="font-label-caps text-label-caps">War Room</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">Dashboard Executivo</span>
+</a>
+<a class="bg-primary-container/20 text-primary border-l-4 border-primary px-[28px] py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">factory</span>
+<span class="font-label-caps text-label-caps">Biblioteca de Campanha</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-caps text-label-caps">Mapa de Oportunidades</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">fingerprint</span>
+<span class="font-label-caps text-label-caps">DNA do Candidato</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span class="font-label-caps text-label-caps">Centro de Mídia</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">gavel</span>
+<span class="font-label-caps text-label-caps">Compliance</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface px-8 py-3 flex items-center gap-3 hover:bg-surface-container-high transition-all duration-150" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">Configurações</span>
+</a>
+</nav>
+<div class="p-6 border-t border-surface-border">
+<button class="w-full bg-primary text-on-primary py-3 font-label-caps text-label-caps flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined">send</span>
+                ENVIAR PARA PRODUÇÃO
+            </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-[320px] flex flex-col h-full bg-surface-dim relative">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 z-50 bg-surface-container-low border-b border-surface-border shrink-0">
+<div class="flex items-center gap-8">
+<div class="flex gap-6 items-center">
+<a class="font-data-mono-sm text-data-mono-sm text-primary border-b-2 border-primary pb-1" href="#">WAR ROOM</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">MÉTRICAS</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">ALERTAS</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="font-data-mono-sm text-data-mono-sm px-4 py-1.5 border border-primary text-primary hover:bg-primary/10 transition-colors">
+                    APROVAR COMPLIANCE
+                </button>
+<button class="font-data-mono-sm text-data-mono-sm px-4 py-1.5 bg-primary text-on-primary hover:opacity-90 transition-colors">
+                    GERAR BRIEFING
+                </button>
+<div class="flex gap-2 ml-4">
+<span class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-highest cursor-pointer transition-colors">account_balance_wallet</span>
+<span class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-highest cursor-pointer transition-colors">history_edu</span>
+<span class="material-symbols-outlined p-2 text-on-surface-variant hover:bg-surface-container-highest cursor-pointer transition-colors">settings_input_component</span>
+</div>
+<img alt="Avatar do Consultor Estratégico" class="w-8 h-8 rounded-full border border-primary/50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAc3rCChRq0eu1ziJ8IMD5Xq0VDW-Ne7-dCGxESuxL9xAEutnfAkOuUJ8hwgPoD5-BzBaYlxv63CFzkRS82Dztgd-hpoFPdLcm0Xpwx48qwFQRbisoJH815TJmD9BA_1vhJVjGwaP6o_AN7DVEXpV0FshnVbvW5e9t6lJyP48T7am89tPRyGyC0jRFnfJAt_BKymn9piva4RQMEVkW4FCZvyKYSEwLzEmUkdWh9BQoJVdXggfoNb8APtouuEP1o8ZqKZ3H27l3Gs13x"/>
+</div>
+</header>
+<!-- Library Filter Rail -->
+<section class="h-14 border-b border-surface-border flex items-center px-margin-desktop bg-surface-subtle shrink-0">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
+<button class="bg-primary/10 text-primary border border-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap">TODOS OS ASSETS</button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">palette</span> ARTS
+                </button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">videocam</span> VÍDEOS
+                </button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">short_text</span> LEGENDA
+                </button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">description</span> SCRIPTS
+                </button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">assignment</span> BRIEFINGS
+                </button>
+<button class="text-on-surface-variant hover:text-primary px-4 py-1 font-label-caps text-[10px] whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">assessment</span> RELATÓRIOS
+                </button>
+</div>
+<div class="ml-auto flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="bg-surface-container-low border border-surface-border text-on-surface font-data-mono-sm text-[11px] pl-10 pr-4 py-1 focus:border-primary focus:ring-0 w-48" placeholder="BUSCAR ASSET ID..." type="text"/>
+</div>
+</div>
+</section>
+<!-- Advanced Filters -->
+<section class="p-6 bg-surface-container-lowest grid grid-cols-5 gap-panel-gap bg-surface-border shrink-0">
+<div class="bg-surface p-3 flex flex-col gap-1">
+<label class="font-label-caps text-[10px] text-outline">CAMPANHA</label>
+<select class="bg-transparent border-none text-on-surface font-data-mono-sm text-[12px] p-0 focus:ring-0 cursor-pointer">
+<option>SUL ESTADO v2.1</option>
+<option>CENTRO OESTE</option>
+</select>
+</div>
+<div class="bg-surface p-3 flex flex-col gap-1">
+<label class="font-label-caps text-[10px] text-outline">CIDADE</label>
+<select class="bg-transparent border-none text-on-surface font-data-mono-sm text-[12px] p-0 focus:ring-0 cursor-pointer">
+<option>SÃO PAULO - SP</option>
+<option>CURITIBA - PR</option>
+</select>
+</div>
+<div class="bg-surface p-3 flex flex-col gap-1">
+<label class="font-label-caps text-[10px] text-outline">BAIRRO / ZONA</label>
+<select class="bg-transparent border-none text-on-surface font-data-mono-sm text-[12px] p-0 focus:ring-0 cursor-pointer">
+<option>TODOS OS SETORES</option>
+<option>ZONA LESTE</option>
+</select>
+</div>
+<div class="bg-surface p-3 flex flex-col gap-1">
+<label class="font-label-caps text-[10px] text-outline">TEMA ESTRATÉGICO</label>
+<select class="bg-transparent border-none text-on-surface font-data-mono-sm text-[12px] p-0 focus:ring-0 cursor-pointer">
+<option>SEGURANÇA PÚBLICA</option>
+<option>EDUCAÇÃO</option>
+</select>
+</div>
+<div class="bg-surface p-3 flex flex-col gap-1">
+<label class="font-label-caps text-[10px] text-outline">PERÍODO DATA</label>
+<div class="flex items-center justify-between">
+<span class="text-on-surface font-data-mono-sm text-[12px]">ÚLTIMOS 7 DIAS</span>
+<span class="material-symbols-outlined text-sm text-primary">calendar_month</span>
+</div>
+</div>
+</section>
+<!-- Gallery Grid -->
+<section class="flex-1 overflow-y-auto custom-scrollbar p-6">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+<!-- Asset Card 1 -->
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" data-alt="A cinematic low-angle photograph of a modern glass skyscraper reflecting a dramatic orange sunset sky. The architectural style is sharp and aggressive, fitting a tactical urban environment. The lighting is high-contrast with deep shadows and vibrant metallic highlights, maintaining a professional and high-stakes visual atmosphere in shades of teal and deep charcoal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBORIWtFfDRYO7-gmuvaZ6mWbJA2khsFTq4xYrhryBymASFhHprKpbkGnmMuXWLi-BlOBKczmvcnTy_UZIik7TYbg7wLfbS_3PQ-ddofJ0hZRISTFODtYljcqbRnrk5nNgKDWu62WQpzWOqQB5KH9PVXhX73Vr6Bh2R37GvNXD6tZJ8kkGTbHYTbml0IuSGKILAxjvbLhtU4zAvTz4KOl4kqWOXJwqRrp1sXheqQAY0zf-7A0k9XJijsjKo9hbob9wNyMcL-U6LFsn"/>
+<div class="absolute top-2 right-2 flex gap-1">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-primary border border-primary/30">ART</span>
+</div>
+<div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+<button class="bg-primary text-on-primary w-10 h-10 flex items-center justify-center rounded-full active:scale-90 transition-transform">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">KEY VISUAL: SEGURANÇA TOTAL</h3>
+<span class="material-symbols-outlined text-intel-teal text-sm">verified</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-intel-teal">APROVADO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">24.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">UNIT_A7</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">EDITAR</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">COPIAR ID</button>
+</div>
+</div>
+</div>
+<!-- Asset Card 2 (Script/Briefing style) -->
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container-lowest flex items-center justify-center p-8">
+<div class="text-center">
+<span class="material-symbols-outlined text-primary text-5xl mb-3" style="font-variation-settings: 'FILL' 1;">description</span>
+<div class="font-data-mono-sm text-[11px] text-outline">FILE_TYPE: PDF_SC_09</div>
+</div>
+<div class="absolute top-2 right-2">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-tertiary border border-tertiary/30">SCRIPT</span>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">ROTEIRO TV: COMPARATIVO_v2</h3>
+<span class="material-symbols-outlined text-alert-critical text-sm">history</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-secondary">EM REVISÃO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">25.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">RED_DEPT_02</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">ABRIR DOC</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">VERSÕES</button>
+</div>
+</div>
+</div>
+<!-- Asset Card 3 (Video) -->
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity" data-alt="A high-speed automotive shot of a dark executive sedan driving through a neon-lit city at night. Streaks of light from the urban surroundings create a sense of motion and urgency. The color palette is dominated by deep blues and teal reflections, with sharp highlights on the metallic surfaces of the car, creating an elite, tactical aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEeiIfD-u3x2bZIOeC4LUd6Q_Dp0eKF3ncyUnAc5Uz4BTGs5IzPyR-Hplwpq9YUIPyfZbde1oF5Q9jNyZxevxYjr0P0TkxeTfOVZFwOiZzQ7Wbc76bs0cPex0_uMovE-v86NTdfGO-Zs7b1fKZlOltdNqh1Lp5C1Sr1c1NhpFgUNe1ZuuBZXrOD5sRLY13vJm5SjdxR1dMaRdu5YZUhSgRTtk8Ox4cH2hu4zeAQq20r3R5WoUuR_LBxMKKQ1UUzQI91F_WonUvoS50"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-5xl opacity-80 group-hover:scale-110 transition-transform">play_circle</span>
+</div>
+<div class="absolute top-2 right-2">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-primary border border-primary/30">VÍDEO</span>
+</div>
+<div class="absolute bottom-2 left-2">
+<span class="bg-black/60 px-1.5 py-0.5 font-data-mono-sm text-[9px] text-white">00:30</span>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">SPOT REDES: MOBILIDADE JÁ</h3>
+<span class="material-symbols-outlined text-intel-teal text-sm">check_circle</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-intel-teal">APROVADO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">22.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">VID_PROD_99</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">RENDER</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">DISTRIBUIR</button>
+</div>
+</div>
+</div>
+<!-- Asset Card 4 (Social Copy) -->
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container-low p-4 flex flex-col">
+<div class="flex-1 font-body-md text-[11px] text-on-surface-variant italic overflow-hidden">
+                            "A mudança não é apenas uma palavra, é uma ação coordenada. Em cada bairro, em cada rua, estamos construindo a nova realidade que nossa cidade merece. #JuntosPeloFuturo #GestãoEficaz..."
+                        </div>
+<div class="absolute top-2 right-2">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-primary border border-primary/30">LEGENDA</span>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">COPY IG: POST_MANIFESTO_01</h3>
+<span class="material-symbols-outlined text-outline text-sm">schedule</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-on-surface-variant">AGUARDANDO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">26.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">SOC_MEDIA_04</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">COPIAR</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">TESTE A/B</button>
+</div>
+</div>
+</div>
+<!-- Repeat Pattern for more cards -->
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" data-alt="A focused close-up of a digital analytics dashboard on a laptop screen in a dimly lit, high-tech workspace. The screen displays complex line charts and heatmaps in shades of cyan and emerald green. The environment is clean and clinical, suggesting an environment of precision and strategic planning. Soft peripheral lighting creates a professional, serious mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClSopsG1xZ6eK1f-E2WtgaFpFcxuIV7bjXujyAtfGJ6rxhSYdFQxOSzT3s_TOa6GueIT_haYMTGy2STcKqbv-HP1c09mFhTDBuSz8v6fq-evvre2tbOjDQc8fBvO8oSfOMEM3q-oXeasWDSZixbDKPSjgB70uxF108--ByAoUCnOA61fxU3W11Jk7S1j6cACbvEIGvmrsvlbiG4Cs_WYUVl_BHezseaP8CzhMSyNNY4yQa_P0O6cClqNaFR5RK3teXNdoFxzunhvWW"/>
+<div class="absolute top-2 right-2">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-secondary border border-secondary/30">REPORT</span>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">TRACKING: SENTIMENTO_D24</h3>
+<span class="material-symbols-outlined text-primary text-sm">analytics</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-intel-teal">FINALIZADO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">26.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">DATA_STRAT</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">EXPORTAR</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">DATA VIZ</button>
+</div>
+</div>
+</div>
+<div class="bg-surface-subtle border border-surface-border group hover:border-primary transition-all duration-300">
+<div class="relative h-48 overflow-hidden bg-surface-container-lowest flex items-center justify-center p-8">
+<div class="text-center">
+<span class="material-symbols-outlined text-primary text-5xl mb-3" style="font-variation-settings: 'FILL' 1;">assignment</span>
+<div class="font-data-mono-sm text-[11px] text-outline">FILE_TYPE: DOCX_BR_55</div>
+</div>
+<div class="absolute top-2 right-2">
+<span class="bg-surface-dim/80 backdrop-blur px-2 py-0.5 font-label-caps text-[9px] text-tertiary border border-tertiary/30">BRIEFING</span>
+</div>
+</div>
+<div class="p-4 border-t border-surface-border">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-label-caps text-[12px] text-on-surface line-clamp-1">DIRETRIZ: DEBATE_MUNICIPAL</h3>
+<span class="material-symbols-outlined text-intel-teal text-sm">stars</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">STATUS</span>
+<span class="text-intel-teal">ATIVO</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">DATA</span>
+<span class="text-on-surface-variant">27.OCT.2023</span>
+</div>
+<div class="flex justify-between text-[10px] font-data-mono-sm">
+<span class="text-outline">AUTOR</span>
+<span class="text-on-surface-variant">HEAD_STRAT</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-border/50 flex gap-2">
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">LER AGORA</button>
+<button class="flex-1 bg-surface-container-high py-1.5 font-label-caps text-[9px] hover:bg-surface-container-highest transition-colors">COMPARTILHAR</button>
+</div>
+</div>
+</div>
+<div class="bg-surface-subtle border border-dashed border-surface-border group hover:border-primary transition-all duration-300 flex flex-col items-center justify-center min-h-[350px] cursor-pointer">
+<span class="material-symbols-outlined text-outline text-4xl mb-4 group-hover:text-primary group-hover:scale-110 transition-all">add_circle</span>
+<span class="font-label-caps text-label-caps text-outline group-hover:text-primary transition-colors">UPLOAD NEW ASSET</span>
+<span class="font-data-mono-sm text-[10px] text-outline/50 mt-2">DRAG &amp; DROP SYSTEM</span>
+</div>
+</div>
+</section>
+<!-- Right Side Panel: Live Telemetry / Recent Activity -->
+<aside class="absolute right-0 top-16 bottom-0 w-[300px] bg-surface-container-low border-l border-surface-border z-40 hidden xl:flex flex-col overflow-hidden">
+<div class="p-4 border-b border-surface-border bg-surface-container-high flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-primary">LIVE REVISIONS FEED</span>
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></div>
+<span class="font-data-mono-sm text-[10px] text-intel-teal">SYSTEM_ONLINE</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<div class="divide-y divide-surface-border">
+<div class="p-4 hover:bg-surface-container transition-colors">
+<div class="flex gap-3">
+<span class="font-data-mono-sm text-[10px] text-outline shrink-0">14:02:11</span>
+<div>
+<p class="text-[11px] font-body-md text-on-surface-variant"><span class="text-primary">@SOC_MEDIA_04</span> enviou nova versão de <span class="text-on-surface">POST_MANIFESTO_01</span></p>
+<p class="text-[9px] font-data-mono-sm text-outline mt-1 uppercase">Ação: Upload de Versão</p>
+</div>
+</div>
+</div>
+<div class="p-4 hover:bg-surface-container transition-colors">
+<div class="flex gap-3">
+<span class="font-data-mono-sm text-[10px] text-outline shrink-0">13:55:04</span>
+<div>
+<p class="text-[11px] font-body-md text-on-surface-variant"><span class="text-secondary">@COMPLIANCE_BOT</span> bloqueou asset <span class="text-on-surface">VIDEO_ATTACK_03</span> por risco jurídico.</p>
+<p class="text-[9px] font-data-mono-sm text-secondary mt-1 uppercase">ALERTA: Violação de Diretriz</p>
+</div>
+</div>
+</div>
+<div class="p-4 hover:bg-surface-container transition-colors">
+<div class="flex gap-3">
+<span class="font-data-mono-sm text-[10px] text-outline shrink-0">13:42:50</span>
+<div>
+<p class="text-[11px] font-body-md text-on-surface-variant"><span class="text-primary">@HEAD_STRAT</span> aprovou briefing <span class="text-on-surface">DEBATE_MUNICIPAL</span></p>
+<p class="text-[9px] font-data-mono-sm text-intel-teal mt-1 uppercase">Status: Approved</p>
+</div>
+</div>
+</div>
+<div class="p-4 hover:bg-surface-container transition-colors">
+<div class="flex gap-3">
+<span class="font-data-mono-sm text-[10px] text-outline shrink-0">13:10:22</span>
+<div>
+<p class="text-[11px] font-body-md text-on-surface-variant"><span class="text-primary">@UNIT_A7</span> exportou 14 artes para o setor <span class="text-on-surface">ZONA LESTE</span></p>
+<p class="text-[9px] font-data-mono-sm text-outline mt-1 uppercase">Export: Batch Download</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-surface-container-lowest border-t border-surface-border">
+<div class="bg-primary/5 p-3 border border-primary/20">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-[10px] text-primary">CAPACIDADE SERVER</span>
+<span class="font-data-mono-sm text-[10px] text-on-surface">62%</span>
+</div>
+<div class="h-1 bg-surface-container-high w-full">
+<div class="h-full bg-primary" style="width: 62%"></div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Floating Action Button -->
+<button class="fixed bottom-8 right-8 xl:right-[332px] bg-primary text-on-primary w-14 h-14 rounded shadow-2xl flex items-center justify-center group hover:scale-110 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-90 transition-transform">add</span>
+<div class="absolute bottom-full right-0 mb-4 bg-primary text-on-primary font-label-caps text-[10px] px-3 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">NOVO RECURSO</div>
+</button>
+</main>
+<script>
+        // Micro-interaction logic for category buttons
+        const categoryButtons = document.querySelectorAll('section.h-14 button');
+        categoryButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryButtons.forEach(b => {
+                    b.classList.remove('bg-primary/10', 'text-primary', 'border', 'border-primary');
+                    b.classList.add('text-on-surface-variant');
+                });
+                btn.classList.add('bg-primary/10', 'text-primary', 'border', 'border-primary');
+                btn.classList.remove('text-on-surface-variant');
+            });
+        });
+
+        // Search bar focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        const searchIcon = document.querySelector('input[type="text"] + .material-symbols-outlined');
+        searchInput?.addEventListener('focus', () => {
+            searchInput.classList.add('w-64');
+        });
+        searchInput?.addEventListener('blur', () => {
+            searchInput.classList.remove('w-64');
+        });
+    </script>
+</body></html>

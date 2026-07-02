@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ESTRATÉGIA ELEITORAL v4.0 - WAR ROOM COMMAND</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "surface-subtle": "#141A1C",
+                        "primary-container": "#5ba8a0",
+                        "on-primary-fixed-variant": "#00504b",
+                        "surface-container": "#1c2021",
+                        "surface-bright": "#363a3b",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-container": "#003a36",
+                        "surface-tint": "#87d4cb",
+                        "surface-container-low": "#181c1d",
+                        "surface": "#101415",
+                        "inverse-primary": "#0e6a63",
+                        "primary-fixed-dim": "#87d4cb",
+                        "on-surface-variant": "#bec9c6",
+                        "error-container": "#93000a",
+                        "on-surface": "#e0e3e4",
+                        "on-primary": "#003733",
+                        "secondary-container": "#921416",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2d3132",
+                        "tertiary": "#8ccdff",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "on-tertiary-container": "#003652",
+                        "on-secondary-container": "#ff9f95",
+                        "inverse-surface": "#e0e3e4",
+                        "on-primary-fixed": "#00201d",
+                        "alert-critical": "#E6534A",
+                        "on-tertiary-fixed": "#001e2f",
+                        "primary": "#87d4cb",
+                        "surface-variant": "#313536",
+                        "outline": "#889391",
+                        "background": "#101415",
+                        "outline-variant": "#3f4947",
+                        "primary-fixed": "#a3f1e8",
+                        "on-tertiary": "#00344e",
+                        "surface-dim": "#101415",
+                        "surface-container-high": "#272b2c",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "on-background": "#e0e3e4",
+                        "secondary": "#ffb4ab",
+                        "surface-container-lowest": "#0b0f10",
+                        "intel-teal": "#5BA8A0",
+                        "surface-border": "#1B4D5C",
+                        "data-blue": "#2D9CDB",
+                        "on-secondary": "#690006",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#410002",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "tertiary-fixed": "#cae6ff",
+                        "on-error": "#690005",
+                        "tertiary-container": "#38a3e3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "panel-gap": "1px",
+                        "margin-mobile": "16px",
+                        "base": "4px"
+                    },
+                    "fontFamily": {
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "headline-md-mobile": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "data-mono-lg": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                        "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { background-color: #101415; color: #e0e3e4; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #101415; }
+        ::-webkit-scrollbar-thumb { background: #1B4D5C; border-radius: 2px; }
+        .glass-panel { backdrop-filter: blur(20px); background: rgba(20, 26, 28, 0.6); }
+        .data-grid-border { border: 1px solid #1B4D5C; }
+        .glow-border { box-shadow: inset 0 0 10px rgba(135, 212, 203, 0.1); }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-hidden h-screen flex">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-[280px] flex flex-col border-r border-surface-border bg-surface-subtle/80 backdrop-blur-md z-[60]">
+<div class="p-6 border-b border-surface-border">
+<h1 class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold tracking-tighter">WAR ROOM COMMAND</h1>
+<p class="font-label-caps text-[10px] text-on-surface-variant mt-1">ORÇAMENTO: R$ 12.4M</p>
+</div>
+<nav class="flex-1 overflow-y-auto py-4">
+<!-- Active Section -->
+<a class="bg-primary-container/20 text-primary border-l-4 border-primary px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">hub</span>
+<span class="font-label-caps text-xs">War Room</span>
+</a>
+<div class="px-6 py-2 mt-2 font-label-caps text-[10px] text-on-surface-variant opacity-50">ESTRATÉGICO</div>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">auto_stories</span>
+<span class="font-label-caps text-xs">Central de Narrativas</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">crisis_alert</span>
+<span class="font-label-caps text-xs text-alert-critical">Sala de Crise</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">history_edu</span>
+<span class="font-label-caps text-xs">Memória Estratégica</span>
+</a>
+<div class="px-6 py-2 mt-2 font-label-caps text-[10px] text-on-surface-variant opacity-50">EXECUÇÃO</div>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">factory</span>
+<span class="font-label-caps text-xs">Central de Produção</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">campaign</span>
+<span class="font-label-caps text-xs">Centro de Mídia</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">monitoring</span>
+<span class="font-label-caps text-xs">Performance de Mídia</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2.5 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">inventory_2</span>
+<span class="font-label-caps text-xs">Biblioteca de Campanha</span>
+</a>
+<div class="h-px bg-surface-border mx-6 my-4"></div>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-6 py-2 flex items-center gap-3 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="font-label-caps text-xs">Configurações</span>
+</a>
+</nav>
+<div class="p-6 border-t border-surface-border">
+<button class="w-full bg-intel-teal text-background py-3 font-label-caps text-xs font-bold hover:opacity-90 active:scale-95 transition-all">
+            MODO OFENSIVA
+        </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[280px] flex-1 flex flex-col h-full overflow-hidden relative">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 border-b border-surface-border bg-surface-container-low z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></span>
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tighter uppercase">Sync Live</span>
+</div>
+<nav class="hidden md:flex gap-6">
+<a class="font-data-mono-sm text-xs text-primary border-b-2 border-primary pb-1" href="#">VISÃO GERAL</a>
+<a class="font-data-mono-sm text-xs text-on-surface-variant hover:text-on-surface transition-colors" href="#">MAPAS ADVERSÁRIOS</a>
+<a class="font-data-mono-sm text-xs text-on-surface-variant hover:text-on-surface transition-colors" href="#">LOG DE DECISÕES</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-4 py-2 border border-surface-border text-on-surface-variant font-label-caps text-[10px] font-bold tracking-widest hover:bg-surface-container transition-all">COMPLIANCE: OK</button>
+<button class="px-4 py-2 bg-primary text-background font-label-caps text-[10px] font-bold tracking-widest hover:opacity-80 active:scale-95 transition-all">SALA DE SITUAÇÃO</button>
+</div>
+</header>
+<!-- Master Command Layout -->
+<div class="flex-1 p-4 grid grid-cols-12 grid-rows-12 gap-4 bg-background overflow-hidden overflow-y-auto">
+<!-- Vital Stats Row -->
+<section class="col-span-12 row-span-1 grid grid-cols-4 gap-4">
+<div class="data-grid-border bg-surface-container-low p-3 flex items-center justify-between">
+<div>
+<p class="font-label-caps text-[10px] text-primary">VITÓRIA ESTIMADA</p>
+<p class="font-display-lg text-3xl font-black text-on-surface">84.3%</p>
+</div>
+<div class="text-right">
+<p class="font-data-mono-sm text-[10px] text-primary-container">+1.2%</p>
+<span class="material-symbols-outlined text-primary">show_chart</span>
+</div>
+</div>
+<div class="data-grid-border bg-surface-container-low p-3 flex items-center justify-between">
+<div>
+<p class="font-label-caps text-[10px] text-tertiary">INVESTIMENTO MÍDIA</p>
+<p class="font-display-lg text-3xl font-black text-on-surface">62%</p>
+</div>
+<div class="text-right">
+<p class="font-data-mono-sm text-[10px] text-on-surface-variant">R$ 7.8M</p>
+<span class="material-symbols-outlined text-tertiary">payments</span>
+</div>
+</div>
+<div class="data-grid-border border-alert-critical bg-surface-container-low p-3 flex items-center justify-between">
+<div>
+<p class="font-label-caps text-[10px] text-alert-critical">SALA DE CRISE</p>
+<p class="font-display-lg text-3xl font-black text-alert-critical">02</p>
+</div>
+<div class="text-right">
+<p class="font-data-mono-sm text-[10px] text-alert-critical">ATIVOS</p>
+<span class="material-symbols-outlined text-alert-critical animate-pulse">emergency</span>
+</div>
+</div>
+<div class="data-grid-border bg-surface-container-low p-3 flex items-center justify-between">
+<div>
+<p class="font-label-caps text-[10px] text-intel-teal">ENGAGE TOTAL</p>
+<p class="font-display-lg text-3xl font-black text-on-surface">2.4M</p>
+</div>
+<div class="text-right">
+<p class="font-data-mono-sm text-[10px] text-intel-teal">ALTO</p>
+<span class="material-symbols-outlined text-intel-teal">groups</span>
+</div>
+</div>
+</section>
+<!-- Left Column: Priority Tasks & Production -->
+<aside class="col-span-3 row-span-11 flex flex-col gap-4">
+<!-- Priority Tasks -->
+<div class="flex-1 data-grid-border bg-surface-container-low flex flex-col overflow-hidden">
+<div class="p-3 border-b border-surface-border bg-surface-subtle flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-on-surface font-bold uppercase tracking-widest">Tarefas Prioritárias</span>
+<span class="font-data-mono-sm text-[10px] text-primary">05</span>
+</div>
+<div class="flex-1 overflow-y-auto p-2 space-y-2">
+<div class="p-3 bg-surface-container-high border-l-2 border-primary">
+<p class="text-xs font-bold text-on-surface">Aprovar Spot Rádio Maricá</p>
+<p class="text-[10px] text-on-surface-variant mt-1">Deadline: 18:00 (Hoje)</p>
+</div>
+<div class="p-3 bg-surface-container border-l-2 border-tertiary">
+<p class="text-xs font-bold text-on-surface">Revisar Meta-narrativa v4</p>
+<p class="text-[10px] text-on-surface-variant mt-1">Status: Aguardando Candidato</p>
+</div>
+<div class="p-3 bg-surface-container border-l-2 border-alert-critical">
+<p class="text-xs font-bold text-on-surface">Resposta Ataque Botnet</p>
+<p class="text-[10px] text-on-surface-variant mt-1 text-alert-critical font-bold">URGENTE</p>
+</div>
+<div class="p-3 bg-surface-container border-l-2 border-surface-border">
+<p class="text-xs font-bold text-on-surface">Check-in Equipe Campo</p>
+<p class="text-[10px] text-on-surface-variant mt-1">Zona Oeste - 15h</p>
+</div>
+</div>
+</div>
+<!-- Central de Produção Mini -->
+<div class="h-1/2 data-grid-border bg-surface-container-low flex flex-col overflow-hidden">
+<div class="p-3 border-b border-surface-border bg-surface-subtle flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-on-surface uppercase tracking-widest">Produção Pendente</span>
+<span class="material-symbols-outlined text-sm">factory</span>
+</div>
+<div class="p-2 space-y-2 overflow-y-auto">
+<div class="flex items-center gap-3 p-2 bg-surface-container rounded-sm">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">movie</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-[10px] font-bold truncate">TV: Depoimento Dona Maria</p>
+<div class="w-full h-1 bg-surface-border mt-1 rounded-full overflow-hidden">
+<div class="h-full bg-intel-teal" style="width: 75%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container rounded-sm opacity-60">
+<div class="w-8 h-8 bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-sm text-on-surface-variant">image</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-[10px] font-bold truncate">Card Zap: Segurança Pública</p>
+<div class="w-full h-1 bg-surface-border mt-1 rounded-full overflow-hidden">
+<div class="h-full bg-intel-teal" style="width: 20%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Column: Tactical Map & Crisis -->
+<section class="col-span-6 row-span-11 flex flex-col gap-4">
+<!-- Tactical Map (Central) -->
+<div class="flex-1 data-grid-border bg-surface-container relative group overflow-hidden">
+<div class="absolute top-0 left-0 w-full p-3 flex justify-between bg-surface-subtle/90 backdrop-blur z-20 border-b border-surface-border">
+<div class="flex items-center gap-4">
+<span class="font-label-caps text-[10px] text-on-surface font-bold">TELEMETRIA TERRITORIAL LIVE</span>
+<span class="font-data-mono-sm text-[10px] text-intel-teal">CAM: RIO_METROPOLITANA</span>
+</div>
+<div class="flex gap-2">
+<button class="w-6 h-6 flex items-center justify-center bg-surface-container border border-surface-border hover:bg-surface-bright"><span class="material-symbols-outlined text-xs">layers</span></button>
+<button class="w-6 h-6 flex items-center justify-center bg-surface-container border border-surface-border hover:bg-surface-bright"><span class="material-symbols-outlined text-xs">zoom_in</span></button>
+</div>
+</div>
+<!-- Mock Map -->
+<div class="w-full h-full bg-[#0b0f10] relative">
+<img class="w-full h-full object-cover opacity-60 grayscale contrast-125" data-alt="Tactical topography Rio de Janeiro" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC70V1oJymwBQIqCHlNom3Z5-AguEoo4KPpOGnZmJqlGD8filnmu0Nyx7TiWLsMZiVSaQ3nbGaMilTxIdyug5JczfkthShX4gOqZKs6rb4u7TqT_ME8JcNHo4B0dgii5O5aY-ZtdARrMuCmQMuYrmDIY733IhqaJ_-EXtNMgAx0y8InqfMvqZYrWTKhK5jeCU2hsB24S-7dHNL794IMBBBn2aiMGLW-rHx3-IOfUcFhE9pyIIhSjgApoQj_4HmtfuupRV2BtalTUw_0"/>
+<div class="absolute top-1/2 left-1/3 w-4 h-4 bg-intel-teal rounded-full animate-ping"></div>
+<div class="absolute top-1/2 left-1/3 w-4 h-4 bg-intel-teal rounded-full shadow-[0_0_15px_#5BA8A0]"></div>
+<div class="absolute top-1/4 right-1/4 w-3 h-3 bg-alert-critical rounded-full animate-pulse"></div>
+<div class="absolute bottom-1/4 left-1/2 w-2 h-2 bg-tertiary rounded-full"></div>
+<div class="absolute bottom-4 left-4 glass-panel p-3 border border-surface-border text-[9px] font-data-mono-sm">
+<div class="grid grid-cols-2 gap-x-4 gap-y-1">
+<span class="text-on-surface-variant uppercase">Status:</span> <span class="text-intel-teal">NOMINAL</span>
+<span class="text-on-surface-variant uppercase">Active:</span> <span class="text-on-surface">14 ZONES</span>
+<span class="text-on-surface-variant uppercase">Threat:</span> <span class="text-alert-critical font-bold">LOW-MED</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Crisis & Media Bottom Bar -->
+<div class="h-48 grid grid-cols-2 gap-4">
+<!-- Crisis Alerts -->
+<div class="data-grid-border bg-surface-container-low flex flex-col overflow-hidden">
+<div class="p-2 border-b border-surface-border bg-alert-critical/10 flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-alert-critical font-bold">SALA DE CRISE ATIVA</span>
+<span class="material-symbols-outlined text-alert-critical text-sm animate-pulse">warning</span>
+</div>
+<div class="flex-1 overflow-y-auto p-2 space-y-2">
+<div class="p-2 border border-alert-critical/30 bg-alert-critical/5 rounded-sm">
+<div class="flex justify-between items-center">
+<p class="text-[10px] font-bold text-on-surface uppercase">Ataque Reputacional</p>
+<span class="text-[8px] font-data-mono-sm text-on-surface-variant">04m ago</span>
+</div>
+<p class="text-[9px] text-on-surface-variant mt-1 leading-tight">Botnet identificada na Z. Norte: Falso desvio de verba.</p>
+</div>
+<div class="p-2 border border-surface-border bg-surface-container rounded-sm opacity-80">
+<p class="text-[10px] font-bold text-on-surface uppercase">Vazamento Áudio (FAKE)</p>
+<p class="text-[9px] text-on-surface-variant mt-1 leading-tight">Circulando em grupos de WhatsApp Setor A.</p>
+</div>
+</div>
+</div>
+<!-- Media Campaigns -->
+<div class="data-grid-border bg-surface-container-low flex flex-col overflow-hidden">
+<div class="p-2 border-b border-surface-border bg-surface-subtle flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-on-surface font-bold uppercase">Centro de Mídia (LIVE)</span>
+<span class="material-symbols-outlined text-sm">campaign</span>
+</div>
+<div class="flex-1 p-2 space-y-2 overflow-y-auto">
+<div class="flex justify-between items-center p-1.5 bg-surface-container-highest/30">
+<span class="text-[9px] font-bold text-on-surface">Manifesto 30s (TV)</span>
+<span class="text-[9px] text-intel-teal font-bold">LIVE</span>
+</div>
+<div class="flex justify-between items-center p-1.5 bg-surface-container-highest/30">
+<span class="text-[9px] font-bold text-on-surface">Instagram Reel: Futuro</span>
+<span class="text-[9px] text-tertiary">AGENDADO</span>
+</div>
+<div class="flex justify-between items-center p-1.5 bg-surface-container-highest/30">
+<span class="text-[9px] font-bold text-on-surface">Google Ads: Segurança</span>
+<span class="text-[9px] text-intel-teal font-bold">LIVE</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Prominent IA Recommendations -->
+<aside class="col-span-3 row-span-11 flex flex-col gap-4">
+<div class="flex-1 data-grid-border border-intel-teal bg-surface-container p-5 flex flex-col relative overflow-hidden glow-border">
+<div class="absolute -right-4 -top-4 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-[120px] text-intel-teal">psychology</span>
+</div>
+<div class="relative z-10 flex flex-col h-full">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-intel-teal">auto_awesome</span>
+<span class="font-label-caps text-[11px] text-intel-teal font-black tracking-widest uppercase">IA Strategic Advisor</span>
+</div>
+<h3 class="font-headline-md text-xl text-on-surface mb-2 leading-tight font-bold">Acelerar Micro-targeting em Maricá</h3>
+<p class="text-sm text-on-surface-variant mb-6 leading-relaxed">
+                        O algoritmo detectou uma "janela de silêncio" do adversário sobre o tema Transporte em Maricá. Temos 22.4k indecisos monitorando o tema agora.
+                    </p>
+<div class="space-y-6 flex-1">
+<div>
+<div class="flex items-center justify-between text-[11px] font-data-mono-sm mb-2">
+<span class="text-on-surface-variant">ÍNDICE DE CONFIANÇA</span>
+<span class="text-intel-teal font-bold">94.8%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-border rounded-full overflow-hidden">
+<div class="h-full bg-intel-teal" style="width: 94.8%"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-3 border border-surface-border">
+<p class="text-[9px] text-on-surface-variant uppercase mb-1">Impacto Votos</p>
+<p class="text-lg font-bold text-primary">+2.1k</p>
+</div>
+<div class="bg-surface-container-low p-3 border border-surface-border">
+<p class="text-[9px] text-on-surface-variant uppercase mb-1">ROI Estimado</p>
+<p class="text-lg font-bold text-tertiary">8.4x</p>
+</div>
+</div>
+<div class="p-3 bg-intel-teal/5 border border-intel-teal/20 rounded-sm">
+<p class="text-[10px] text-intel-teal font-bold mb-1 uppercase">Ação Recomendada:</p>
+<p class="text-[11px] text-on-surface leading-tight italic">"Deploy imediato da peça de vídeo 'Linhas Expressas' focada nos distritos 02 e 04."</p>
+</div>
+</div>
+<div class="mt-8 space-y-3">
+<button class="w-full bg-intel-teal text-background py-4 font-label-caps text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(91,168,160,0.3)]">
+<span class="material-symbols-outlined text-sm">rocket_launch</span> EXECUTAR AGORA
+                        </button>
+<button class="w-full border border-surface-border text-on-surface-variant py-3 font-label-caps text-[10px] hover:bg-surface-container-high transition-all">
+                            ABRIR SIMULADOR
+                        </button>
+</div>
+</div>
+</div>
+<!-- Secondary Insight -->
+<div class="h-32 data-grid-border bg-surface-container-low p-3 overflow-hidden">
+<span class="font-label-caps text-[9px] text-on-surface-variant">INSIGHT SECUNDÁRIO</span>
+<div class="flex gap-3 mt-2">
+<span class="material-symbols-outlined text-tertiary">lightbulb</span>
+<p class="text-[11px] text-on-surface leading-tight">Sentimento em Niterói subiu 12% após caminhada. Manter tom emocional nos próximos cards.</p>
+</div>
+</div>
+</aside>
+</div>
+<!-- Scanning Overlay FX -->
+<div class="absolute inset-0 pointer-events-none opacity-[0.02] bg-[radial-gradient(circle_at_center,_transparent_0%,_#000_100%)]"></div>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Subtle interaction for a "command center" feel
+        const pings = document.querySelectorAll('.animate-ping');
+        setInterval(() => {
+            pings.forEach(p => {
+                p.style.opacity = Math.random() > 0.5 ? '1' : '0.7';
+            });
+        }, 2000);
+        
+        // Simulating data updates
+        const updateMetric = (el, baseValue) => {
+            const val = baseValue + (Math.random() * 0.4 - 0.2);
+            el.textContent = val.toFixed(1) + '%';
+        }
+        
+        // Button hover states
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.classList.add('scale-95'));
+            btn.addEventListener('mouseup', () => btn.classList.remove('scale-95'));
+        });
+    });
+</script>
+</body></html>

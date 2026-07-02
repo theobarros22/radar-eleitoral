@@ -1,0 +1,170 @@
+# HANDOFF MULTI-AGENTE — RADAR ELEITORAL 2026
+> Documento de coordenação entre Claude, Antigravity e ChatGPT
+> Atualizado: 11/06/2026 | Sprint: MVP (War Room + Mapa Tático)
+
+---
+
+## ESTADO DO PROJETO
+
+### O que já existe:
+1. **MASTER_RADAR_ELEITORAL.md** — Documento completo (3000+ linhas): visão, produto, 40+ tabelas SQL, Edge Functions, prompts Gemini, frontend, escalabilidade
+2. **stitch_design_system/** — 14 telas prototipadas em HTML com Design System completo (DESIGN.md com todos os tokens)
+3. **radar_eleitoral.db** — SQLite com 980MB de dados TSE (RJ+SP): 6.7M votos, 187K locais, 102K candidatos, 2.6M perfis
+4. **app/** — Scaffold TanStack Start com:
+   - Design System Stitch integrado (CSS com tokens)
+   - Supabase client configurado
+   - Layout com sidebar War Room (root route)
+   - War Room page com mock data
+   - Mapa Tático placeholder
+   - SQL Migrations (6 arquivos: extensões, TSE, IBGE, scores, RLS, materialized views)
+   - Lib: format.ts, cn.ts, database.types.ts
+
+### Stack confirmada:
+- **Frontend:** TanStack Start v1 + React 19 + TypeScript + Tailwind v4 + shadcn/ui
+- **Backend:** Supabase (PostgreSQL 15 + PostGIS 3.4) + Edge Functions (Deno)
+- **Mapas:** Leaflet + OpenStreetMap (tiles dark)
+- **IA:** Gemini 2.5 Flash/Pro
+- **Deploy:** Vercel
+- **Supabase Project ID:** fiukmjkixjdiomkcbdat
+- **Domínio:** sinalverde.ia.br
+
+---
+
+## DIVISÃO DE RESPONSABILIDADES
+
+### CLAUDE (Arquitetura + Backend + Dados)
+- Schema SQL e migrations
+- Lógica de scores (IOC, IAT, CVP, Risco, Concorrência)
+- Edge Functions (Supabase Deno)
+- Prompts Gemini estruturados
+- RLS e segurança
+- Pipeline de dados TSE → PostgreSQL
+- Funções PostGIS
+- Decisões de arquitetura
+
+### ANTIGRAVITY (Frontend + Integração + Deploy)
+- Componentes React com Design System Stitch
+- Integração Leaflet (mapa interativo com camadas)
+- Hooks (useWarRoom, useRadar, useScores, etc.)
+- Rotas e páginas
+- Chamadas Supabase (client-side)
+- Responsividade
+- Deploy Vercel
+- CI/CD
+- npm install e dependências
+
+### CHATGPT (Suporte Consultivo)
+- Resolver dúvidas pontuais de implementação
+- Explicar conceitos quando necessário
+- Revisar lógica de negócio
+- Auxiliar em decisões de design
+
+---
+
+## SPRINT MVP — TAREFAS ANTIGRAVITY
+
+### TAREFA 1: npm install e rodar o projeto
+```
+cd app/
+npm install
+npm run dev
+```
+Verificar se o scaffold roda. Corrigir erros de dependência.
+
+### TAREFA 2: Implementar mapa Leaflet interativo
+**Arquivo:** `src/routes/mapa/index.tsx` (substituir placeholder)
+**Componentes a criar:**
+- `src/components/map/RadarMap.tsx` — MapContainer com tiles dark
+- `src/components/map/HeatmapLayer.tsx` — camada de calor por votos
+- `src/components/map/MarkerCluster.tsx` — agrupamento de pins
+- `src/components/map/ZoneDrawer.tsx` — drawer lateral com detalhes da zona
+
+**Referência visual:** `stitch_design_system/mapa_de_oportunidades_t_tico_v2.0/screen.png`
+**Referência HTML:** `stitch_design_system/mapa_de_oportunidades_t_tico_v2.0/code.html`
+
+**Requisitos:**
+- Tiles OpenStreetMap com filtro CSS dark (já no app.css: `.leaflet-tile-pane { filter: ... }`)
+- 6 camadas toggleáveis: IOC, IAT, Concorrência, Risco, Abstenção, Comparecimento
+- Consulta por raio (input lat/lon/raio → fn_locais_no_raio)
+- Click em local → sidebar com scores + perfil demográfico
+- Coordenadas Maricá/RJ para centralizar: -22.9194, -42.8183
+
+**Dependências:**
+```
+leaflet + react-leaflet + @types/leaflet (já no package.json)
+leaflet.heat (adicionar para heatmap)
+react-leaflet-cluster (adicionar para clusters)
+```
+
+### TAREFA 3: Conectar War Room a dados reais
+**Arquivo:** `src/routes/warroom/index.tsx`
+**Hook a criar:** `src/hooks/useWarRoom.ts`
+
+Substituir MOCK data por chamadas Supabase:
+- `scores_territoriais` → top territórios + scores médios
+- `campanhas` → campanha ativa
+- `mv_resumo_municipio` → KPIs de eleitores/zonas/locais
+
+### TAREFA 4: Componentes shadcn/ui base
+Instalar e configurar shadcn/ui com tema dark Stitch:
+- Button, Card, Badge, Dialog, Dropdown, Input, Select, Tabs, Table, Tooltip
+- Cores: `--primary: #5BA8A0`, `--destructive: #E6534A`, etc.
+
+### TAREFA 5: Rotas placeholder (todas as telas)
+Criar rotas com placeholder básico para cada tela do mapa:
+- `/analise/candidato` — DNA Candidato
+- `/audiencia` — Inteligência de Audiência
+- `/execucao` — Central de Produção
+- `/narrativas` — Central de Narrativas
+- `/performance` — Performance de Mídia
+- `/biblioteca` — Biblioteca
+- `/crise` — Sala de Crise
+- `/relatorios` — Relatórios
+- `/auditoria` — Auditoria
+- `/memoria` — Memória Estratégica
+- `/config` — Configurações
+
+Cada rota: título + ícone + "Em construção" + referência ao screen.png do Stitch.
+
+---
+
+## REGRAS DE DESIGN (Stitch War Room)
+
+Consultar SEMPRE: `stitch_design_system/strategic_war_room/DESIGN.md`
+
+**Resumo rápido:**
+- Background: #101415 (surface) / #0B0F10 (floor)
+- Borders: #1B4D5C (teal-tinted, NUNCA cinza puro)
+- Primary: #5BA8A0 (teal) / Hover: #87D4CB
+- Danger: #E6534A / Warning: #FF9800 / Info: #2D9CDB
+- Text: #E0E3E4 (primary) / #BEC9C6 (secondary)
+- Fonts: Inter (UI) + JetBrains Mono (dados)
+- Labels: UPPERCASE, letter-spacing 0.08em, JetBrains Mono 12px 700
+- Grid: 12 colunas, 1px gap entre painéis
+- Cards: 1px solid #1B4D5C, hover = border glow teal
+- SEM zebra-striping em tabelas
+- SEM border-radius > 8px (manter estética técnica)
+
+---
+
+## ARQUIVOS-CHAVE PARA CONSULTA
+
+| O que | Onde |
+|---|---|
+| Arquitetura completa | `MASTER_RADAR_ELEITORAL.md` |
+| Design System tokens | `stitch_design_system/strategic_war_room/DESIGN.md` |
+| Telas de referência | `stitch_design_system/*/screen.png` |
+| HTML de referência | `stitch_design_system/*/code.html` |
+| CSS com tokens | `app/src/styles/app.css` |
+| SQL Migrations | `app/supabase/migrations/` |
+| Dados TSE (SQLite) | `radar_eleitoral.db` |
+| Supabase types | `app/src/lib/database.types.ts` |
+
+---
+
+## PRÓXIMOS SPRINTS (após MVP)
+
+1. **Sprint 2:** DNA Candidato + Briefings automáticos + Edge Functions IA
+2. **Sprint 3:** Central de Narrativas + Sala de Crise + Performance de Mídia
+3. **Sprint 4:** Inteligência de Audiência + Biblioteca + Memória Estratégica
+4. **Sprint 5:** Auth/Billing + Deploy + Onboarding + Piloto Ricardinho

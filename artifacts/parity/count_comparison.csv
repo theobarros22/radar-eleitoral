@@ -1,0 +1,2 @@
+metric,sqlite_value,supabase_value,absolute_difference,relative_difference,status
+BLOCKED,0,0,0,0,EXECUÇÃO BLOQUEADA POR DADOS INSUFICIENTES

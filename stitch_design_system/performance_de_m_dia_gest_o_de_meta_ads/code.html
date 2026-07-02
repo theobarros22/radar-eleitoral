@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #101415; }
+        ::-webkit-scrollbar-thumb { background: #1B4D5C; border-radius: 2px; }
+        .glass-panel {
+            background: rgba(20, 26, 28, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid #1B4D5C;
+        }
+        .glow-border:hover {
+            border-color: #5BA8A0;
+            box-shadow: 0 0 10px rgba(91, 168, 160, 0.2);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#003a36",
+                        "surface-variant": "#313536",
+                        "surface-container": "#1c2021",
+                        "surface-bright": "#363a3b",
+                        "on-surface": "#e0e3e4",
+                        "surface-dim": "#101415",
+                        "on-surface-variant": "#bec9c6",
+                        "primary-fixed-dim": "#87d4cb",
+                        "secondary-container": "#921416",
+                        "tertiary-fixed-dim": "#8ccdff",
+                        "secondary-fixed": "#ffdad6",
+                        "on-primary-fixed": "#00201d",
+                        "on-tertiary-container": "#003652",
+                        "background": "#101415",
+                        "data-blue": "#2D9CDB",
+                        "inverse-primary": "#0e6a63",
+                        "on-secondary-fixed-variant": "#8e1114",
+                        "primary-fixed": "#a3f1e8",
+                        "on-secondary": "#690006",
+                        "tertiary-container": "#38a3e3",
+                        "primary": "#87d4cb",
+                        "on-primary": "#003733",
+                        "on-tertiary-fixed-variant": "#004b6f",
+                        "primary-container": "#5ba8a0",
+                        "on-error-container": "#ffdad6",
+                        "error": "#ffb4ab",
+                        "surface-border": "#1B4D5C",
+                        "outline-variant": "#3f4947",
+                        "on-tertiary": "#00344e",
+                        "on-primary-fixed-variant": "#00504b",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#ff9f95",
+                        "tertiary": "#8ccdff",
+                        "tertiary-fixed": "#cae6ff",
+                        "surface-container-lowest": "#0b0f10",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#2d3132",
+                        "intel-teal": "#5BA8A0",
+                        "alert-critical": "#E6534A",
+                        "outline": "#889391",
+                        "on-tertiary-fixed": "#001e2f",
+                        "surface-container-high": "#272b2c",
+                        "on-background": "#e0e3e4",
+                        "inverse-surface": "#e0e3e4",
+                        "surface-subtle": "#141A1C",
+                        "on-secondary-fixed": "#410002",
+                        "surface-container-low": "#181c1d",
+                        "secondary": "#ffb4ab",
+                        "secondary-fixed-dim": "#ffb4ab",
+                        "surface-container-highest": "#313536",
+                        "surface": "#101415",
+                        "surface-tint": "#87d4cb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "16px",
+                        "margin-desktop": "32px",
+                        "base": "4px",
+                        "panel-gap": "1px"
+                    },
+                    "fontFamily": {
+                        "data-mono-sm": ["JetBrains Mono"],
+                        "data-mono-lg": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-md-mobile": ["Inter"]
+                    },
+                    "fontSize": {
+                        "data-mono-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "data-mono-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden">
+<!-- Top Navigation Anchor -->
+<header class="bg-surface-container-low border-b border-surface-border flex justify-between items-center w-full px-margin-desktop h-16 z-50 fixed top-0">
+<div class="font-headline-md text-headline-md font-bold text-primary tracking-tighter">ESTRATÉGIA ELEITORAL v4.0</div>
+<nav class="hidden md:flex gap-8">
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">WAR ROOM</a>
+<a class="font-data-mono-sm text-data-mono-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">METRICAS</a>
+<a class="font-data-mono-sm text-data-mono-sm text-primary border-b-2 border-primary pb-1" href="#">ALERTAS</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="bg-primary-container text-on-primary-container font-label-caps text-label-caps px-4 py-2 hover:bg-surface-container-highest transition-colors active:opacity-80 active:scale-95">GERAR BRIEFING</button>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">account_balance_wallet</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">history_edu</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">settings_input_component</span>
+</div>
+<img alt="Avatar" class="w-8 h-8 rounded-full border border-surface-border" data-alt="A professional studio portrait of a high-level strategic consultant in a dark suit, positioned against a minimalist deep teal background. The lighting is dramatic and technical, emphasizing a serious and authoritative persona. The overall image maintains a high-contrast, tactical aesthetic consistent with sophisticated political intelligence software." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtx4_X0-0pwIFjOV2wQVBz8J8Sp4Yrd6P_zn2QFZvR9PsMEY7PGAp-kflzgyP_IU89dqEckUCEM2pkh19jfnKZQ-0kS5a97uPYrLRnq1l3hLejrPkMxufgi8NaCgBIneWm4XZDbotM4oMvap669JPNJWQHzbLOj1uEqqqs7pdzpvgvmbPT2vwwV2-LxLyeGLN55PfyQt52Lxgi_TLS7bYoFnfe7ZgsPi9J89uLqhPH3_S9lpt7VBwAGWdl-eHj-ym_86WUSGtQ-t5L"/>
+</div>
+</header>
+<!-- Sidebar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[320px] bg-surface border-r border-surface-border bg-surface-subtle/80 backdrop-blur-md flex flex-col overflow-hidden z-40">
+<div class="p-6 border-b border-surface-border">
+<div class="font-headline-md-mobile text-headline-md-mobile text-primary font-bold">CAMPANHA MAJORITÁRIA</div>
+<div class="font-label-caps text-[10px] text-on-surface-variant mt-1">GO/BR - ORÇAMENTO: R$ 12.4M</div>
+</div>
+<div class="flex-1 overflow-y-auto py-4">
+<div class="space-y-1">
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined text-primary">security</span> War Room
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined">analytics</span> Dashboard Executivo
+                </div>
+<div class="bg-primary-container/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps">
+<span class="material-symbols-outlined">campaign</span> Centro de Mídia
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined">map</span> Mapa de Oportunidades
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined">leaderboard</span> Ranking de Territórios
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined">fingerprint</span> DNA do Candidato
+                </div>
+<div class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 transition-all duration-150 cursor-pointer hover:bg-surface-container-high font-label-caps text-label-caps">
+<span class="material-symbols-outlined">gavel</span> Compliance
+                </div>
+</div>
+</div>
+<div class="p-4 bg-surface-container-low border-t border-surface-border">
+<button class="w-full bg-primary-container text-on-primary-container font-label-caps text-label-caps py-3 mb-4 hover:bg-intel-teal transition-colors">ENVIAR PARA PRODUÇÃO</button>
+<div class="flex justify-around">
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">psychology</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Explicação IA</span>
+</div>
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">help_outline</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Suporte</span>
+</div>
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">settings</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">Config</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[320px] pt-16 h-screen overflow-y-auto p-margin-desktop bg-surface-dim">
+<!-- Header & Quick Actions -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface">Performance de Mídia: Meta Ads</h1>
+<p class="font-data-mono-sm text-data-mono-sm text-on-surface-variant">Telemetry Update: <span class="text-primary" id="current-timestamp">2024-05-24 14:32:01</span></p>
+</div>
+<div class="flex gap-2">
+<div class="flex items-center gap-2 bg-surface-subtle border border-surface-border px-3 py-2">
+<span class="w-2 h-2 rounded-full bg-intel-teal animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-intel-teal">LIVE FEED ACTIVE</span>
+</div>
+<button class="flex items-center gap-2 border border-intel-teal text-intel-teal px-4 py-2 font-label-caps text-label-caps hover:bg-intel-teal/10">
+<span class="material-symbols-outlined text-sm">refresh</span> SYNC DATA
+                </button>
+</div>
+</div>
+<!-- AI Decision Cards (Bento Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-base mb-8">
+<!-- Scale -->
+<div class="glass-panel p-4 glow-border cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span class="font-data-mono-sm text-[10px] bg-primary/20 text-primary px-2">CONFIDENCE: 94%</span>
+</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">SCALE CAMPAIGN</div>
+<div class="font-headline-md text-headline-md text-primary mt-1">2 Active</div>
+<p class="text-[11px] text-on-surface-variant mt-2 leading-tight">High CTR &amp; Low CPC detected. Ready for +25% daily increment.</p>
+</div>
+<!-- Maintain -->
+<div class="glass-panel p-4 glow-border cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-tertiary">check_circle</span>
+<span class="font-data-mono-sm text-[10px] bg-tertiary/20 text-tertiary px-2">CONFIDENCE: 88%</span>
+</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">MAINTAIN</div>
+<div class="font-headline-md text-headline-md text-tertiary mt-1">12 Active</div>
+<p class="text-[11px] text-on-surface-variant mt-2 leading-tight">KPIs within target range. No adjustments recommended.</p>
+</div>
+<!-- Pause -->
+<div class="glass-panel p-4 glow-border cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-alert-critical">pause_circle</span>
+<span class="font-data-mono-sm text-[10px] bg-alert-critical/20 text-alert-critical px-2">CONFIDENCE: 91%</span>
+</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">PAUSE</div>
+<div class="font-headline-md text-headline-md text-alert-critical mt-1">3 Alerts</div>
+<p class="text-[11px] text-on-surface-variant mt-2 leading-tight">CPA threshold exceeded. Audience saturation detected.</p>
+</div>
+<!-- Swap Creative -->
+<div class="glass-panel p-4 glow-border cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-on-secondary-container">palette</span>
+<span class="font-data-mono-sm text-[10px] bg-on-secondary-container/20 text-on-secondary-container px-2">CONFIDENCE: 76%</span>
+</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">SWAP CREATIVE</div>
+<div class="font-headline-md text-headline-md text-on-secondary-container mt-1">5 Sets</div>
+<p class="text-[11px] text-on-surface-variant mt-2 leading-tight">Fatigue in video assets. Recommend static carousel v3.</p>
+</div>
+<!-- Increase Budget -->
+<div class="glass-panel p-4 glow-border cursor-pointer transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="material-symbols-outlined text-data-blue">payments</span>
+<span class="font-data-mono-sm text-[10px] bg-data-blue/20 text-data-blue px-2">CONFIDENCE: 82%</span>
+</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">INC. BUDGET</div>
+<div class="font-headline-md text-headline-md text-data-blue mt-1">R$ 45k/day</div>
+<p class="text-[11px] text-on-surface-variant mt-2 leading-tight">Unspent opportunity in high-converting segment G1.</p>
+</div>
+</div>
+<!-- Campaign Table Grid -->
+<div class="glass-panel overflow-hidden border border-surface-border">
+<div class="p-4 border-b border-surface-border flex justify-between items-center bg-surface-container">
+<h3 class="font-label-caps text-label-caps text-primary">CAMPAIGN PERFORMANCE DATA GRID</h3>
+<div class="flex gap-4 items-center">
+<div class="flex items-center gap-2 text-[12px] font-data-mono-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">filter_list</span> FILTER: STATUS_ACTIVE
+                    </div>
+<div class="flex items-center gap-2 text-[12px] font-data-mono-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT CSV
+                    </div>
+</div>
+</div>
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-subtle/50 text-on-surface-variant font-label-caps text-[10px] border-b border-surface-border">
+<th class="p-4 font-bold tracking-widest uppercase">Campaign Identity</th>
+<th class="p-4 font-bold tracking-widest uppercase">Spend (R$)</th>
+<th class="p-4 font-bold tracking-widest uppercase">Reach/Imp.</th>
+<th class="p-4 font-bold tracking-widest uppercase">CTR %</th>
+<th class="p-4 font-bold tracking-widest uppercase">CPC/CPM</th>
+<th class="p-4 font-bold tracking-widest uppercase">Engagement</th>
+<th class="p-4 font-bold tracking-widest uppercase">IA Action</th>
+<th class="p-4"></th>
+</tr>
+</thead>
+<tbody class="font-data-mono-sm text-[13px]">
+<!-- Row 1 -->
+<tr class="border-b border-surface-border hover:bg-surface-container-high transition-colors group">
+<td class="p-4">
+<div class="font-bold text-on-surface">META_CONV_JOVENS_V04</div>
+<div class="text-[10px] text-on-surface-variant mt-1">ID: 2394801 | CONVERSION</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">12,450.00</div>
+<div class="text-[10px] text-primary">↑ 12.4% vs LD</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">452K / 1.2M</div>
+<div class="w-full h-[2px] bg-surface-border mt-1"><div class="bg-primary w-3/4 h-full"></div></div>
+</td>
+<td class="p-4">
+<div class="text-primary font-bold">2.45%</div>
+<div class="text-[10px] text-on-surface-variant">Avg: 1.80%</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">0.45 / 8.20</div>
+<div class="text-[10px] text-on-surface-variant">OPTIMIZED</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">15.2K</div>
+<div class="flex gap-1 mt-1">
+<span class="w-1 h-3 bg-primary"></span>
+<span class="w-1 h-3 bg-primary"></span>
+<span class="w-1 h-3 bg-primary/30"></span>
+</div>
+</td>
+<td class="p-4">
+<span class="bg-primary/20 text-primary px-2 py-1 text-[10px] border border-primary/30">SCALE</span>
+</td>
+<td class="p-4 text-right">
+<button class="text-primary border border-primary/30 px-3 py-1 text-[11px] font-label-caps hover:bg-primary hover:text-on-primary transition-all" onclick="toggleModal()">VIEW RECOMMENDATION</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-surface-border hover:bg-surface-container-high transition-colors group">
+<td class="p-4">
+<div class="font-bold text-on-surface">META_REACH_CAPITAL_VIDEO</div>
+<div class="text-[10px] text-on-surface-variant mt-1">ID: 2394855 | AWARENESS</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">8,900.00</div>
+<div class="text-[10px] text-on-surface-variant">-- vs LD</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">980K / 2.4M</div>
+<div class="w-full h-[2px] bg-surface-border mt-1"><div class="bg-tertiary w-1/2 h-full"></div></div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">0.85%</div>
+<div class="text-[10px] text-on-surface-variant">Avg: 0.90%</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">1.20 / 4.10</div>
+<div class="text-[10px] text-on-surface-variant">NORMAL</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">8.4K</div>
+<div class="flex gap-1 mt-1">
+<span class="w-1 h-3 bg-tertiary"></span>
+<span class="w-1 h-3 bg-tertiary/30"></span>
+<span class="w-1 h-3 bg-tertiary/30"></span>
+</div>
+</td>
+<td class="p-4">
+<span class="bg-surface-variant text-on-surface-variant px-2 py-1 text-[10px] border border-outline-variant">MAINTAIN</span>
+</td>
+<td class="p-4 text-right">
+<button class="text-on-surface-variant border border-outline-variant px-3 py-1 text-[11px] font-label-caps hover:bg-surface-variant transition-all">VIEW RECOMMENDATION</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-surface-border hover:bg-surface-container-high transition-colors group">
+<td class="p-4">
+<div class="font-bold text-on-surface">META_CONV_INTERIOR_STATIC</div>
+<div class="text-[10px] text-on-surface-variant mt-1">ID: 2394912 | CONVERSION</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">5,200.00</div>
+<div class="text-[10px] text-alert-critical">↓ 32.1% vs LD</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">120K / 450K</div>
+<div class="w-full h-[2px] bg-surface-border mt-1"><div class="bg-alert-critical w-1/4 h-full"></div></div>
+</td>
+<td class="p-4">
+<div class="text-alert-critical font-bold">0.42%</div>
+<div class="text-[10px] text-on-surface-variant">Avg: 1.20%</div>
+</td>
+<td class="p-4">
+<div class="text-alert-critical">2.15 / 12.80</div>
+<div class="text-[10px] text-alert-critical font-bold">CRITICAL</div>
+</td>
+<td class="p-4">
+<div class="text-on-surface">1.1K</div>
+<div class="flex gap-1 mt-1">
+<span class="w-1 h-3 bg-alert-critical"></span>
+<span class="w-1 h-3 bg-alert-critical/10"></span>
+<span class="w-1 h-3 bg-alert-critical/10"></span>
+</div>
+</td>
+<td class="p-4">
+<span class="bg-alert-critical/20 text-alert-critical px-2 py-1 text-[10px] border border-alert-critical/30">PAUSE</span>
+</td>
+<td class="p-4 text-right">
+<button class="text-alert-critical border border-alert-critical/30 px-3 py-1 text-[11px] font-label-caps hover:bg-alert-critical hover:text-on-error transition-all">VIEW RECOMMENDATION</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Secondary Analysis Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-base mt-8 pb-12">
+<div class="glass-panel p-6">
+<div class="flex justify-between items-center mb-4">
+<h4 class="font-label-caps text-label-caps text-on-surface">Top Conversões por Faixa Etária</h4>
+<span class="material-symbols-outlined text-sm text-on-surface-variant">info</span>
+</div>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-on-surface-variant font-data-mono-sm">18-24 ANOS</span>
+<span class="text-primary font-data-mono-sm">42%</span>
+</div>
+<div class="w-full h-1 bg-surface-border"><div class="h-full bg-primary" style="width: 42%"></div></div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-on-surface-variant font-data-mono-sm">25-34 ANOS</span>
+<span class="text-primary font-data-mono-sm">28%</span>
+</div>
+<div class="w-full h-1 bg-surface-border"><div class="h-full bg-primary" style="width: 28%"></div></div>
+</div>
+<div>
+<div class="flex justify-between text-[11px] mb-1">
+<span class="text-on-surface-variant font-data-mono-sm">35-44 ANOS</span>
+<span class="text-primary font-data-mono-sm">15%</span>
+</div>
+<div class="w-full h-1 bg-surface-border"><div class="h-full bg-primary" style="width: 15%"></div></div>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6">
+<h4 class="font-label-caps text-label-caps text-on-surface mb-4">Insights de IA Ativos</h4>
+<ul class="space-y-3 font-data-mono-sm text-[12px] text-on-surface-variant">
+<li class="flex gap-2 items-start">
+<span class="text-primary">▶</span>
+                        Frequência média em 4.2. Recomendado expansão de lookalike 3% para reduzir saturação.
+                    </li>
+<li class="flex gap-2 items-start">
+<span class="text-primary">▶</span>
+                        Pico de engajamento identificado entre 19:00 e 22:00. Ajustando bid multipliers em +15%.
+                    </li>
+<li class="flex gap-2 items-start text-alert-critical">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                        Rejeição de criativo "CARDS_TERRITORIO_B" em 2 conjuntos por política de 'Conteúdo Social'.
+                    </li>
+</ul>
+</div>
+<div class="glass-panel p-6 relative overflow-hidden flex flex-col justify-center items-center">
+<div class="z-10 text-center">
+<div class="font-headline-md text-headline-md text-primary font-bold">R$ 412.8K</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-4">ROAS PROJETADO (MÊS)</div>
+<button class="bg-primary/10 border border-primary text-primary px-6 py-2 font-label-caps text-[11px] hover:bg-primary hover:text-on-primary transition-all">OTIMIZAR ALOCAÇÃO</button>
+</div>
+<!-- Micro-interaction visualization -->
+<div class="absolute inset-0 opacity-10 pointer-events-none">
+<div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,#5BA8A0_0%,transparent_70%)]"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Modal: IA Strategic Justification -->
+<div class="fixed inset-0 z-[60] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" id="ia-modal">
+<div class="glass-panel w-full max-w-2xl max-h-[921px] overflow-hidden flex flex-col">
+<div class="p-6 border-b border-surface-border flex justify-between items-center bg-surface-container">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<h2 class="font-headline-md text-headline-md">IA STRATEGIC JUSTIFICATION</h2>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="toggleModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-8 overflow-y-auto space-y-6">
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<div class="font-label-caps text-[10px] text-on-surface-variant mb-1">RECOMENDAÇÃO</div>
+<div class="text-primary font-bold">ESCALAR INVESTIMENTO (+25%)</div>
+</div>
+<div class="bg-surface-subtle p-4 border border-surface-border">
+<div class="font-label-caps text-[10px] text-on-surface-variant mb-1">CONFIANÇA DO MODELO</div>
+<div class="text-tertiary font-bold">ALTA (94.2%)</div>
+</div>
+</div>
+<div class="space-y-4">
+<h3 class="font-label-caps text-label-caps text-on-surface border-l-2 border-primary pl-2">Análise Multivariada</h3>
+<p class="font-body-md text-on-surface-variant leading-relaxed">
+                        A campanha <span class="text-on-surface font-bold">META_CONV_JOVENS_V04</span> apresenta um padrão de decaimento de CPC atípico para o volume atual, sugerindo que o teto de alcance da audiência (Jovens 18-24, Interesses: Política, Educação, Tecnologia) ainda não foi atingido. 
+                    </p>
+<div class="grid grid-cols-3 gap-2">
+<div class="p-3 bg-surface-container-high">
+<div class="text-[10px] text-on-surface-variant mb-1">CTR vs BENCHMARK</div>
+<div class="text-primary">+36.2%</div>
+</div>
+<div class="p-3 bg-surface-container-high">
+<div class="text-[10px] text-on-surface-variant mb-1">CPA ESTIMADO</div>
+<div class="text-primary">R$ 1.12</div>
+</div>
+<div class="p-3 bg-surface-container-high">
+<div class="text-[10px] text-on-surface-variant mb-1">CONVERSÃO</div>
+<div class="text-primary">4.2%</div>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<h3 class="font-label-caps text-label-caps text-on-surface border-l-2 border-primary pl-2">Risco e Atenção</h3>
+<ul class="list-disc list-inside font-data-mono-sm text-[12px] text-on-surface-variant space-y-2">
+<li>Frequência atingirá 4.8 em 72h se o orçamento for dobrado. Manter incremento em 25%.</li>
+<li>Possível canibalização com a campanha 'REACH_CAPITAL'. Ajustar exclusão de audiência.</li>
+<li>Sentiment Analysis (IA): 68% Positivo, 22% Neutro, 10% Negativo.</li>
+</ul>
+</div>
+<div class="pt-6 flex gap-4">
+<button class="flex-1 bg-primary text-on-primary font-label-caps py-3 hover:bg-primary-container transition-all" onclick="toggleModal()">EXECUTAR RECOMENDAÇÃO</button>
+<button class="flex-1 border border-outline text-on-surface font-label-caps py-3 hover:bg-surface-variant transition-all" onclick="toggleModal()">REJEITAR</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+        function toggleModal() {
+            const modal = document.getElementById('ia-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Clock update
+        function updateClock() {
+            const now = new Date();
+            const ts = now.toISOString().replace('T', ' ').substring(0, 19);
+            document.getElementById('current-timestamp').innerText = ts;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body></html>

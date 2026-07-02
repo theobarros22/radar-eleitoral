@@ -1,0 +1,53 @@
+Iniciado em 00:05:46
+
+> radar-eleitoral@0.1.0 build
+> vite build
+
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+vite v8.0.16 building client environment for production...
+[2K
+transforming...Ô£ô 2603 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.79 kB Ôöé gzip:   0.46 kB
+dist/assets/index--ydTEboU.css    121.38 kB Ôöé gzip:  23.09 kB
+dist/assets/index-C3PuhQpU.js   1,626.69 kB Ôöé gzip: 460.33 kB
+
+Ô£ô built in 1.69s
+=== BUILD CONCLUIDO ===
+Vercel CLI 54.14.5 (Node.js 24.16.0)
+Retrieving projectÔÇª
+Deploying theobarros22s-projects/radar-eleitoral
+Uploading [--------------------] (0.0B/1.6MB)
+Uploading [=====---------------] (412.4KB/1.6MB)
+Uploading [==========----------] (812.4KB/1.6MB)
+Uploading [===============-----] (1.2MB/1.6MB)
+Uploading [====================] (1.6MB/1.6MB)
+  Inspect         https://vercel.com/theobarros22s-projects/radar-eleitoral/7rr4FPxozQmUvJZU3hDP2jGeMkPZ
+  Production      https://radar-eleitoral-cpuowtaah-theobarros22s-projects.vercel.app
+BuildingÔÇª
+BuildingÔÇª
+Running build in Washington, D.C., USA (East) ÔÇô iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Downloading 189 deployment files...
+Restored build cache from previous deployment (3Mpqu9wNcW4pFUhtqYGAd8bChyEj)
+Running "vercel build"
+Vercel CLI 54.18.7
+Installing dependencies...
+up to date in 1s
+137 packages are looking for funding
+run `npm fund` for details
+> radar-eleitoral@0.1.0 build
+> vite build
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+vite v8.0.16 building client environment for production...
+transforming...Ô£ô 2603 modules transformed.
+rendering chunks...
+[2K[1A[2K[G  Production      https://radar-eleitoral-cpuowtaah-theobarros22s-projects.vercel.app
+CompletingÔÇª
+Ôû¦ Aliased         https://radareleitoral.ia.br
+System.Management.Automation.RemoteException
+Ô£ô Ready in 18s
+https://radar-eleitoral-cpuowtaah-theobarros22s-projects.vercel.app
+=== DEPLOY CONCLUIDO em 00:06:13 ===

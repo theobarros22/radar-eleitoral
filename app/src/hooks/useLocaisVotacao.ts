@@ -46,17 +46,22 @@ export function useLocaisVotacao(campanhaId: string | null, sgUf: string | null)
 
           if (scores?.length) {
             const zonas = [...new Set((scores as any[]).map((s: any) => s.nr_zona).filter(Boolean))];
+            // Indexa scores por zona (O(1) por local) em vez de .find() O(n) por local.
+            const scorePorZona = new Map<any, any>();
+            for (const s of scores as any[]) {
+              if (!scorePorZona.has(s.nr_zona)) scorePorZona.set(s.nr_zona, s);
+            }
             if (zonas.length > 0) {
               const { data: locaisDb } = await (supabase as any)
                 .from("tse_locais_votacao")
-                .select("*")
+                .select("id,nm_local,nm_municipio,latitude,longitude,qtd_secoes,nr_zona")
                 .eq("sg_uf", uf)
                 .in("nr_zona", zonas)
                 .not("latitude", "is", null);
 
               if (locaisDb?.length) {
                 setLocais((locaisDb as any[]).map((l: any) => {
-                  const score = (scores as any[]).find((s: any) => s.nr_zona === l.nr_zona) ?? scores[0];
+                  const score = scorePorZona.get(l.nr_zona) ?? scores[0];
                   return {
                     id: l.id, nome: l.nm_local, bairro: l.nm_municipio,
                     lat: Number(l.latitude), lng: Number(l.longitude),

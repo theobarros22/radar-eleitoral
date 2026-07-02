@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as WarroomIndexRouteImport } from './routes/warroom/index'
 import { Route as SimuladorIndexRouteImport } from './routes/simulador/index'
 import { Route as RelatoriosIndexRouteImport } from './routes/relatorios/index'
+import { Route as ReceptividadeIndexRouteImport } from './routes/receptividade/index'
 import { Route as RankingIndexRouteImport } from './routes/ranking/index'
 import { Route as PerformanceIndexRouteImport } from './routes/performance/index'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
@@ -37,7 +38,6 @@ import { Route as BibliotecaIndexRouteImport } from './routes/biblioteca/index'
 import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
 import { Route as AudienciaIndexRouteImport } from './routes/audiencia/index'
 import { Route as AdmIndexRouteImport } from './routes/adm/index'
-import { Route as ReceptividadeIndexRouteImport } from './routes/receptividade/index'
 import { Route as AnaliseCandidatoIndexRouteImport } from './routes/analise/candidato/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -58,6 +58,11 @@ const SimuladorIndexRoute = SimuladorIndexRouteImport.update({
 const RelatoriosIndexRoute = RelatoriosIndexRouteImport.update({
   id: '/relatorios/',
   path: '/relatorios/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReceptividadeIndexRoute = ReceptividadeIndexRouteImport.update({
+  id: '/receptividade/',
+  path: '/receptividade/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RankingIndexRoute = RankingIndexRouteImport.update({
@@ -178,11 +183,6 @@ const AudienciaIndexRoute = AudienciaIndexRouteImport.update({
 const AdmIndexRoute = AdmIndexRouteImport.update({
   id: '/adm/',
   path: '/adm/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReceptividadeIndexRoute = ReceptividadeIndexRouteImport.update({
-  id: '/receptividade/',
-  path: '/receptividade/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnaliseCandidatoIndexRoute = AnaliseCandidatoIndexRouteImport.update({
@@ -450,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelatoriosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/receptividade/': {
+      id: '/receptividade/'
+      path: '/receptividade'
+      fullPath: '/receptividade/'
+      preLoaderRoute: typeof ReceptividadeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ranking/': {
       id: '/ranking/'
       path: '/ranking'
@@ -616,13 +623,6 @@ declare module '@tanstack/react-router' {
       path: '/adm'
       fullPath: '/adm/'
       preLoaderRoute: typeof AdmIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/receptividade/': {
-      id: '/receptividade/'
-      path: '/receptividade'
-      fullPath: '/receptividade/'
-      preLoaderRoute: typeof ReceptividadeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analise/candidato/': {

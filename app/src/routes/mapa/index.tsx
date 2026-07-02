@@ -19,6 +19,7 @@ import { useLocaisVotacao, type LocalVotacaoEnriquecido } from "~/hooks/useLocai
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
 import { supabase } from "~/lib/supabase";
 import L from "leaflet";
+import "leaflet.markercluster";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
@@ -200,6 +201,15 @@ function LeafletMap({
 
     // ── Locais de votação (quadrados) ──
     if (viewMode === "scores" || viewMode === "ambos") {
+      // Clustering: campanhas grandes tem centenas/milhares de locais; sem
+      // agrupamento o navegador trava renderizando um marker por local.
+      const clusterGroup = (L as any).markerClusterGroup({
+        maxClusterRadius: 60,
+        disableClusteringAtZoom: 16,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+      });
+
       locais.forEach((local) => {
         const value = local[camadaAtiva];
         const color = scoreColor(value);
@@ -231,7 +241,6 @@ function LeafletMap({
         });
 
         const marker = L.marker([local.lat, local.lng], { icon })
-          .addTo(map)
           .on("click", () => onSelectLocal(local.id));
 
         marker.bindTooltip(
@@ -243,12 +252,22 @@ function LeafletMap({
           { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
         );
 
-        layersRef.current.push(marker);
+        clusterGroup.addLayer(marker);
       });
+
+      clusterGroup.addTo(map);
+      layersRef.current.push(clusterGroup);
     }
 
     // ── Espectro Ideológico (Zonas) ──
     if (viewMode === "espectro") {
+      const clusterGroup = (L as any).markerClusterGroup({
+        maxClusterRadius: 60,
+        disableClusteringAtZoom: 16,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+      });
+
       locais.forEach((local) => {
         // Encontra a zona do local
         const zonaIdeologia = zonas.find((z) => z.nr_zona === (local as any).nr_zona);
@@ -283,7 +302,6 @@ function LeafletMap({
         });
 
         const marker = L.marker([local.lat, local.lng], { icon })
-          .addTo(map)
           .on("click", () => onSelectLocal(local.id));
 
         marker.bindTooltip(
@@ -296,8 +314,11 @@ function LeafletMap({
           { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
         );
 
-        layersRef.current.push(marker);
+        clusterGroup.addLayer(marker);
       });
+
+      clusterGroup.addTo(map);
+      layersRef.current.push(clusterGroup);
     }
 
     // ── Notícias/dores (diamantes coloridos por tema) ──
@@ -1003,6 +1024,8 @@ function MapaPage() {
   return (
     <div className="h-[calc(100vh-80px)] flex">
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+      <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+      <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
       <style>{`
         .leaflet-tooltip-custom{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;}
         .leaflet-tooltip-custom::before{display:none!important;}

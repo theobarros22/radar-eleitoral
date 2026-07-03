@@ -18,7 +18,12 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { useLocaisVotacao, type LocalVotacaoEnriquecido } from "~/hooks/useLocaisVotacao";
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
 import { supabase } from "~/lib/supabase";
-import L from "leaflet";
+import L from "~/lib/leaflet-global";
+// NÃO importar "leaflet.markercluster" estaticamente: o plugin espera o global
+// `L` no momento em que seu módulo é avaliado. Como o routeTree importa as rotas
+// de forma estática, esse import rodaria no startup (antes de qualquer coisa
+// definir window.L) e quebraria o app INTEIRO com "L is not defined". Carregamos
+// o plugin dinamicamente abaixo, já com globalThis.L definido por leaflet-global.
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
@@ -117,8 +122,28 @@ function LeafletMap({
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const layersRef = useRef<any[]>([]);
+  // Plugin de clustering carregado sob demanda (ver nota no import do topo).
+  const [clusterPluginReady, setClusterPluginReady] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    // globalThis.L já está definido (leaflet-global) antes de o plugin avaliar.
+    import("leaflet.markercluster")
+      .then(() => {
+        if (!cancelled) setClusterPluginReady(true);
+      })
+      .catch((err) => {
+        console.error("Falha ao carregar leaflet.markercluster:", err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    // Espera o plugin de cluster antes de criar o mapa (updateLayers usa
+    // L.markerClusterGroup logo na inicialização).
+    if (!clusterPluginReady) return;
     if (!mapRef.current) return;
 
     // Prevent initializing twice on same container
@@ -159,7 +184,7 @@ function LeafletMap({
       }
       mapInstanceRef.current = null;
     };
-  }, []);
+  }, [clusterPluginReady]);
 
   // Recenter map dynamically when locations list changes
   useEffect(() => {
@@ -200,6 +225,15 @@ function LeafletMap({
 
     // ── Locais de votação (quadrados) ──
     if (viewMode === "scores" || viewMode === "ambos") {
+      // Clustering: campanhas grandes tem centenas/milhares de locais; sem
+      // agrupamento o navegador trava renderizando um marker por local.
+      const clusterGroup = (L as any).markerClusterGroup({
+        maxClusterRadius: 60,
+        disableClusteringAtZoom: 16,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+      });
+
       locais.forEach((local) => {
         const value = local[camadaAtiva];
         const color = scoreColor(value);
@@ -231,7 +265,6 @@ function LeafletMap({
         });
 
         const marker = L.marker([local.lat, local.lng], { icon })
-          .addTo(map)
           .on("click", () => onSelectLocal(local.id));
 
         marker.bindTooltip(
@@ -243,12 +276,22 @@ function LeafletMap({
           { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
         );
 
-        layersRef.current.push(marker);
+        clusterGroup.addLayer(marker);
       });
+
+      clusterGroup.addTo(map);
+      layersRef.current.push(clusterGroup);
     }
 
     // ── Espectro Ideológico (Zonas) ──
     if (viewMode === "espectro") {
+      const clusterGroup = (L as any).markerClusterGroup({
+        maxClusterRadius: 60,
+        disableClusteringAtZoom: 16,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+      });
+
       locais.forEach((local) => {
         // Encontra a zona do local
         const zonaIdeologia = zonas.find((z) => z.nr_zona === (local as any).nr_zona);
@@ -283,7 +326,6 @@ function LeafletMap({
         });
 
         const marker = L.marker([local.lat, local.lng], { icon })
-          .addTo(map)
           .on("click", () => onSelectLocal(local.id));
 
         marker.bindTooltip(
@@ -296,8 +338,11 @@ function LeafletMap({
           { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
         );
 
-        layersRef.current.push(marker);
+        clusterGroup.addLayer(marker);
       });
+
+      clusterGroup.addTo(map);
+      layersRef.current.push(clusterGroup);
     }
 
     // ── Notícias/dores (diamantes coloridos por tema) ──
@@ -1003,6 +1048,8 @@ function MapaPage() {
   return (
     <div className="h-[calc(100vh-80px)] flex">
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+      <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+      <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
       <style>{`
         .leaflet-tooltip-custom{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;}
         .leaflet-tooltip-custom::before{display:none!important;}

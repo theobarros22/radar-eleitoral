@@ -13,8 +13,13 @@ import time
 import requests
 import pandas as pd
 
-DADOS_DIR = r"D:\dados_tse"
-DB_PATH = r"D:\radar_eleitoral.db"
+RADAR_BASE = os.environ.get("RADAR_BASE", r"D:\PROJETO RADAR ELEITORAL")
+if not os.path.exists(RADAR_BASE):
+    print(f"ERRO CRITICO: Disco ou base nao encontrado em {RADAR_BASE}.")
+    sys.exit(1)
+
+DADOS_DIR = os.environ.get("DADOS_DIR", r"D:\dados_tse")
+DB_PATH = os.path.join(RADAR_BASE, "radar_eleitoral.db")
 
 BASE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 DATASETS = {
@@ -227,8 +232,8 @@ def main():
     print("[2/3] CRIANDO BANCO SQLite\n")
     if os.path.exists(DB_PATH):
         size_mb = os.path.getsize(DB_PATH) / 1024 / 1024
-        print(f"  [!] Banco ja existe ({size_mb:.1f}MB). Recriando...")
-        os.remove(DB_PATH)
+        print(f"  [!] Banco ja existe ({size_mb:.1f}MB). Nao sera apagado para evitar perda de dados. Abortando.")
+        sys.exit(1)
 
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(SCHEMA)

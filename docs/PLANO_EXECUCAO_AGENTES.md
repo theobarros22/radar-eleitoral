@@ -300,3 +300,16 @@ developers.facebook.com o quanto antes.
 | F2 | Ad Library + Radar de Gastos + CVP + brief mídia + Trends | 22/07 |
 | F3 | Planejador de Rua + Narrativa por território + ingestão contínua | 25/07 |
 | F4.1 | Painel Fontes Conectadas | 28/07 |
+
+
+**Atualização 08/07, tarde:** Codex entrou AGORA (não às 18h, a pedido do Theo
+pra acelerar), com escopo dividido pra não ficar bloqueado:
+- T2.5 (sync_trends.py) — completa, sem dependência.
+- T2.3 — só a lib pura `cvp.ts` + testes agora; integração na rota `simulador`
+  fica pra depois de T0.4 (score_snapshots existir).
+- T2.1 — só o código (migration proposta + edge function), sem deploy nem
+  teste real; fica pra depois que o token Meta Ad Library existir.
+
+Reimport RJ 2022 mostrou 2 checagens seguidas sem avançar em linhas (2,31M
+de ~6,8M) mas processo vivo com CPU alta — provável contenção de recursos na
+máquina do Theo com 3 frentes rodando ao mesmo tempo. Monitorando.

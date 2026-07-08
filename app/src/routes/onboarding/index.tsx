@@ -16,6 +16,7 @@ import {
   Instagram,
 } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { ACTIVE_CAMPAIGN_KEY } from "~/campaign/CampaignProvider";
 
 interface SocialProfile {
   url: string;
@@ -159,8 +160,14 @@ function OnboardingPage() {
       localStorage.removeItem("radar_candidato_dna");
       localStorage.removeItem("radar_cadastro_mestre");
 
+      // Torna a campanha recem-criada a ativa (o CampaignProvider le esta
+      // chave ao montar, na proxima rota) sem desativar as demais campanhas.
+      if (createData?.campaign_id) {
+        localStorage.setItem(ACTIVE_CAMPAIGN_KEY, createData.campaign_id);
+      }
+
       // Redireciona para War Room
-      navigate({ to: "/warroom" });
+      navigate({ to: "/warroom/" });
     } catch (err: any) {
       console.error(err);
       setError(`Erro ao criar campanha: ${err.message}`);

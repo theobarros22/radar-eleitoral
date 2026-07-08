@@ -14,7 +14,7 @@ interface CampaignContextValue {
   refreshCampanhas: () => Promise<void>;
 }
 
-const ACTIVE_CAMPAIGN_KEY = "radar.activeCampaignId";
+export const ACTIVE_CAMPAIGN_KEY = "radar.activeCampaignId";
 const CampaignContext = createContext<CampaignContextValue | null>(null);
 
 export function CampaignProvider({ children }: { children: React.ReactNode }) {

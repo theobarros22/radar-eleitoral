@@ -34,6 +34,7 @@ import { Route as CopilotIndexRouteImport } from './routes/copilot/index'
 import { Route as ConfigIndexRouteImport } from './routes/config/index'
 import { Route as ConcorrenciaIndexRouteImport } from './routes/concorrencia/index'
 import { Route as ComplianceIndexRouteImport } from './routes/compliance/index'
+import { Route as CampanhasIndexRouteImport } from './routes/campanhas/index'
 import { Route as BibliotecaIndexRouteImport } from './routes/biblioteca/index'
 import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
 import { Route as AudienciaIndexRouteImport } from './routes/audiencia/index'
@@ -165,6 +166,11 @@ const ComplianceIndexRoute = ComplianceIndexRouteImport.update({
   path: '/compliance/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampanhasIndexRoute = CampanhasIndexRouteImport.update({
+  id: '/campanhas/',
+  path: '/campanhas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BibliotecaIndexRoute = BibliotecaIndexRouteImport.update({
   id: '/biblioteca/',
   path: '/biblioteca/',
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/campanhas/': typeof CampanhasIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
   '/config/': typeof ConfigIndexRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/audiencia': typeof AudienciaIndexRoute
   '/auditoria': typeof AuditoriaIndexRoute
   '/biblioteca': typeof BibliotecaIndexRoute
+  '/campanhas': typeof CampanhasIndexRoute
   '/compliance': typeof ComplianceIndexRoute
   '/concorrencia': typeof ConcorrenciaIndexRoute
   '/config': typeof ConfigIndexRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/campanhas/': typeof CampanhasIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
   '/config/': typeof ConfigIndexRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/campanhas/'
     | '/compliance/'
     | '/concorrencia/'
     | '/config/'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/audiencia'
     | '/auditoria'
     | '/biblioteca'
+    | '/campanhas'
     | '/compliance'
     | '/concorrencia'
     | '/config'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/campanhas/'
     | '/compliance/'
     | '/concorrencia/'
     | '/config/'
@@ -393,6 +405,7 @@ export interface RootRouteChildren {
   AudienciaIndexRoute: typeof AudienciaIndexRoute
   AuditoriaIndexRoute: typeof AuditoriaIndexRoute
   BibliotecaIndexRoute: typeof BibliotecaIndexRoute
+  CampanhasIndexRoute: typeof CampanhasIndexRoute
   ComplianceIndexRoute: typeof ComplianceIndexRoute
   ConcorrenciaIndexRoute: typeof ConcorrenciaIndexRoute
   ConfigIndexRoute: typeof ConfigIndexRoute
@@ -597,6 +610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComplianceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campanhas/': {
+      id: '/campanhas/'
+      path: '/campanhas'
+      fullPath: '/campanhas/'
+      preLoaderRoute: typeof CampanhasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/biblioteca/': {
       id: '/biblioteca/'
       path: '/biblioteca'
@@ -641,6 +661,7 @@ const rootRouteChildren: RootRouteChildren = {
   AudienciaIndexRoute: AudienciaIndexRoute,
   AuditoriaIndexRoute: AuditoriaIndexRoute,
   BibliotecaIndexRoute: BibliotecaIndexRoute,
+  CampanhasIndexRoute: CampanhasIndexRoute,
   ComplianceIndexRoute: ComplianceIndexRoute,
   ConcorrenciaIndexRoute: ConcorrenciaIndexRoute,
   ConfigIndexRoute: ConfigIndexRoute,

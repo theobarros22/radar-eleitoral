@@ -313,3 +313,25 @@ pra acelerar), com escopo dividido pra não ficar bloqueado:
 Reimport RJ 2022 mostrou 2 checagens seguidas sem avançar em linhas (2,31M
 de ~6,8M) mas processo vivo com CPU alta — provável contenção de recursos na
 máquina do Theo com 3 frentes rodando ao mesmo tempo. Monitorando.
+
+
+**INCIDENTE 08/07 ~15:51 — resolvido.** Um agente (provavelmente Antigravity,
+rodando T1.2) trocou a branch da pasta raiz `RADAR ELEITORAL` de
+`fase-3-map-clustering` pra `fase-1-motor-v1-mapa`. Isso apagou do disco os
+arquivos que meu reimport de RJ/MG dependia (`app/scripts/data/*.py`, não
+existem nessa branch) e matou o processo sem erro. Nada foi perdido em commit.
+
+**Correção:** passei a trabalhar em worktree isolada
+(`.claude/worktrees/claude-code-fase-3`, checkout próprio de
+`fase-3-map-clustering`), mesmo padrão que as sessões Claude Code CLI nativas
+já usam nesta máquina (ver `.claude/worktrees/busy-chandrasekhar-0026cd`).
+
+**Regra nova de convivência, a partir de agora:** nenhum agente deve trocar a
+branch da pasta raiz `C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL`
+(nem `app\` dentro dela) enquanto outro agente estiver ativo. Cada agente usa
+sua própria worktree. Se isso não for possível pro Antigravity, ele deve
+avisar antes de trocar de branch na pasta raiz.
+
+(Nota: a cópia deste arquivo na pasta raiz, fora desta worktree, ficou com uma
+versão duplicada/desatualizada deste bloco por engano de path — desconsiderar,
+esta é a versão versionada e correta.)

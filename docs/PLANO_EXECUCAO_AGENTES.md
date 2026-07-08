@@ -221,3 +221,46 @@ F4: T4.1 ← T1.4-2 | T4.2 independente (rodar em background) | T4.3 por último
 - Não importar Brasil inteiro antes do gate T1.1 (decisão do Theo: validar com RJ/SP/MG).
 - Não conectar contas de cliente (Meta/Instagram) antes da F4 (decisão: fontes públicas primeiro).
 - Não prometer previsão eleitoral na copy — scores são análise estratégica (disclaimer existente em `scores.ts`).
+
+
+---
+
+## SINCRONIZAÇÃO — 08/07/2026, sessão Claude (Cowork), orquestrador
+
+Consolidando estado real do repo (havia trabalho em paralelo de mais de um agente sem
+registro central — este bloco existe pra isso não voltar a acontecer).
+
+**ONDA 0 — progresso real:**
+- T0.1 (rotacionar senha Postgres) — **pendente, é do Theo.** Confirmado que a senha
+  antiga (`$Malvado$...`) estava em texto puro em ~20 scripts na raiz. Removidos, mas a
+  senha em si continua válida até o Theo rotacionar no dashboard Supabase.
+- T0.2 (limpar scripts legados) — ✅ feito 08/07. 33 arquivos apagados.
+- T0.3 (aplicar migrations 045+046) — **bloqueado até agora por bug, não por falta de
+  dado.** `importar_tse.py` nunca extraía `cd_cargo`/`ds_cargo` do CSV do TSE — todo
+  import novo caía em `status_cargo='cargo_desconhecido'`. Corrigido (commit
+  `0926de1`, já validado: PR/2024 reimportado com 2.215.453 linhas, 100% `validado`).
+  RJ (2022+2024) e MG (2024) reimportando em background no momento deste commit.
+  Migrations 045/046 só serão aplicadas depois que todos os UF/ano já carregados
+  tiverem `status_cargo='validado' > 0`.
+- T0.4 (deploy `calcular-scores-v1`) — ainda não feito, depende de T0.3.
+
+**Trabalho de outro agente detectado nesta sessão (não iniciado por mim):**
+- Commit `6a963f0` — hardening de auth na edge function `ai-gateway`. Fora da minha
+  ação direta; território de segurança/edge function é do Claude Code por regra do
+  `DIVISAO_AGENTES.md` — se foi o Antigravity, está fora do escopo dele. Revisar.
+- Commit `0615d2e` — atualização de `STATUS_PROJETO.md` e `MODEL_V1_MATHEMATICAL_SPEC.md`.
+- WIP não commitado (Antigravity, IDE ativo confirmado no processo): suporte a
+  múltiplas campanhas por conta — nova rota `/campanhas`, `CampaignProvider` como
+  fonte única da campanha ativa, `useCampanha` delegando pro contexto,
+  `criar-campanha` não desativa mais campanhas antigas ao criar uma nova. Diff revisado,
+  coerente e não quebra nada que eu tenha visto — **não commitei** porque ainda parece
+  em edição ativa (dev server subiu às 12:06). Feature não estava no plano original;
+  é escopo novo, provavelmente decisão direta do Theo com o Antigravity.
+
+**Regra a partir de agora:** qualquer agente que tocar `supabase/migrations`,
+`supabase/functions` ou credenciais deve registrar aqui antes de aplicar. Front-end
+(`src/routes`, `src/components`, exceto `mapa/index.tsx` que é do Antigravity por
+tarefa) segue livre por regra de convivência já definida.
+
+
+**Atualização:** commit `6a963f0` (hardening `ai-gateway`) foi o Theo direto, na sessão Code. Não é violação de divisão de trabalho — resolvido.

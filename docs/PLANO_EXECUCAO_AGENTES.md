@@ -264,3 +264,39 @@ tarefa) segue livre por regra de convivência já definida.
 
 
 **Atualização:** commit `6a963f0` (hardening `ai-gateway`) foi o Theo direto, na sessão Code. Não é violação de divisão de trabalho — resolvido.
+
+
+---
+
+## META — RJ 100% operacional (definida 08/07/2026 com o Theo)
+
+**Prazo:** 25/07/2026 (F0-F3 completos) + 28/07 (F4.1, painel de transparência).
+Buffer de ~3 semanas antes do início da propaganda eleitoral (16/08/2026).
+
+**Definição de "100% operacional":** toda funcionalidade do produto rodando com
+dado real de RJ, testável ponta a ponta numa campanha real — não só o motor
+territorial.
+
+**Escopo fora dessa meta (de propósito):** F4.2 (expansão nacional, 24 UFs) e
+F4.3 (contas reais Meta/Instagram) são pós-RJ, não bloqueiam a meta.
+
+**3 frentes ativas a partir de 08/07:**
+- Claude Code (esta sessão / orquestrador): banco, migrations, edge functions,
+  segurança, Diretor IA.
+- Antigravity: front-end (mapa, war room, painel de fontes, planejador de rua).
+- Codex (a partir de ~18h de 08/07): módulos isolados. Primeiras tarefas:
+  T2.5 (sync_trends.py, sem dependência) e T2.3 (simulador CVP, depende de T0.4).
+
+**Risco de prazo sinalizado ao Theo:** T2.1 (Ad Library) depende de token da
+Meta com verificação de identidade do Theo — pode levar dias e não é
+controlável pelos agentes. Ação: Theo iniciar o cadastro em
+developers.facebook.com o quanto antes.
+
+**Marcos:**
+| Fase | Entrega | Prazo |
+|---|---|---|
+| F0 | Migrations 045/046 + calcular-scores-v1 no ar | 08/07 |
+| F1 | Motor v1 nas telas + Diretor IA territorial | 15/07 |
+| F2 | Ad Library + Radar de Gastos + CVP + brief mídia + Trends | 22/07 |
+| F3 | Planejador de Rua + Narrativa por território + ingestão contínua | 25/07 |
+| F4.1 | Painel Fontes Conectadas | 28/07 |

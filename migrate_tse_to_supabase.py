@@ -7,8 +7,9 @@ Usa COPY (bulk insert nativo do PostgreSQL) para máxima velocidade.
 REQUISITO: pip install psycopg2-binary
 
 USO:
-  python migrate_tse_to_supabase.py --password "SUA_SENHA_AQUI"
-  python migrate_tse_to_supabase.py --password "SUA_SENHA_AQUI" --only candidatos
+  $env:RADAR_DB_PASSWORD = "..."
+  python migrate_tse_to_supabase.py
+  python migrate_tse_to_supabase.py --only candidatos
 
 Ou com connection string completa:
   python migrate_tse_to_supabase.py --connection-string "postgresql://..."
@@ -32,6 +33,19 @@ except ImportError:
 CSV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "migration_csvs")
 
 
+def load_default_password():
+    """Carrega senha sem hardcode: env direta ou radar_secrets.py."""
+    env_password = os.environ.get("RADAR_DB_PASSWORD") or os.environ.get("SUPABASE_DB_PASSWORD")
+    if env_password:
+        return env_password
+
+    try:
+        from radar_secrets import RADAR_DB_PASSWORD
+    except (ImportError, RuntimeError):
+        return ""
+    return RADAR_DB_PASSWORD
+
+
 def get_connection(conn_str=None, password=None):
     """Conecta ao PostgreSQL do Supabase."""
     print("Conectando ao banco...")
@@ -50,7 +64,7 @@ def get_connection(conn_str=None, password=None):
     else:
         raise ValueError("Forneça --password ou --connection-string")
     conn.autocommit = False
-    print("  Conectado ✓")
+    print("  Conectado OK")
     return conn
 
 
@@ -285,8 +299,8 @@ def main():
                         default=os.environ.get("DATABASE_URL", ""),
                         help="PostgreSQL connection string completa")
     parser.add_argument("--password", "-p",
-                        default=os.environ.get("SUPABASE_DB_PASSWORD", ""),
-                        help="Senha do banco (evita problemas com caracteres especiais na URL)")
+                        default=load_default_password(),
+                        help="Senha do banco via RADAR_DB_PASSWORD/SUPABASE_DB_PASSWORD/radar_secrets.py")
     parser.add_argument("--only", choices=["candidatos", "locais", "perfil", "votacao", "views", "validar"],
                         help="Migrar apenas uma tabela específica")
     args = parser.parse_args()
@@ -294,7 +308,8 @@ def main():
     if not args.connection_string and not args.password:
         print("ERRO: forneça --password ou --connection-string")
         print("")
-        print("  python migrate_tse_to_supabase.py --password \"SUA_SENHA\"")
+        print("  $env:RADAR_DB_PASSWORD = \"...\"")
+        print("  python migrate_tse_to_supabase.py")
         print("  python migrate_tse_to_supabase.py -c \"postgresql://...\"")
         sys.exit(1)
 

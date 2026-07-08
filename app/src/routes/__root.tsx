@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import {
   LayoutDashboard,
-  Map,
+  Map as MapIcon,
   Target,
   BarChart3,
   FileText,
@@ -28,6 +28,8 @@ import {
   Telescope,
   Newspaper,
   HelpCircle,
+  LayoutGrid,
+  ArrowLeftRight,
 } from "lucide-react";
 import { Logo } from "~/components/Logo";
 import { PartyLogo } from "~/components/PartyLogo";
@@ -39,7 +41,7 @@ import { usePlatformAdmin } from "~/hooks/usePlatformAdmin";
 import { TrialBanner } from "~/components/ui/PlanGate";
 import { useProductTour } from "~/hooks/useProductTour";
 import { useRef } from "react";
-import { CampaignProvider } from "~/campaign/CampaignProvider";
+import { CampaignProvider, useCampaignContext } from "~/campaign/CampaignProvider";
 
 // IDs de tour mapeados por rota
 const TOUR_IDS: Record<string, string> = {
@@ -69,7 +71,7 @@ const NAV_SECTIONS = [
     items: [
       { to: "/warroom", label: "War Room", icon: Swords },
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/mapa", label: "Mapa Tatico", icon: Map },
+      { to: "/mapa", label: "Mapa Tatico", icon: MapIcon },
     ],
   },
   {
@@ -118,9 +120,11 @@ const NAV_SECTIONS = [
 
 function Sidebar() {
   const { campanha, loading } = useCampanha();
+  const { clearCampanha } = useCampaignContext();
   const { user, signOut } = useAuth();
   const { isPlatformAdmin } = usePlatformAdmin();
   const { startTour } = useProductTour();
+  const navigate = useNavigate();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleTourMouseEnter = () => {
@@ -129,6 +133,14 @@ function Sidebar() {
 
   const handleTourMouseLeave = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  };
+
+  // Encerra o foco na campanha atual e volta para a tela de selecao (/campanhas).
+  // Nao desloga, nao apaga nada — so limpa qual campanha esta em foco, pra evitar
+  // que a tela de selecao volte a abrir automaticamente na mesma de antes.
+  const handleTrocarCampanha = () => {
+    clearCampanha();
+    void navigate({ to: "/campanhas/" });
   };
 
   return (
@@ -140,8 +152,14 @@ function Sidebar() {
 
       {/* Campanha ativa */}
       <div id="tour-campanha-ativa" className="px-3 py-3 border-b border-surface-border">
-        <div className="bg-surface-subtle border border-surface-border p-3">
-          <p className="text-label-caps text-on-surface-variant" style={{ fontSize: "10px" }}>CAMPANHA ATIVA</p>
+        <Link
+          to="/campanhas/"
+          className="block bg-surface-subtle border border-surface-border p-3 hover:border-primary/40 transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <p className="text-label-caps text-on-surface-variant" style={{ fontSize: "10px" }}>CAMPANHA ATIVA</p>
+            <LayoutGrid className="w-3 h-3 text-on-surface-variant" />
+          </div>
           {loading ? (
             <p className="text-on-surface text-sm font-medium mt-1 animate-pulse">Carregando...</p>
           ) : campanha ? (
@@ -159,11 +177,32 @@ function Sidebar() {
           ) : (
             <p className="text-on-surface text-sm font-medium mt-1">Nenhum candidato ativo</p>
           )}
-        </div>
+        </Link>
+        {campanha && (
+          <button
+            onClick={handleTrocarCampanha}
+            className="w-full mt-2 flex items-center justify-center gap-2 border border-surface-border text-on-surface-variant py-1.5 text-[10px] tracking-widest uppercase hover:border-primary/40 hover:text-primary/80 transition-colors"
+          >
+            <ArrowLeftRight className="w-3 h-3" /> Trocar campanha
+          </button>
+        )}
       </div>
 
       {/* Navegacao */}
       <nav className="flex-1 overflow-y-auto py-2">
+        <div className="mb-3">
+          <Link
+            to="/campanhas/"
+            className="flex items-center gap-3 px-4 py-2 mx-2 text-on-surface-variant hover:text-primary hover:bg-surface-high transition-colors text-sm"
+            activeProps={{
+              className: "!text-primary !bg-surface-high border-l-2 !border-primary font-bold",
+              style: { boxShadow: "0 0 8px rgba(88, 255, 58, 0.1)" },
+            }}
+          >
+            <LayoutGrid className="w-4 h-4 shrink-0" />
+            <span>Minhas Campanhas</span>
+          </Link>
+        </div>
         {isPlatformAdmin && (
           <div className="mb-3">
             <p className="text-label-caps text-primary/70 px-4 py-1.5" style={{ fontSize: "10px" }}>

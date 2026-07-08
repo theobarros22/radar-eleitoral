@@ -26,8 +26,6 @@ serve(async (req) => {
       throw new Error("Dados obrigatorios ausentes");
     }
 
-    await admin.from("campanhas").update({ status: "inativa" }).eq("user_id", user.id).neq("status", "arquivada");
-
     const redes = profile.redes_sociais ?? {};
     const { data: campaign, error: campError } = await admin
       .from("campanhas")

@@ -1,33 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BrainCircuit, Check, Map, Shield, Target } from "lucide-react";
+import { ArrowRight, BrainCircuit, Check, Copy, KeyRound, Loader2, Map, Shield, Target, X } from "lucide-react";
+import { useState } from "react";
 import { Logo } from "~/components/Logo";
+import { supabase } from "~/lib/supabase";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-const PLAN_LINKS: Record<string, string | undefined> = {
-  diagnostico: import.meta.env.VITE_ASAAS_DIAGNOSTICO_LINK,
-  starter: import.meta.env.VITE_ASAAS_STARTER_LINK,
-  campanha: import.meta.env.VITE_ASAAS_CAMPANHA_LINK,
-  warroom: import.meta.env.VITE_ASAAS_WAR_ROOM_LINK,
-};
+const STARTER_LINK: string | undefined = import.meta.env.VITE_ASAAS_STARTER_LINK;
 
-function openCheckout(plan: keyof typeof PLAN_LINKS) {
-  const link = PLAN_LINKS[plan];
-
-  if (link) {
-    window.open(link, "_blank", "noopener,noreferrer");
+function openStarterCheckout() {
+  if (STARTER_LINK) {
+    window.open(STARTER_LINK, "_blank", "noopener,noreferrer");
     return;
   }
-
-  const text = encodeURIComponent(
-    `Ola! Quero falar sobre o plano ${plan} do Radar Eleitoral.`
-  );
+  const text = encodeURIComponent("Ola! Quero contratar o Radar Eleitoral (plano Starter).");
   window.open(`https://wa.me/5511991754585?text=${text}`, "_blank", "noopener,noreferrer");
 }
 
 function LandingPage() {
+  const [trialOpen, setTrialOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-[#050505] text-on-surface">
       <header className="sticky top-0 z-20 border-b border-surface-border bg-[#050505]/90 backdrop-blur">
@@ -132,65 +126,157 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="border-b border-surface-border/30 px-6 py-20">
+        <section className="px-6 py-20">
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 max-w-2xl">
-              <h2 className="text-3xl font-black">Planos de entrada</h2>
+              <h2 className="text-3xl font-black">Acesso ao Radar</h2>
               <p className="mt-3 text-on-surface-variant">
-                Se o link do checkout estiver configurado, o botao abre direto. Caso contrario,
-                o contato vai para o comercial.
+                Um unico plano, com tudo liberado. Teste gratis por 3 dias antes de contratar.
               </p>
             </div>
-            <div className="grid gap-6 lg:grid-cols-4">
+            <div className="grid gap-6 md:grid-cols-2">
               <PlanCard
-                title="Diagnostico"
-                price="R$ 997"
+                title="Teste gratis"
+                price="3 dias"
                 items={[
-                  "Leitura inicial da campanha",
-                  "Oportunidades prioritarias",
-                  "Direcionamento rapido",
+                  "Chave temporaria mediante cadastro",
+                  "Acesso completo ao Radar durante o teste",
+                  "Sem cartao de credito",
                 ]}
-                actionLabel="ABRIR DIAGNOSTICO"
-                onClick={() => openCheckout("diagnostico")}
+                actionLabel="TESTAR GRATIS 3 DIAS"
+                onClick={() => setTrialOpen(true)}
               />
               <PlanCard
                 title="Starter"
                 price="R$ 4.497/90 dias"
+                highlighted
                 items={[
                   "Base territorial recorrente",
-                  "Radar operacional",
+                  "Radar operacional completo",
                   "Suporte de campanha",
                 ]}
                 actionLabel="ABRIR STARTER"
-                onClick={() => openCheckout("starter")}
-              />
-              <PlanCard
-                title="Campanha"
-                price="R$ 8.997/90 dias"
-                highlighted
-                items={[
-                  "Leitura completa do territorio",
-                  "Motor de decisao do Radar",
-                  "Fluxo mais indicado para 2026",
-                ]}
-                actionLabel="ABRIR CAMPANHA"
-                onClick={() => openCheckout("campanha")}
-              />
-              <PlanCard
-                title="War Room"
-                price="R$ 14.997/90 dias"
-                items={[
-                  "Operacao intensiva",
-                  "Acompanhamento estrategico",
-                  "Sala de guerra eleitoral",
-                ]}
-                actionLabel="ABRIR WAR ROOM"
-                onClick={() => openCheckout("warroom")}
+                onClick={openStarterCheckout}
               />
             </div>
           </div>
         </section>
       </main>
+
+      {trialOpen && <TrialModal onClose={() => setTrialOpen(false)} />}
+    </div>
+  );
+}
+
+function TrialModal({ onClose }: { onClose: () => void }) {
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ accessKey: string; emailSent: boolean } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("criar-trial", {
+        body: { email: email.trim() },
+      });
+      if (invokeError) {
+        const message = (data as { error?: string } | null)?.error ?? "Nao foi possivel gerar o teste gratuito.";
+        throw new Error(message);
+      }
+      setResult({ accessKey: data.accessKey, emailSent: Boolean(data.emailSent) });
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Nao foi possivel gerar o teste gratuito.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function copyKey() {
+    if (!result) return;
+    navigator.clipboard?.writeText(result.accessKey).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+      <div className="relative w-full max-w-md border border-primary/30 bg-[#0E0E0E] p-6 shadow-[0_0_40px_rgba(88,255,58,0.12)]">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-4 top-4 text-on-surface-variant hover:text-primary"
+          aria-label="Fechar"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        {!result ? (
+          <>
+            <div className="mb-1 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-primary">
+              <KeyRound className="h-4 w-4" />
+              Teste gratis - 3 dias
+            </div>
+            <h3 className="mt-2 text-xl font-black">Informe seu email</h3>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Geramos uma chave temporaria de acesso. Voce ativa na proxima tela com email e uma senha de sua escolha.
+            </p>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="contato@campanha.com.br"
+                className="w-full border border-surface-border bg-[#050505] px-4 py-3 text-sm text-on-surface outline-none focus:border-primary/50"
+              />
+              {error && (
+                <div className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400">{error}</div>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-3 text-xs font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover disabled:opacity-50"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                {submitting ? "GERANDO CHAVE..." : "GERAR CHAVE DE TESTE"}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <div className="mb-1 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-primary">
+              <KeyRound className="h-4 w-4" />
+              Chave gerada
+            </div>
+            <h3 className="mt-2 text-xl font-black">Seu teste de 3 dias esta pronto</h3>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              {result.emailSent
+                ? "Tambem enviamos essa chave para o seu email."
+                : "Guarde esta chave: ela e necessaria para ativar seu acesso."}
+            </p>
+            <div className="mt-4 flex items-center justify-between gap-2 border border-primary/40 bg-[#050505] px-4 py-3 font-mono text-sm text-primary">
+              <span className="truncate">{result.accessKey}</span>
+              <button type="button" onClick={copyKey} className="shrink-0 text-on-surface-variant hover:text-primary" aria-label="Copiar chave">
+                <Copy className="h-4 w-4" />
+              </button>
+            </div>
+            {copied && <p className="mt-1 text-xs text-primary">Chave copiada.</p>}
+            <Link
+              to="/login"
+              search={{ mode: "activate" }}
+              className="mt-6 flex w-full items-center justify-center gap-2 bg-primary px-4 py-3 text-xs font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover"
+            >
+              ATIVAR ACESSO AGORA
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
+        )}
+      </div>
     </div>
   );
 }

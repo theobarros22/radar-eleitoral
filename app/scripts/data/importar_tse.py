@@ -30,6 +30,19 @@ TSE_BASE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 TSE_ENCODING = "latin-1"
 SEP = ";"
 
+# Mapa DS_CARGO (texto oficial do TSE) -> CD_CARGO (ver migration 035 / dim_cargo_eleitoral).
+# Usado como fallback quando o CSV nao traz CD_CARGO numerico utilizavel.
+CARGO_TEXTO_PARA_CODIGO = {
+    "PRESIDENTE": 1,
+    "GOVERNADOR": 3,
+    "SENADOR": 5,
+    "DEPUTADO FEDERAL": 6,
+    "DEPUTADO ESTADUAL": 7,
+    "DEPUTADO DISTRITAL": 8,
+    "PREFEITO": 11,
+    "VEREADOR": 13,
+}
+
 
 def get_url(tabela: str, ano: int, uf: str) -> str:
     if tabela == "locais":
@@ -71,6 +84,8 @@ def yield_csv_batches_do_zip(zip_path: str, uf: str, batch_size=10000):
         with z.open(arquivo) as f:
             text_stream = io.TextIOWrapper(f, encoding=TSE_ENCODING, errors="replace")
             reader = csv.DictReader(text_stream, delimiter=SEP)
+            if reader.fieldnames:
+                print(f"    Colunas do CSV: {[c.lower() for c in reader.fieldnames]}")
             batch = []
             for row in reader:
                 row_lower = {
@@ -195,10 +210,46 @@ def transformar_perfil(rows: list[dict], uf: str, ano: int) -> list[dict]:
     return result
 
 
+def _resolver_cargo(r: dict) -> tuple:
+    """Extrai (cd_cargo, ds_cargo, status_cargo) de uma linha de votacao_secao.
+
+    O layout oficial do TSE para este dataset traz CD_CARGO e DS_CARGO nativamente.
+    Fallback: se CD_CARGO vier ausente/invalido, resolve por texto (DS_CARGO) via
+    CARGO_TEXTO_PARA_CODIGO. Se nada bater, marca cargo_desconhecido (nao inventa
+    cargo — P2 do plano de execucao).
+    """
+    ds_cargo_raw = (r.get("ds_cargo") or r.get("nm_cargo") or "").strip()
+    cd_cargo_raw = r.get("cd_cargo")
+
+    cd_cargo = None
+    if cd_cargo_raw not in (None, ""):
+        try:
+            cd_cargo = int(cd_cargo_raw)
+        except (ValueError, TypeError):
+            cd_cargo = None
+
+    if cd_cargo is None and ds_cargo_raw:
+        cd_cargo = CARGO_TEXTO_PARA_CODIGO.get(ds_cargo_raw.upper())
+
+    if cd_cargo is not None:
+        return cd_cargo, (ds_cargo_raw or None), "validado"
+    return None, (ds_cargo_raw or None), "cargo_desconhecido"
+
+
 def transformar_votacao(rows: list[dict], uf: str, ano: int) -> list[dict]:
     result = []
     for r in rows:
         try:
+            cd_cargo, ds_cargo, status_cargo = _resolver_cargo(r)
+
+            sq_candidato = None
+            sq_raw = r.get("sq_candidato")
+            if sq_raw not in (None, ""):
+                try:
+                    sq_candidato = int(sq_raw)
+                except (ValueError, TypeError):
+                    sq_candidato = None
+
             result.append({
                 "ano_eleicao": ano,
                 "nr_turno": int(r.get("nr_turno") or 1),
@@ -210,6 +261,10 @@ def transformar_votacao(rows: list[dict], uf: str, ano: int) -> list[dict]:
                 "nm_candidato": r.get("nm_votavel") or r.get("nm_candidato") or "",
                 "sg_partido": r.get("sg_partido") or "",
                 "qt_votos": int(r.get("qt_votos") or 0),
+                "cd_cargo": cd_cargo,
+                "ds_cargo": ds_cargo,
+                "sq_candidato": sq_candidato,
+                "status_cargo": status_cargo,
             })
         except (ValueError, TypeError):
             continue
@@ -250,15 +305,21 @@ def importar(ufs: list[str], anos: list[int]):
 
                     total_lidos = 0
                     total_inseridos = 0
+                    total_validados = 0
 
                     for batch_rows in yield_csv_batches_do_zip(zip_path, uf, batch_size=20000):
                         total_lidos += len(batch_rows)
                         transformados = transformador(batch_rows, uf, ano)
+                        if tabela_key == "votacao":
+                            total_validados += sum(
+                                1 for t in transformados if t.get("status_cargo") == "validado"
+                            )
                         inseridos = fast_insert(conn, tabela_supabase, transformados)
                         total_inseridos += inseridos
                         print(f"    ... inserido chunk: lidos {total_lidos:,} | no DB: {total_inseridos:,}")
 
-                    print(f"  -> Concluido {tabela_key}! Total inserido: {total_inseridos:,}")
+                    extra = f" | cargo validado: {total_validados:,}" if tabela_key == "votacao" else ""
+                    print(f"  -> Concluido {tabela_key}! Total inserido: {total_inseridos:,}{extra}")
 
                     os.remove(zip_path)
                 except requests.exceptions.HTTPError as e:

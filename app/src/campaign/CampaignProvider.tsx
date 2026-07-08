@@ -11,6 +11,7 @@ interface CampaignContextValue {
   loading: boolean;
   error: string | null;
   selectCampanha: (campanhaId: string) => void;
+  clearCampanha: () => void;
   refreshCampanhas: () => Promise<void>;
 }
 
@@ -67,6 +68,13 @@ export function CampaignProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(ACTIVE_CAMPAIGN_KEY, campanhaId);
   }, []);
 
+  // Encerra a sessao da campanha em foco (usado ao "sair" de volta para /campanhas).
+  // Nao apaga nem altera a campanha em si — so limpa qual delas esta selecionada.
+  const clearCampanha = useCallback(() => {
+    setActiveId(null);
+    window.localStorage.removeItem(ACTIVE_CAMPAIGN_KEY);
+  }, []);
+
   const value = useMemo<CampaignContextValue>(
     () => ({
       campanhas,
@@ -74,9 +82,10 @@ export function CampaignProvider({ children }: { children: React.ReactNode }) {
       loading,
       error,
       selectCampanha,
+      clearCampanha,
       refreshCampanhas,
     }),
-    [activeId, campanhas, error, loading, refreshCampanhas, selectCampanha],
+    [activeId, campanhas, clearCampanha, error, loading, refreshCampanhas, selectCampanha],
   );
 
   return <CampaignContext.Provider value={value}>{children}</CampaignContext.Provider>;

@@ -1,12 +1,14 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+﻿import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
 
 // ============================================
 // EDGE FUNCTION: calcular-scores
-// Calcula IOC, IAT, CVP, Risco, Concorrência
-// para todos os territórios de uma campanha.
-// ============================================
+// Calcula IOC, IAT, CVP, Risco, ConcorrÃªncia
+// para todos os territÃ³rios de uma campanha.
+// Versao do motor implementado NESTE arquivo. Deve existir em modelos_score.codigo
+// (FK fk_scores_modelo_versao). Nunca omitir no upsert: a coluna nao tem mais DEFAULT.
+const MODELO_VERSAO = "territorial_v0";
 
 interface ScoreInput {
   campanha_id: string;
@@ -40,7 +42,7 @@ Deno.serve(async (req) => {
 
     if (!campanha_id || !sg_uf) {
       return new Response(
-        JSON.stringify({ error: "campanha_id e sg_uf obrigatórios" }),
+        JSON.stringify({ error: "campanha_id e sg_uf obrigatÃ³rios" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -54,14 +56,14 @@ Deno.serve(async (req) => {
 
     if (!campanha) {
       return new Response(
-        JSON.stringify({ error: "Campanha não encontrada" }),
+        JSON.stringify({ error: "Campanha nÃ£o encontrada" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     await consumeUsage(userClient, campanha_id, "score_recalculations");
 
-    // 2. Buscar zonas com votação agregada
+    // 2. Buscar zonas com votaÃ§Ã£o agregada
     const { data: zonas } = await adminClient.rpc("fn_zonas_com_votacao", {
       p_sg_uf: sg_uf,
       p_cargo: cargo,
@@ -93,6 +95,7 @@ Deno.serve(async (req) => {
           score_prioridade: s.score_prioridade,
           classificacao: s.classificacao,
           explicacao: s.explicacao,
+          modelo_versao: MODELO_VERSAO,
           calculado_em: new Date().toISOString(),
         })),
         { onConflict: "campanha_id,cd_municipio,nr_zona" }
@@ -103,6 +106,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         ok: true,
+        modelo_versao: MODELO_VERSAO,
         zonas_calculadas: scores.length,
         media_ioc: avg(scores.map((s: any) => s.ioc)),
         media_iat: avg(scores.map((s: any) => s.iat)),
@@ -135,8 +139,8 @@ function calcularScoresZona(zona: any, campanha: any) {
     votos_concorrente_principal = 0,
   } = zona;
 
-  // --- IOC (Índice de Oportunidade de Crescimento) ---
-  // Pondera: votação histórica, aderência partidária, espectro ideológico, abstenção
+  // --- IOC (Ãndice de Oportunidade de Crescimento) ---
+  // Pondera: votaÃ§Ã£o histÃ³rica, aderÃªncia partidÃ¡ria, espectro ideolÃ³gico, abstenÃ§Ã£o
   const taxaVotoCandidato = votos_total > 0 ? votos_candidato / votos_total : 0;
   const taxaPartido = votos_total > 0 ? votos_partido / votos_total : 0;
   const taxaEspectro = votos_total > 0 ? votos_espectro / votos_total : 0;
@@ -145,13 +149,13 @@ function calcularScoresZona(zona: any, campanha: any) {
   const ioc = clamp(
     taxaVotoCandidato * 25 +    // peso 25: voto direto
     taxaPartido * 20 +           // peso 20: voto no partido
-    taxaEspectro * 20 +          // peso 20: espectro ideológico
-    taxaAbstencao * 15 +         // peso 15: abstenção = oportunidade
-    (1 - taxaVotoCandidato) * 20 // peso 20: espaço de crescimento
+    taxaEspectro * 20 +          // peso 20: espectro ideolÃ³gico
+    taxaAbstencao * 15 +         // peso 15: abstenÃ§Ã£o = oportunidade
+    (1 - taxaVotoCandidato) * 20 // peso 20: espaÃ§o de crescimento
   , 0, 100);
 
-  // --- IAT (Índice de Aderência Territorial) ---
-  // Quão "compatível" é o território com o candidato
+  // --- IAT (Ãndice de AderÃªncia Territorial) ---
+  // QuÃ£o "compatÃ­vel" Ã© o territÃ³rio com o candidato
   const iat = clamp(
     taxaVotoCandidato * 35 +
     taxaPartido * 30 +
@@ -160,7 +164,7 @@ function calcularScoresZona(zona: any, campanha: any) {
   , 0, 100);
 
   // --- CVP (Custo por Voto Projetado) ---
-  // Estimativa baseada em orçamento / votos potenciais
+  // Estimativa baseada em orÃ§amento / votos potenciais
   const orcamento = campanha.orcamento ?? 500000;
   const votosPotenciais = Math.max(
     (total_eleitores * 0.3) - votos_candidato,
@@ -177,7 +181,7 @@ function calcularScoresZona(zona: any, campanha: any) {
     (1 - taxaEspectro) * 15
   , 0, 100);
 
-  // --- Concorrência ---
+  // --- ConcorrÃªncia ---
   const concorrencia = clamp(taxaConcorrente * 100, 0, 100);
 
   // --- Score de Prioridade (composto) ---
@@ -189,7 +193,7 @@ function calcularScoresZona(zona: any, campanha: any) {
     (100 - concorrencia) * 0.10
   , 0, 100);
 
-  // --- Classificação ---
+  // --- ClassificaÃ§Ã£o ---
   const classificacao =
     score_prioridade >= 80 ? "ouro" :
     score_prioridade >= 60 ? "prata" :

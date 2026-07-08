@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BrainCircuit, Check, Copy, KeyRound, Loader2, Map, Shield, Target, X } from "lucide-react";
+import { ArrowRight, BrainCircuit, Check, Copy, KeyRound, Loader2, Map as MapIcon, Shield, Target, X } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "~/components/Logo";
 import { supabase } from "~/lib/supabase";
@@ -108,7 +108,7 @@ function LandingPage() {
             </div>
             <div className="grid gap-6 md:grid-cols-3">
               <FeatureCard
-                icon={Map}
+                icon={MapIcon}
                 title="Geointeligencia eleitoral"
                 text="Ranking territorial, mapa de calor, leitura por municipio e zona eleitoral."
               />

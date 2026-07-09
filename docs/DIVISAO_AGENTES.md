@@ -1,109 +1,90 @@
-# DIVISÃO DE TRABALHO ENTRE AGENTES — Radar Eleitoral
+# DIVISAO DE AGENTES — Radar Eleitoral
+**Atualizado:** 2026-06-27 · Regra de coordenacao para NAO haver trabalho duplicado.
 
-> Complemento operacional do `docs/PLANO_EXECUCAO_AGENTES.md`. Define QUEM executa
-> cada tarefa (Claude Code, Antigravity, Codex), em que ordem, e as regras de
-> convivência para não haver conflito. Orquestração e review: Claude Code.
+## Principio
+1 artefato = 1 dono. Antes de construir, checar a pista. Nunca dois implementando a mesma coisa.
+Fluxo unico: **Claude especifica -> Antigravity executa exatamente aquilo -> Claude revisa -> proximo.**
 
-## 1. Perfil e papel de cada agente
+## Por que esta divisao (fatos, nao preferencia)
+- Claude NAO alcanca o Supabase (DNS bloqueado no ambiente) e o mount trunca gravacoes grandes -> agente errado para executar/escrever scripts que rodam.
+- Antigravity tem conexao ao banco, ambiente estavel e ja roda ETL/migrations -> agente certo para execucao.
 
-| Agente | Pontos fortes | Papel no projeto |
-|---|---|---|
-| **Claude Code** | MCP do Supabase (migrations, deploy de edge functions, SQL direto), git/PR, refactors multi-arquivo, raciocínio de segurança | **Orquestrador + banco + arquitetura crítica.** Tudo que toca migration, RLS, credencial, deploy e o Diretor IA. Faz o code review e o merge de TODOS os PRs. |
-| **Antigravity** (Gemini) | Iteração visual com preview no navegador, UI/UX, ajuste fino de telas | **Frontend.** Telas, mapa Leaflet, dashboards. Nunca toca em `supabase/migrations` nem em edge functions. |
-| **Codex** | Módulos isolados bem especificados, código puro com testes, scripts | **Módulos e pipelines.** Funções puras com testes unitários, scripts Python, edge functions novas e isoladas (a partir de spec pronta). |
+## CLAUDE — Arquiteto + Cientista de Dados + Revisor
+Dono de:
+- Auditoria (codigo, dados, modelo) e revisao do que o Antigravity produz ANTES de prod.
+- Metodologia: backtest, estatistica, criterios de aceite.
+- Especificacao (o QUE fazer): contrato de migrations/ETL/modelo, sem entregar o arquivo que roda.
+- Modelo v1 (spec matematica), documentacao, STATUS.
+NAO faz: aplicar SQL, rodar ETL, criar/editar migrations ou scripts de execucao.
 
-## 2. Regras de convivência (obrigatórias)
+## ANTIGRAVITY — Engenheiro Executor
+Dono de:
+- Todas as migrations (arquivo .sql + aplicacao no Supabase).
+- Todo ETL/loaders/download TSE e scripts .py de execucao.
+- Execucao no Supabase: preflight, carga, paridade, indices, backtest com dados reais.
+Reporta resultado (numeros, logs sanitizados) para Claude revisar.
 
-1. **Um arquivo, um dono por onda.** Nunca dois agentes na mesma rota/arquivo na mesma onda. `app/src/routes/mapa/index.tsx` é do Antigravity durante T1.2; ninguém mais mexe.
-2. **Migrations são território do Claude Code.** Antigravity e Codex podem PROPOR SQL no PR (arquivo em `docs/sql-propostas/`), mas quem numera (047+), aplica e versiona é o Claude Code. Evita colisão de numeração e RLS mal feito.
-3. **Uma branch por tarefa:** `t<numero>-<slug>` (ex.: `t1.2-mapa-camadas-v1`). PR pequeno, uma tarefa por PR.
-4. **Todo PR passa pelo Claude Code antes do merge** (checklist: princípios P1-P6 do plano, tsc limpo, evidência de execução real).
-5. **Nenhum agente inventa dado.** Se a tarefa depende de dado que não existe no banco, o agente PARA e reporta — não cria mock (princípio P2).
-6. **Credencial:** qualquer agente que encontrar chave/senha em código PARA e reporta. Nunca commitar `.env`.
+## Handoff (formato do pedido)
+Claude abre um "PEDIDO" com: objetivo, contrato/colunas, criterio de aceite, comando esperado.
+Antigravity executa exatamente isso e devolve: o que rodou, numeros, veredito. Claude aprova ou pede ajuste.
+Se um script precisa mudar, Claude descreve a mudanca em TEXTO; quem edita o arquivo e o Antigravity.
 
-## 3. Ondas de execução
+## Consequencia imediata (limpeza ja feita por Claude)
+- Removidos artefatos redundantes de Claude: migration 036 (view duplicada, superada pela 039),
+  037_index (indice redundante), 2 loaders de Claude (alvo/tabela errada).
+- Canonico = arquitetura do Antigravity: tabela tse_resultado_municipio_partido (038),
+  view vw_diretor_territorial_eleitoral (039), loader import_tse_municipio_partido.py.
+- d1_parity.py repontado para a tabela canonica e consertado (estava truncado).
 
-### ONDA 0 — Fundação (bloqueia tudo; 1 dia)
-| Tarefa | Dono | Nota |
-|---|---|---|
-| T0.1 Rotacionar senha Postgres | **THEO** | Supabase → Settings → Database → Reset password → colar em `app/scripts/data/.env` |
-| (F2 antecipada) Criar token Meta Ad Library | **THEO** | developers.facebook.com — verificação de identidade demora dias, iniciar já |
-| T0.2 Limpar scripts legados da raiz | Claude Code | |
-| T0.3 Aplicar migrations 045 + 046 | Claude Code | Checar `status_cargo='validado'` antes |
-| T0.4 Deploy `calcular-scores-v1` + teste real | Claude Code | |
-| T0.5 Commit + PR fase 0 | Claude Code | |
+## Pendencias que passam a ser do Antigravity (dono da pista)
+1. Versionar a 047 (FK) como arquivo de migration com o DDL EXATO aplicado (proximo numero livre).
+2. Resolver colisao de numero 031 (model_versioning x tse_perfil_zona): dizer qual foi aplicada e renumerar a outra.
+3. Validar d1_parity.py no ambiente dele (Claude ajustou o alvo, mas quem roda e ele).
 
-### ONDA 1 — Motor visível + módulos puros (paralela; 2-4 dias)
-| Tarefa | Dono | Depende de |
-|---|---|---|
-| T1.1 Backtest v1 (RJ/SP/MG) → `docs/BACKTEST_V1_RESULTS.md` | Claude Code | T0.3 |
-| T1.4 Diretor IA territorial (pipeline completo) | Claude Code | T0.4 |
-| T1.2 Camadas do motor v1 no mapa tático | Antigravity | T0.4 (snapshots no banco) |
-| T1.3 Comparador v0×v1 na War Room | Antigravity | T0.4 |
-| T2.3 Simulador CVP (`app/src/lib/cvp.ts` + testes + rota simulador) | Codex | T0.4 |
-| T2.5 `sync_trends.py` (Google Trends → tabela) | Codex | nada (propõe SQL da tabela) |
+## Pendencias que continuam com Claude
+- Revisar os resultados de preflight/carga/paridade quando o Antigravity devolver.
+- Backtest same-office 2018->2022 (spec) e spec do v1 — sem implementar em prod.
 
-### ONDA 2 — Tráfego pago + ingestão (paralela; 3-5 dias)
-| Tarefa | Dono | Depende de |
-|---|---|---|
-| T2.1 Coletor Meta Ad Library (edge function + spec de tabela) | Codex | token do Theo |
-| T2.2 Tela "Radar de Gastos" (rota concorrencia) | Antigravity | T2.1 com dados |
-| T1.5 Dimensão temática do IAT (SQL + calcular-scores-v1) | Claude Code | T3.3 parcial |
-| T3.3 Edge function `sync-news` agendada + dedup pgvector | Claude Code | T0.3 |
-| T2.4 Gerador de brief de mídia (estender gerar-estrategia-midia) | Claude Code | T1.1 aprovado |
+## Protocolo de substituicao (handoff quando um agente estiver indisponivel)
+Se um agente estiver indisponivel e o outro assumir a tarefa dele:
+1. Ao concluir, REPORTAR: qual tarefa era, o que foi feito, arquivos/tabelas tocados, resultado/veredito.
+2. TIRAR o agente original da tarefa (marcar como reassumida) ate ele voltar — para nao haver dois no mesmo item.
+3. Registrar a troca de dono no item (owner atual + owner original + motivo/hora).
+4. Quando o agente original voltar, ele LE o reporte antes de tocar em qualquer coisa; nao refaz o que ja foi feito.
+Regra dura: uma tarefa tem UM dono ativo por vez. Substituicao e explicita e documentada, nunca silenciosa.
 
-### ONDA 3 — Rua e mensagem (paralela; 3-4 dias)
-| Tarefa | Dono | Depende de |
-|---|---|---|
-| T3.1a Edge function `gerar-roteiro-rua` (PostGIS + seleção determinística) | Claude Code | F1 |
-| T3.1b UI do Planejador de Rua (rota execucao, mapa com rota, print CSS) | Antigravity | T3.1a |
-| T3.2 Narrativa por território com marcação FATO/ESTIMATIVA/HIPÓTESE | Codex | F1 |
-| T4.1 Painel "Fontes Conectadas" | Antigravity | T1.4 (coverage service) |
+---
 
-### ONDA 4 — Escala
-| Tarefa | Dono |
-|---|---|
-| T4.2 Importação nacional (24 UFs, uma a uma, golden queries como gate) | Codex (roda script) com supervisão Claude Code |
-| T4.3 Conexão de contas reais Meta/Instagram (OAuth, premium) | Claude Code (segurança de token) + Antigravity (UI) |
+## ATUALIZACAO 2026-07-08 — segundo track Claude (com MCP Supabase) + grao zona
 
-## 4. Prompts de kickoff (colar em cada ferramenta)
+Existe um SEGUNDO ambiente Claude Code neste projeto (branch `fase-3-map-clustering`), DIFERENTE
+do "Claude" descrito acima. Diferenca de capacidade: este track TEM MCP do Supabase disponivel
+(`apply_migration`, `execute_sql`, `deploy_edge_function` etc.) — a restricao "Claude NAO alcanca
+o Supabase (DNS bloqueado)" descrita no topo deste doc vale para o Claude SANDBOXED do
+CHECKPOINT_31, nao para este. Ver `CHECKPOINT_32_MOTOR_V1_ZONA_E_PEDIDO_PARTIDO.md` (raiz) para
+o relato completo da descoberta e reconciliacao.
 
-### Antigravity — T1.2 (exemplo; adaptar o ID para as demais)
-```
-Leia docs/PLANO_EXECUCAO_AGENTES.md (princípios P1-P6 e a tarefa T1.2) e
-docs/DIVISAO_AGENTES.md (regras de convivência). Execute APENAS a T1.2:
-camadas do Motor v1 no mapa tático (app/src/routes/mapa/index.tsx, extraindo
-componentes novos para app/src/components/mapa/). Dados: score_snapshots do
-modelo territorial_v1 (componentes_json tem lat/lon). Estado vazio honesto:
-sem snapshot → CTA para calcular, nunca dado fake. Não toque em
-supabase/migrations nem em edge functions. Branch t1.2-mapa-camadas-v1.
-Ao terminar: tsc limpo, screenshot do mapa com dados reais, abrir PR e parar.
-```
+### Divisao por GRAO (nao redundante — dois graos diferentes, dois donos)
+- **Municipio** (`tse_resultado_municipio_partido` mig 038 + `vw_diretor_territorial_eleitoral`
+  mig 039): dono = track Antigravity/Claude-sandboxed (secoes acima). Fonte unica para respostas
+  do Diretor Territorial EM GRAO MUNICIPIO. Ninguem mais reagrega isso.
+- **Zona** (`mv_base_zona_cargo`, `mv_votos_partido_zona_cargo`, `fn_territorio_v1_zonas` — mig
+  046): dono = track Claude Code com MCP (este). Necessario para o mapa tatico (camadas de calor
+  por zona) e para a spec do Motor v1 (`MODEL_V1_SPEC.md`), que e sub-municipal. NAO existe
+  equivalente canonico em grao zona hoje — nao e duplicacao, e escopo novo.
+- Regra: ao construir o Diretor IA territorial (T1.4 do `PLANO_EXECUCAO_AGENTES.md`), respostas
+  em grao municipio DEVEM consumir a view 039 (nao reagregar `tse_votacao_secao`); respostas em
+  grao zona usam `fn_territorio_v1_zonas` (046).
 
-### Codex — T2.3 (exemplo)
-```
-Leia docs/PLANO_EXECUCAO_AGENTES.md (princípios P1-P6 e a tarefa T2.3) e
-docs/DIVISAO_AGENTES.md. Execute APENAS a T2.3: módulo app/src/lib/cvp.ts
-(função pura, sem I/O) implementando o CVP da docs/MODEL_V1_SPEC.md §CVP com
-3 cenários e parâmetros em constante CVP_PARAMS_HIPOTESE documentada como
-hipótese; testes unitários dos 3 cenários; integração na rota
-app/src/routes/simulador/index.tsx lendo score_snapshots para a alocação
-default por município. Não toque em migrations nem edge functions.
-Branch t2.3-simulador-cvp. Ao terminar: testes verdes, tsc limpo, PR e parar.
-```
+### Duplicacao de pipeline de import — PENDENTE DE DECISAO (Theo)
+`app/scripts/data/importar_tse.py` (este track) e `app/scripts/etl/import_tse_municipio_partido.py`
+(track Antigravity) fazem a mesma coisa (baixar/importar dados brutos do TSE) por caminhos
+diferentes, sem dedup entre si. Ainda nao ha decisao de qual e o import canonico da tabela crua
+(`tse_votacao_secao`). Ate decidir: NAO rodar `importar_tse.py` para UFs/anos ja cobertos pelo
+pipeline do Antigravity, para nao gerar import duplo/divergente.
 
-### Claude Code — kickoff de onda
-```
-Leia docs/PLANO_EXECUCAO_AGENTES.md e docs/DIVISAO_AGENTES.md. Você é o
-orquestrador. Execute as tarefas da onda atual atribuídas a "Claude Code" na
-ordem de dependência, revise os PRs abertos por Antigravity e Codex contra os
-princípios P1-P6 antes de mergear, e atualize o status das tarefas no final
-do PLANO_EXECUCAO_AGENTES.md (marcar ✅ com data e evidência).
-```
-
-## 5. Sincronização diária (ritual de 5 min do Theo)
-
-1. Abrir os PRs pendentes → pedir review ao Claude Code ("revise os PRs abertos contra o plano").
-2. Conferir no plano quais tarefas da onda estão ✅.
-3. Liberar a onda seguinte quando os bloqueadores dela estiverem mergeados.
-4. Qualquer conflito entre agentes → quem resolve é o Claude Code (rebase, não merge manual).
+### PEDIDO 02 em andamento (Antigravity)
+`docs/PEDIDO_ANTIGRAVITY_02_PR_PARTIDO.md` — `sg_partido` vazio em 100% de PR/2024/Vereador na
+tabela-fato (`tse_resultado_municipio_partido`), suspeita de bug de mapeamento de coluna no
+import de PR (que entrou por caminho fora do pipeline padrao). Bloqueia o Motor v1 (zona E
+municipio) para PR ate resolver. Ver PEDIDO para diagnostico/criterio de aceite.

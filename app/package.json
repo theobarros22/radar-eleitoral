@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "audit:data": "node scripts/audit-data-reality.mjs",
-    "verify:real-data": "node scripts/verify-real-data-guards.mjs"
+    "verify:real-data": "node scripts/verify-real-data-guards.mjs",
+    "test:cvp": "node scripts/run-cvp-tests.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

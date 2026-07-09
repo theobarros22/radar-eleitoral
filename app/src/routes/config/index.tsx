@@ -41,6 +41,7 @@ import { supabase } from "~/lib/supabase";
 import { fetchGemini } from "~/lib/aiConfig";
 
 import { useCampanha } from "~/hooks/useCampanha";
+import { useCampaignContext } from "~/campaign/CampaignProvider";
 
 interface RedesSociais {
   instagram_campanha: string[];
@@ -141,6 +142,7 @@ function LiveClock() {
 
 function CadastroMestrePage() {
   const { campanha } = useCampanha();
+  const { selectCampanha } = useCampaignContext();
   const [activeTab, setActiveTab] = useState<"cadastro" | "compliance" | "sinal_verde" | "edge_functions" | "sistema" | "usuarios" | "produtos">("cadastro");
   const [sinalVerdeItems, setSinalVerdeItems] = useState<SinalVerdeItem[]>([]);
 
@@ -518,7 +520,7 @@ function CadastroMestrePage() {
           nr_candidato: "7700",
           nm_municipio: "Niterói",
           orcamento: 150000,
-          status: "inativa",
+          status: "ativa",
           links_redes: {
             instagram_campanha: [],
             instagram_profissional: [],
@@ -579,7 +581,7 @@ function CadastroMestrePage() {
           orcamento: cand.meta_votos,
           url_foto: cand.url_foto,
           links_redes: cand.redes_sociais,
-          status: "inativa",
+          status: "ativa",
         } as any)
         .select()
         .single();
@@ -639,13 +641,8 @@ function CadastroMestrePage() {
 
   const handleDefineActive = async (cand: any) => {
     try {
-      // 1. Marca todas como inativas
-      const { error: err1 } = await (supabase
-        .from("campanhas" as any) as any)
-        .update({ status: "inativa" } as any)
-        .neq("status", "arquivada");
-
-      if (err1) throw err1;
+      // A definição da campanha ativa agora é gerenciada pelo CampaignProvider e salva no localStorage, 
+      // então não inativamos as outras campanhas no banco.
 
       // 2. Marca a selecionada como ativa
       const { error: err2 } = await (supabase
@@ -658,6 +655,8 @@ function CadastroMestrePage() {
       // Limpa caches de DNA
       localStorage.removeItem("radar_candidato_dna");
       localStorage.removeItem("radar_cadastro_mestre");
+
+      selectCampanha(cand.id);
 
       triggerToast("CAMPANHA DEFINIDA COMO ATIVA! RECARREGANDO...");
       setTimeout(() => {

@@ -76,12 +76,19 @@ o relato completo da descoberta e reconciliacao.
   em grao municipio DEVEM consumir a view 039 (nao reagregar `tse_votacao_secao`); respostas em
   grao zona usam `fn_territorio_v1_zonas` (046).
 
-### Duplicacao de pipeline de import — PENDENTE DE DECISAO (Theo)
-`app/scripts/data/importar_tse.py` (este track) e `app/scripts/etl/import_tse_municipio_partido.py`
-(track Antigravity) fazem a mesma coisa (baixar/importar dados brutos do TSE) por caminhos
-diferentes, sem dedup entre si. Ainda nao ha decisao de qual e o import canonico da tabela crua
-(`tse_votacao_secao`). Ate decidir: NAO rodar `importar_tse.py` para UFs/anos ja cobertos pelo
-pipeline do Antigravity, para nao gerar import duplo/divergente.
+### Duplicacao de pipeline de import — DECIDIDO (2026-07-08), execucao via PEDIDO 03
+Investigado a fundo: `import_tse_municipio_partido.py` (Antigravity) so grava na tabela-fato
+(nao duplica nada). Quem duplica com `app/scripts/data/importar_tse.py` (este track) e
+`app/scripts/etl/import_votacao_com_cargo.py` (Antigravity) — os dois gravam em
+`tse_votacao_secao`, mas por fontes diferentes: o de voces le de SQLite local legado (com bug de
+duplicacao 2x conhecido, corrigido via DISTINCT); o meu baixa direto do CDN do TSE, que e a
+propria fonte que o script de voces recomenda no comentario como "ideal".
+
+**Decisao:** RJ/SP/MG/PR ja importados por voces ficam como estao (nao reprocessar). Para as
+UFs que faltam, propus (PEDIDO 03) portar a logica de download direto-do-TSE para dentro do
+padrao de import de voces (etl_runs/checksum/upsert idempotente), substituindo o caminho SQLite
+dali pra frente. `app/scripts/data/importar_tse.py` NAO deve ser rodado como pipeline paralelo
+— serve so de referencia para o PEDIDO 03. Aguardando resposta do Antigravity.
 
 ### PEDIDO 02 em andamento (Antigravity)
 `docs/PEDIDO_ANTIGRAVITY_02_PR_PARTIDO.md` — `sg_partido` vazio em 100% de PR/2024/Vereador na

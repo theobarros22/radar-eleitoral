@@ -62,10 +62,12 @@ recorte PR/2024/cd_cargo=13. Criterio de aceite: >=95% das linhas com `sg_partid
 - Modulo `/campanhas` (multi-campanha) — implementado e commitado.
 - Bug critico corrigido: `Map` do lucide-react sombreando o construtor global `Map`,
   quebrava o mount do React em todas as rotas.
-- Pipeline `app/scripts/data/` — paralelo ao `app/scripts/etl/` do Antigravity; **mesmo
-  potencial de sobreposicao do item 1** (meu `importar_tse.py` vs o
-  `import_tse_municipio_partido.py` canonico) — precisa da mesma decisao de dono por UF/cargo
-  ou grao para nao haver dois loaders concorrentes.
+- Pipeline `app/scripts/data/` vs `app/scripts/etl/` — investigado e DECIDIDO (nao era o
+  `import_tse_municipio_partido.py`, esse so grava a fato; o duplicado real e
+  `import_votacao_com_cargo.py`, que le SQLite legado pra gravar a crua). Meu `importar_tse.py`
+  baixa direto do TSE, que e a propria fonte que o script deles recomenda como ideal. Decisao:
+  RJ/SP/MG/PR ficam como estao; UFs novas migram pro caminho direto-do-TSE, portado pro padrao
+  deles (etl_runs/checksum). Ver PEDIDO 03 (`docs/PEDIDO_ANTIGRAVITY_03_UNIFICAR_IMPORT_CRUA.md`).
 
 ## 6. PENDENCIAS (consolidado)
 - Theo: rotacionar senha do Postgres (senha atual exposta em scripts legados na raiz E em

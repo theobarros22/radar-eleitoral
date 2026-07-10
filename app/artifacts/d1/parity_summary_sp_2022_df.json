@@ -1,0 +1,15 @@
+{
+  "uf": "SP",
+  "ano": 2022,
+  "cargo": "Deputado Federal",
+  "municipios_sqlite": 640,
+  "municipios_supabase": 645,
+  "total_sqlite": 256161,
+  "total_supabase": 22785931,
+  "match": 0,
+  "mismatch": 640,
+  "missing_sqlite": 5,
+  "missing_supabase": 0,
+  "tolerancia_inteira": 0,
+  "veredito": "DIVERGENCIA"
+}

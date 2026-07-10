@@ -1,0 +1,15 @@
+{
+  "uf": "PR",
+  "ano": 2024,
+  "cargo": "Vereador",
+  "municipios_sqlite": 399,
+  "municipios_supabase": 399,
+  "total_sqlite": 6660441,
+  "total_supabase": 6660441,
+  "match": 399,
+  "mismatch": 0,
+  "missing_sqlite": 0,
+  "missing_supabase": 0,
+  "tolerancia_inteira": 0,
+  "veredito": "PARIDADE_OK"
+}

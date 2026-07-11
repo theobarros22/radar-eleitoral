@@ -1,0 +1,46 @@
+#!/bin/sh
+# Guarda de commit — Radar Eleitoral (vale pra QUALQUER agente ou humano commitando)
+# Regras permanentes do Theo: .env nunca vai pro git; segredo nunca hardcoded.
+
+STAGED=$(git diff --cached --name-only)
+FAIL=0
+
+# 1. Bloqueia .env e arquivos de chave (exceto .env.example)
+for f in $STAGED; do
+  base=$(basename "$f")
+  case "$base" in
+    .env|.env.*)
+      if [ "$base" != ".env.example" ]; then
+        echo "BLOQUEADO: '$f' e arquivo de ambiente. .env NUNCA vai pro git (regra permanente)."
+        FAIL=1
+      fi ;;
+    *.pem|*.key|*.p12|*.pfx)
+      echo "BLOQUEADO: '$f' parece chave/certificado. Nao commitar."
+      FAIL=1 ;;
+  esac
+done
+
+# 2. .env.example staged: precisa estar vazio de valores reais
+for f in $STAGED; do
+  case "$(basename $f)" in
+    .env.example)
+      if git show ":$f" | grep -qE '=[^<[:space:]]{20,}'; then
+        echo "BLOQUEADO: '$f' contem valor preenchido. .env.example fica SEMPRE vazio (so nomes/placeholders <...>)."
+        FAIL=1
+      fi ;;
+  esac
+done
+
+# 3. Padroes de segredo no diff staged (JWT, connection string com senha, chaves conhecidas)
+if git diff --cached -- . ':(exclude).githooks' | grep -E '^\+' | grep -qE 'eyJ[A-Za-z0-9_-]{20,}\.|postgres(ql)?://[^:]+:[^@<{]{8,}@|sb_secret_|sk-[A-Za-z0-9]{20,}|fc-[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{30,}'; then
+  echo "BLOQUEADO: o diff staged contem algo que parece SEGREDO (token/senha/chave)."
+  echo "Se for falso positivo, revise e use: git commit --no-verify (so com certeza absoluta)."
+  FAIL=1
+fi
+
+# 4. Aviso (nao bloqueia): mexendo em migrations/policies sem mencao a PEDIDO
+if echo "$STAGED" | grep -q "supabase/migrations/"; then
+  echo "AVISO: commit toca em supabase/migrations/. Confirme que existe PEDIDO/autorizacao pra essa mudanca."
+fi
+
+exit $FAIL

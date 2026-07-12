@@ -1,0 +1,24 @@
+# Auditoria de Segurança — RADAR ELEITORAL (Supabase oshiovjmopuyrxzborli)
+
+Data: 2026-07-09. Advisor apontou 73 achados (17 ERROR, 31 WARN, 25 INFO).
+
+## Corrigido (migração `security_hardening_advisor_fixes` + revokes)
+
+- 16 views `vw_*` convertidas de SECURITY DEFINER → SECURITY INVOKER (elimina bypass de RLS). Todos os 16 ERRORs de view zerados.
+- 7 funções com `search_path` fixado em `public` (mitiga schema hijack): update_atualizado_em, update_coordenadas, fn_locais_no_raio, fn_perfil_area, fn_zonas_com_votacao, fn_calcular_scores, atualizar_timestamp_radar_diagnosticos.
+- EXECUTE revogado de `anon` (e PUBLIC) nas funções de negócio SECURITY DEFINER: consume_campaign_usage, get_campaign_usage, is_platform_admin, user_campaign_role, user_has_campaign_access. `authenticated` mantido (usado por RLS/app).
+- `rls_auto_enable()` revogado de anon+authenticated+public (utilitário admin).
+- Materialized views `mv_espectro_zona` e `mv_perfil_zona` fora da API pública (SELECT revogado de anon/authenticated; app usa service role).
+- `spatial_ref_sys`: SELECT revogado de anon/authenticated (não dá pra habilitar RLS — tabela do PostGIS, owner supabase_admin).
+
+## Residual aceito (não corrigível via SQL como postgres)
+
+- `st_estimatedextent` (3 assinaturas): grants concedidos por supabase_admin, revoke como postgres é no-op. Risco baixo (só expõe bounding box estimado de tabelas). WARN permanece.
+- `spatial_ref_sys` ERROR permanece no advisor (RLS não habilitável), mas SELECT já revogado dos papéis públicos.
+- WARNs de `authenticated` executar funções de negócio: intencional — app precisa.
+- 3 extensões no schema public (postgis, pg_net, vector): mover é cirurgia pesada, adiado até migração de frontend.
+- 25 INFO "RLS enabled no policy": deny-all por padrão, seguro; policies serão criadas quando o frontend TanStack for consumir via anon/authenticated.
+
+## Pendente manual (dashboard, não dá via SQL/API)
+
+- Ativar Leaked Password Protection: Auth → Providers → Passwords → "Prevent use of leaked passwords" (HaveIBeenPwned).

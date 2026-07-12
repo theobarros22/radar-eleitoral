@@ -331,3 +331,23 @@ branch da pasta raiz `C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL`
 (nem `app\` dentro dela) enquanto outro agente estiver ativo. Cada agente usa
 sua própria worktree. Se isso não for possível pro Antigravity, ele deve
 avisar antes de trocar de branch na pasta raiz.
+
+
+---
+
+## SINCRONIZAÇÃO — 12/07/2026, sessão Claude (direção técnica)
+
+- **PEDIDO 04 APROVADO em 10/07** (`CHECKPOINT_04_VALIDACAO_PR_RJ_2022_2024.md`): PR 2022 +
+  RJ 2022/2024 íntegros, `status_cargo` 100% validado. **A pré-condição do T0.3 está satisfeita —
+  o Motor v1 (045/046 + calcular-scores-v1) está desbloqueado** e volta à fila do Claude
+  (CL1-CL4 do novo doc de ciclo).
+- **Novo doc de ciclo:** `docs/DIRECAO_2026-07-12_CICLO_RJ.md` — 4 pistas (Codex C1-C4,
+  Antigravity A1-A4, Claude CL1-CL5, Theo T1-T4), com dependências e DoD por etapa. Decisão do
+  Theo: duas frentes em paralelo (dados RJ + Motor v1).
+- **Bug de integração registrado:** o WIP do Antigravity (`usePois.ts`) consulta `osm_pois` por
+  nome de município, mas o PEDIDO 06-B define `poi_osm` com `cd_municipio`/`sg_uf`. Contrato
+  canônico fixado no doc de ciclo; correção obrigatória antes do commit do WIP (etapa A2).
+- **Higiene de git:** branch `t-codex-starter-access-script` (3 commits: script de acesso starter,
+  COPY+reconnect na carga pesada, .gitignore/hook anti-segredos) mesclada na main via PR.
+- Migrations 045/046 continuam existindo só na branch `fase-3-map-clustering` — aplicação e
+  commit são o CL1/CL3 do ciclo.

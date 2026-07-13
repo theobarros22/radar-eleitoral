@@ -188,6 +188,11 @@ Responda em JSON valido:
   }
 }
 
+NOTA SOBRE O DOSSIE:
+Os blocos do dossiê são AMOSTRAS priorizadas (ex.: top 30 municípios por score, últimas 15 notícias).
+Os TOTAIS reais de cada fonte estão em fontes_usadas[].linhas — ao citar quantidades totais
+(ex.: "quantos municípios têm score"), use fontes_usadas.linhas, não o tamanho da amostra.
+
 DOSSIE DETERMINISTICO dossie_v1:
 ${JSON.stringify(dossie)}`;
 }

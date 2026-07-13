@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ClipboardList,
   Plus,
@@ -29,6 +29,8 @@ import {
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { getConfidenceColor, NOTA_METODOLOGICA } from "~/lib/scores";
 import { DATA_SOURCES } from "~/lib/dataQuality";
+import { supabase } from "~/lib/supabase";
+import { useCampanha } from "~/hooks/useCampanha";
 
 // ─── TIPOS ──────────────────────────────────────────────────────────────────
 type StatusAcao =
@@ -107,194 +109,6 @@ const PRIORIDADE_COR: Record<PrioridadeAcao, string> = {
 };
 
 // ─── DADOS MOCK (FICTÍCIOS) ──────────────────────────────────────────────────
-const ACOES_MOCK: Acao[] = [
-  {
-    id: "1",
-    tipo: "VIDEO",
-    titulo: "Reels: O que estou defendendo por Indaiatuba",
-    descricao: "Vídeo curto 30-60s explicando a proposta de UBS 24h. Tom empático. Gravação em campo.",
-    territorio: "Indaiatuba",
-    tema: "Saúde",
-    canal: "Instagram / TikTok",
-    prioridade: "ALTA",
-    responsavel: "Maria Costa",
-    prazo: "15/jun",
-    status: "em_producao",
-    signalVerde: null,
-    risco: "BAIXO",
-    confidenceScore: 52,
-    origem: "Score de Oportunidade: 84/100 (Indaiatuba — Centro)",
-    recomendacaoRadar: "Saúde é o tema com maior janela de oportunidade. Nenhum adversário está posicionado.",
-  },
-  {
-    id: "2",
-    tipo: "ANUNCIO",
-    titulo: "Tráfego pago — Saúde + Indaiatuba (Zona Sul)",
-    descricao: "Campanha Meta Ads segmentada para eleitores 30-55 anos na Zona Sul de Indaiatuba.",
-    territorio: "Indaiatuba",
-    tema: "Saúde",
-    canal: "Meta Ads",
-    prioridade: "ALTA",
-    responsavel: "Ana Torres",
-    prazo: "16/jun",
-    status: "em_compliance",
-    signalVerde: "aguardando",
-    risco: "MÉDIO",
-    confidenceScore: 48,
-    origem: "Score de Oportunidade: 78/100 (Campinas — Zona Sul)",
-    recomendacaoRadar: "Revisar segmentação antes de publicar. Evitar afirmações não verificáveis.",
-  },
-  {
-    id: "3",
-    tipo: "VISITA",
-    titulo: "Visita — UBS Centro / Indaiatuba",
-    descricao: "Visita à unidade básica de saúde com equipe de rua. Captação de histórias reais.",
-    territorio: "Indaiatuba",
-    tema: "Saúde",
-    canal: "Rua",
-    prioridade: "ALTA",
-    responsavel: "Carlos Mendes",
-    prazo: "14/jun",
-    status: "aprovado",
-    risco: "BAIXO",
-    recomendacaoRadar: "Priorizar registro em vídeo para reaproveitamento em conteúdo digital.",
-  },
-  {
-    id: "4",
-    tipo: "CARROSSEL",
-    titulo: "Carrossel: Educação em números — SP Interior",
-    descricao: "10 slides com dados do IBGE sobre educação no interior de SP. Design impactante.",
-    territorio: "Interior SP",
-    tema: "Educação",
-    canal: "Instagram",
-    prioridade: "ALTA",
-    responsavel: "João Lima",
-    prazo: "17/jun",
-    status: "pendente",
-    risco: "BAIXO",
-    recomendacaoRadar: "Educação tem potencial em Campinas e Sorocaba. Cruzar com dados eleitorais.",
-  },
-  {
-    id: "5",
-    tipo: "EVENTO",
-    titulo: "Café da Manhã com a Candidata — Bairro Universitário",
-    descricao: "Evento presencial para 80-120 pessoas. Foco em jovens universitários. Mídia espontânea.",
-    territorio: "Campinas",
-    tema: "Juventude",
-    canal: "Presencial",
-    prioridade: "ALTA",
-    responsavel: "Coordenação",
-    prazo: "17/jun",
-    status: "aprovado",
-    risco: "BAIXO",
-    recomendacaoRadar: "Adversários têm baixa adesão em jovens 18-25. Alta oportunidade de diferenciação.",
-  },
-  {
-    id: "6",
-    tipo: "ROTEIRO",
-    titulo: "Roteiro Teleprompter — Proposta de Educação",
-    descricao: "Script de 3-4 minutos para vídeo longo sobre proposta educacional. Tom técnico e propositivo.",
-    territorio: "SP",
-    tema: "Educação",
-    canal: "YouTube",
-    prioridade: "MÉDIA",
-    responsavel: "Maria Costa",
-    prazo: "18/jun",
-    status: "pendente",
-    risco: "BAIXO",
-  },
-  {
-    id: "7",
-    tipo: "VISITA",
-    titulo: "Porta a porta — Periferia Leste / Campinas",
-    descricao: "Ação de campo com equipe de 12 pessoas cobrindo 3 bairros da Periferia Leste.",
-    territorio: "Campinas",
-    tema: "Saúde",
-    canal: "Rua",
-    prioridade: "MÉDIA",
-    responsavel: "Equipe de Campo",
-    prazo: "14–16/jun",
-    status: "em_producao",
-    risco: "BAIXO",
-    recomendacaoRadar: "Periferia Leste sem presença de nenhum adversário. Janela estratégica aberta.",
-  },
-  {
-    id: "8",
-    tipo: "POST",
-    titulo: "Post: Posicionamento sobre segurança pública",
-    descricao: "Post de texto + imagem com posicionamento claro sobre segurança. Revisar antes de publicar.",
-    territorio: "Geral",
-    tema: "Segurança",
-    canal: "Instagram / TikTok",
-    prioridade: "MÉDIA",
-    responsavel: "João Lima",
-    prazo: "19/jun",
-    status: "pendente",
-    signalVerde: null,
-    risco: "MÉDIO",
-    recomendacaoRadar: "Tema segurança tem adversário forte (Carlos Drummond). Posicionamento precisa ser diferenciado.",
-  },
-  {
-    id: "9",
-    tipo: "ANUNCIO",
-    titulo: "Tráfego pago — Google Ads / Zona Leste",
-    descricao: "Campanha Google Search para buscas sobre candidatos na Zona Leste.",
-    territorio: "Zona Leste SP",
-    tema: "Geral",
-    canal: "Google Ads",
-    prioridade: "ALTA",
-    responsavel: "Tráfego",
-    prazo: "10/jun",
-    status: "publicado",
-    risco: "BAIXO",
-  },
-  {
-    id: "10",
-    tipo: "COMPLIANCE",
-    titulo: "Revisão de peças — Semana 24",
-    descricao: "Revisão jurídica de todos os criativos e scripts produzidos na semana 24.",
-    territorio: "Geral",
-    tema: "Compliance",
-    canal: "Jurídico",
-    prioridade: "ALTA",
-    responsavel: "Sinal Verde",
-    prazo: "12/jun",
-    status: "concluido",
-    signalVerde: "aprovado",
-    risco: "BAIXO",
-  },
-  {
-    id: "11",
-    tipo: "PESQUISA",
-    titulo: "Mapeamento de bairros — Campinas Norte",
-    descricao: "Levantamento de campo para identificar lideranças e pontos de contato em 5 bairros.",
-    territorio: "Campinas Norte",
-    tema: "Territorial",
-    canal: "Campo",
-    prioridade: "BAIXA",
-    responsavel: "Ana Torres",
-    prazo: "21/jun",
-    status: "pendente",
-    risco: "BAIXO",
-    recomendacaoRadar: "Campinas Norte tem histórico eleitoral favorável. Dados de campo podem refinar score.",
-  },
-  {
-    id: "12",
-    tipo: "RELATORIO",
-    titulo: "Relatório semanal de performance digital",
-    descricao: "Análise automática do Radar com métricas da semana: alcance, engajamento, crescimento.",
-    territorio: "Geral",
-    tema: "Análise",
-    canal: "Estratégia",
-    prioridade: "MÉDIA",
-    responsavel: "Radar IA",
-    prazo: "13/jun",
-    status: "concluido",
-    risco: "BAIXO",
-  },
-];
-
-// ─── PERÍODOS E FILTROS ───────────────────────────────────────────────────────
 const PERIODOS = ["3 dias", "7 dias", "30 dias"] as const;
 type Periodo = typeof PERIODOS[number];
 
@@ -453,25 +267,50 @@ function AcaoCard({ acao, expanded, onToggle }: { acao: Acao; expanded: boolean;
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────────
 function PlanoAcaoPage() {
+  const { campanha } = useCampanha();
+  const [acoes, setAcoes] = useState<Acao[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
   const [periodo, setPeriodo] = useState<Periodo>("7 dias");
   const [statusFiltro, setStatusFiltro] = useState<StatusAcao | "todos">("todos");
   const [prioridadeFiltro, setPrioridadeFiltro] = useState<PrioridadeAcao | "todos">("todos");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [gerando, setGerando] = useState(false);
 
-  const acoesFiltradas = ACOES_MOCK.filter((a) => {
+  useEffect(() => {
+    let ativo = true;
+    async function carregar() {
+      if (!campanha?.id) { setAcoes([]); setCarregando(false); return; }
+      setCarregando(true); setErro(null);
+      const { data, error } = await supabase.from("recomendacoes").select("*").eq("campanha_id", campanha.id).order("created_at", { ascending: false });
+      if (!ativo) return;
+      if (error) { setErro(error.message); setAcoes([]); }
+      else setAcoes((data ?? []).map((r: any, i: number): Acao => {
+        const c = r.conteudo && typeof r.conteudo === "object" ? r.conteudo : {};
+        const status = (["pendente","em_producao","em_compliance","aprovado","publicado","monitorando","concluido"].includes(r.status) ? r.status : "pendente") as StatusAcao;
+        const prioridade = String(c.prioridade ?? c.priority ?? "MÉDIA").toUpperCase();
+        const tipo = ["VIDEO","CARROSSEL","ANUNCIO","VISITA","EVENTO","POST","PESQUISA","RELATORIO","COMPLIANCE","ROTEIRO"].includes(String(c.tipo ?? "").toUpperCase()) ? String(c.tipo).toUpperCase() as TipoAcao : "RELATORIO";
+        return { id: r.id ?? String(i), tipo, titulo: r.titulo ?? c.titulo ?? "Recomendação do Radar", descricao: c.descricao ?? c.acao ?? c.recomendacao ?? "", territorio: c.territorio ?? r.nm_municipio ?? (r.cd_municipio ? `Município ${r.cd_municipio}` : "Geral"), tema: c.tema ?? r.tipo ?? "Geral", canal: c.canal ?? "Estratégia", prioridade: (["ALTA","MÉDIA","BAIXA"].includes(prioridade) ? prioridade : "MÉDIA") as PrioridadeAcao, responsavel: c.responsavel ?? "Radar IA", prazo: c.prazo ?? "A definir", status, risco: (["BAIXO","MÉDIO","ALTO"].includes(String(c.risco).toUpperCase()) ? String(c.risco).toUpperCase() : undefined) as Acao["risco"], recomendacaoRadar: c.recomendacao ?? c.acao, confidenceScore: r.score_confianca != null ? Math.round(Number(r.score_confianca) * 100) : undefined, origem: r.tipo ?? "recomendacoes" };
+      }));
+      setCarregando(false);
+    }
+    carregar();
+    return () => { ativo = false; };
+  }, [campanha?.id]);
+
+  const acoesFiltradas = acoes.filter((a) => {
     if (statusFiltro !== "todos" && a.status !== statusFiltro) return false;
     if (prioridadeFiltro !== "todos" && a.prioridade !== prioridadeFiltro) return false;
     return true;
   });
 
   // Métricas
-  const total = ACOES_MOCK.length;
-  const pendentes = ACOES_MOCK.filter((a) => a.status === "pendente").length;
-  const emExecucao = ACOES_MOCK.filter(
+  const total = acoes.length;
+  const pendentes = acoes.filter((a) => a.status === "pendente").length;
+  const emExecucao = acoes.filter(
     (a) => a.status === "em_producao" || a.status === "em_compliance" || a.status === "aprovado"
   ).length;
-  const concluidas = ACOES_MOCK.filter(
+  const concluidas = acoes.filter(
     (a) => a.status === "concluido" || a.status === "publicado"
   ).length;
 
@@ -590,6 +429,8 @@ function PlanoAcaoPage() {
       </div>
 
       {/* ── Lista de ações ── */}
+      {carregando && <div className="border border-surface-border p-8 text-center text-on-surface-variant font-mono text-sm">Carregando recomendações reais...</div>}
+      {erro && <div className="border border-critical/50 p-4 text-critical font-mono text-xs">Falha ao carregar recomendações: {erro}</div>}
       <div className="space-y-2">
         {["ALTA", "MÉDIA", "BAIXA"].map((prioridade) => {
           const acoesPrioridade = acoesFiltradas.filter((a) => a.prioridade === prioridade);

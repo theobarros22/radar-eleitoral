@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { supabase } from "~/lib/supabase";
+
+export interface SocioeconomicoData {
+  pib_per_capita: number;
+  renda_media: number;
+  populacao: number;
+  densidade: number;
+  faixa: "Elite Econômica" | "PIB Alto" | "PIB Médio" | "PIB Baixo";
+}
+
+export function useSocioeconomico(cidadeAtiva: string | null, ufAtiva: string | null) {
+  const [data, setData] = useState<SocioeconomicoData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchSocioeconomico() {
+      if (!cidadeAtiva || !ufAtiva) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        // Find cd_municipio_ibge via municipios_correspondencia using the city name
+        const { data: correspondencia, error: corrErr } = await (supabase as any)
+          .from("municipios_correspondencia")
+          .select("cd_municipio_ibge")
+          .ilike("nome_tse", cidadeAtiva)
+          .eq("sg_uf_tse", ufAtiva)
+          .limit(1)
+          .maybeSingle();
+
+        if (corrErr || !correspondencia?.cd_municipio_ibge) {
+          throw new Error("Município IBGE não encontrado");
+        }
+
+        const cdIbge = correspondencia.cd_municipio_ibge;
+
+        // Fetch ibge_municipios
+        const { data: ibgeMun, error: munErr } = await (supabase as any)
+          .from("ibge_municipios")
+          .select("populacao")
+          .eq("cd_municipio_ibge", cdIbge)
+          .maybeSingle();
+
+        // Fetch ibge_indicadores
+        const { data: ibgeInd, error: indErr } = await (supabase as any)
+          .from("ibge_indicadores")
+          .select("pib_per_capita, renda_media, densidade_demografica, populacao_estimada")
+          .eq("cd_municipio_ibge", cdIbge)
+          .order("ano", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (indErr) throw indErr;
+
+        const pibPc = ibgeInd?.pib_per_capita || 0;
+        let faixa: SocioeconomicoData["faixa"] = "PIB Baixo";
+        if (pibPc >= 100000) faixa = "Elite Econômica";
+        else if (pibPc >= 50000) faixa = "PIB Alto";
+        else if (pibPc >= 30000) faixa = "PIB Médio";
+
+        setData({
+          pib_per_capita: pibPc,
+          renda_media: ibgeInd?.renda_media || 0,
+          populacao: ibgeInd?.populacao_estimada || ibgeMun?.populacao || 0,
+          densidade: ibgeInd?.densidade_demografica || 0,
+          faixa,
+        });
+      } catch (err) {
+        console.error("Erro ao buscar dados socioeconômicos:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchSocioeconomico();
+  }, [cidadeAtiva, ufAtiva]);
+
+  return { data, loading };
+}

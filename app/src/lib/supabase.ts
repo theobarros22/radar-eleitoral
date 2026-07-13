@@ -3,7 +3,7 @@ import type { Database } from "./database.types";
 import { cleanEnvValue } from "./env";
 
 export const supabaseUrl = cleanEnvValue(import.meta.env.VITE_SUPABASE_URL);
-const supabaseAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY);
+export const supabaseAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 // Sem fallback para producao: ambiente mal configurado deve falhar alto,
 // nunca apontar silenciosamente para o banco de producao.

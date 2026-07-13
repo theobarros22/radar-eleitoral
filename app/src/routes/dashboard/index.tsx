@@ -11,6 +11,7 @@ import {
 import { useCampanha } from "~/hooks/useCampanha";
 import { useScores } from "~/hooks/useScores";
 import { useInteligencia } from "~/hooks/useInteligencia";
+import { useSocioeconomico } from "~/hooks/useSocioeconomico";
 import { useWarRoom } from "~/hooks/useWarRoom";
 import { RadarGeoPanel } from "~/components/radar/RadarGeoPanel";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
@@ -30,6 +31,7 @@ function DashboardPage() {
     limit: 100
   });
   const { data: warRoomData, loading: loadingWarRoom } = useWarRoom();
+  const { data: socioData, loading: loadingSocio } = useSocioeconomico(campanha?.nm_municipio ?? null, campanha?.sg_uf ?? null);
   const { noticias, loading: loadingNoticias } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null);
   const hasRealScores = scores.length > 0 && medias != null;
   const hasRealNoticias = noticias.length > 0;
@@ -48,9 +50,9 @@ function DashboardPage() {
   }, [topTerritorioReal]);
 
   const dynamicKPIs = useMemo<any[]>(() => {
-    if (!topTerritorioReal) {
+    if (!topTerritorioReal || !medias) {
       return [
-        { label: "Ãndice de Oportunidade (IOC)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
+        { label: "Ã ndice de Oportunidade (IOC)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
         { label: "AderÃªncia (IAT)", valor: "SEM DADOS", cor: "text-outline", barra: 0, status: "SEM BASE REAL" },
         { label: "Custo de Votos (CVP)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
         { label: "Score de Risco", valor: "SEM DADOS", cor: "text-outline", barra: 0, status: "SEM BASE REAL" },
@@ -337,6 +339,57 @@ function DashboardPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Indicadores Socioeconômicos */}
+        <div className="bg-surface-low border border-surface-border p-4 flex flex-col gap-4">
+          <div className="flex justify-between items-center border-b border-surface-border pb-2">
+            <h4 className="text-label-caps text-[12px] text-primary flex items-center gap-2 font-bold">
+              <TrendingUp className="w-4 h-4" /> INTELIGÊNCIA SOCIOECONÔMICA (PIB vs RENDA IRPF)
+            </h4>
+            {loadingSocio ? (
+              <span className="text-[10px] bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 font-mono">
+                CARREGANDO DADOS...
+              </span>
+            ) : socioData ? (
+              <span className="text-[10px] bg-positive/10 text-positive border border-positive/20 px-2 py-0.5 font-mono">
+                BASE IBGE/IRPF ATIVA
+              </span>
+            ) : (
+              <span className="text-[10px] bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 font-mono">
+                AGUARDANDO DADOS (CODEX)
+              </span>
+            )}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-[#050505] border border-surface-border p-4 flex flex-col justify-between">
+              <span className="text-[10px] text-outline font-mono mb-2">PIB PER CAPITA MUNICIPAL</span>
+              <span className="text-xl font-bold font-mono text-on-surface">
+                {socioData ? `R$ ${socioData.pib_per_capita.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "NÃO CONECTADO"}
+              </span>
+              <span className="text-[10px] text-on-surface-variant mt-2 line-clamp-2">Compara a riqueza gerada no município com a média estadual.</span>
+            </div>
+
+            <div className="bg-[#050505] border border-surface-border p-4 flex flex-col justify-between">
+              <span className="text-[10px] text-outline font-mono mb-2">RENDA MÉDIA DECLARADA (IRPF)</span>
+              <span className={`text-xl font-bold font-mono ${socioData?.renda_media ? "text-primary" : "text-outline"}`}>
+                {socioData?.renda_media ? `R$ ${socioData.renda_media.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "NÃO CONECTADO"}
+              </span>
+              <span className="text-[10px] text-on-surface-variant mt-2 line-clamp-2">Renda real circulante baseada nos declarantes de imposto de renda local.</span>
+            </div>
+
+            <div className="bg-[#0E0E0E] border border-primary/30 p-4 flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute -right-4 -top-4 opacity-5"><Megaphone className="w-24 h-24" /></div>
+              <span className="text-[10px] text-primary font-bold font-mono mb-2 tracking-widest z-10">CLASSIFICAÇÃO ESTRATÉGICA</span>
+              <p className="text-[12px] text-on-surface leading-relaxed z-10">
+                {socioData?.pib_per_capita ? 
+                  `Município classificado como: ${socioData.faixa}. ${socioData.renda_media ? "A disparidade entre o PIB gerado e a renda efetiva revela onde a riqueza fica retida ou evade da cidade." : "Nossa narrativa deve focar em retenção de renda e distribuição da riqueza, aguardando dados de renda efetiva."}` 
+                  : "Dados estruturais pendentes para gerar classificação."
+                }
+              </p>
             </div>
           </div>
         </div>

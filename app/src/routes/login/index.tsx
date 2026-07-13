@@ -46,7 +46,7 @@ function LoginPage() {
       window.localStorage.removeItem("radar-eleitoral-auth");
       window.localStorage.removeItem("radar-eleitoral-auth-user");
     }
-    if (!loading && session && mode !== "reset") navigate({ to: search.redirect || "/dashboard" });
+    if (!loading && session && mode !== "reset") navigate({ to: search.redirect || "/dashboard/" });
   }, [loading, mode, navigate, search.redirect, session]);
 
   function changeMode(nextMode: AccessMode) {
@@ -129,7 +129,7 @@ function LoginPage() {
       .eq("user_id", session.user.id)
       .eq("ativo", true)
       .maybeSingle();
-    await navigate({ to: platformAdmin ? "/master" : "/dashboard" });
+    await navigate({ to: platformAdmin ? "/master/" : "/dashboard/" });
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

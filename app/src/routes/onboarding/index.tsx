@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   UserPlus,
   ArrowRight,
@@ -101,9 +101,23 @@ const TONS = [
 function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [data, setData] = useState<OnboardingData>(INITIAL_DATA);
+  const [data, setData] = useState<OnboardingData>(() => {
+    const draft = localStorage.getItem("onboardingDraft");
+    if (draft) {
+      try {
+        return JSON.parse(draft);
+      } catch (e) {
+        console.error("Erro ao ler rascunho do onboarding", e);
+      }
+    }
+    return INITIAL_DATA;
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem("onboardingDraft", JSON.stringify(data));
+  }, [data]);
 
   const update = (field: keyof OnboardingData, value: any) => {
     setData((prev) => ({ ...prev, [field]: value }));
@@ -117,8 +131,8 @@ function OnboardingPage() {
     setError(null);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("Sessão expirada. Faça login novamente.");
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) throw new Error("Sessão expirada. Faça login novamente.");
 
       const { data: createData, error: createError } = await supabase.functions.invoke("criar-campanha", {
         body: {
@@ -155,12 +169,13 @@ function OnboardingPage() {
 
       if (createError || createData?.error) throw new Error(createData?.error || "Falha ao criar campanha");
 
-      // Limpa caches
+      // Limpa caches e rascunho
       localStorage.removeItem("radar_candidato_dna");
       localStorage.removeItem("radar_cadastro_mestre");
+      localStorage.removeItem("onboardingDraft");
 
       // Redireciona para War Room
-      navigate({ to: "/warroom" });
+      void navigate({ to: "/warroom/" });
     } catch (err: any) {
       console.error(err);
       setError(`Erro ao criar campanha: ${err.message}`);

@@ -1,3 +1,5 @@
+import { supabase, supabaseAnonKey } from "~/lib/supabase";
+
 export const AI_PROVIDER = "gemini";
 export const AI_MODEL = "gemini-2.5-flash";
 export const AI_TEMPERATURE = 0.2;
@@ -22,9 +24,20 @@ export async function fetchGemini(
     );
   }
 
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+
+  if (sessionError || !accessToken) {
+    throw new Error("Sessao autenticada ausente para consultar o gateway de IA. Faca login novamente.");
+  }
+
   const response = await fetch(backendUrl, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify({ prompt, systemInstruction, responseMimeType }),
   });
 

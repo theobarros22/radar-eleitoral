@@ -11,6 +11,7 @@ import {
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { supabase } from "~/lib/supabase";
+import { InteligenciaSuperior } from "~/components/candidato/InteligenciaSuperior";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 
@@ -98,6 +99,7 @@ function DNACandidatoPage() {
 
   const [candidatoDna, setCandidatoDna] = useState<any>(null);
   const [loadingIa, setLoadingIa] = useState(false);
+  const [activeTab, setActiveTab] = useState<"estrategia" | "inteligencia">("estrategia");
   const [errorIa, setErrorIa] = useState<string | null>(null);
   const [cadastroMestre, setCadastroMestre] = useState<any>(null);
 
@@ -427,9 +429,20 @@ function DNACandidatoPage() {
             <h2 className="text-label-caps text-primary tracking-widest text-sm font-bold">DNA DO CANDIDATO // COMANDO ATIVO</h2>
           </div>
           <div className="hidden md:flex gap-4 text-data-sm text-on-surface-variant font-mono">
-            <span className="text-primary border-b border-primary pb-0.5 font-bold">ESTRATEGIA</span>
+            <span 
+              onClick={() => setActiveTab("estrategia")}
+              className={`cursor-pointer transition-opacity ${activeTab === "estrategia" ? "text-primary border-b border-primary pb-0.5 font-bold" : "opacity-50 hover:text-primary hover:opacity-100"}`}
+            >
+              ESTRATÉGIA
+            </span>
+            <span 
+              onClick={() => setActiveTab("inteligencia")}
+              className={`cursor-pointer transition-opacity flex items-center gap-1 ${activeTab === "inteligencia" ? "text-primary border-b border-primary pb-0.5 font-bold" : "opacity-50 hover:text-primary hover:opacity-100"}`}
+            >
+              <BrainCircuit className="w-3 h-3" /> INTELIGÊNCIA SUPERIOR
+            </span>
             <span className="opacity-50 cursor-pointer hover:text-primary hover:opacity-100 transition-opacity">ATIVOS</span>
-            <span className="opacity-50 cursor-pointer hover:text-primary hover:opacity-100 transition-opacity">TERRITORIO</span>
+            <span className="opacity-50 cursor-pointer hover:text-primary hover:opacity-100 transition-opacity">TERRITÓRIO</span>
           </div>
         </div>
         
@@ -453,6 +466,7 @@ function DNACandidatoPage() {
       </header>
 
       {/* Grid de Comando 12 colunas, 6 linhas simuladas */}
+      {activeTab === "estrategia" ? (
       <div className="grid grid-cols-12 gap-4 flex-grow overflow-y-auto pr-1">
         
         {/* COLUNA 1: Perfil Visual & Arquétipos (3 colunas) */}
@@ -859,6 +873,11 @@ function DNACandidatoPage() {
         </div>
 
       </div>
+      ) : (
+        <div className="flex-grow overflow-y-auto">
+          <InteligenciaSuperior campanhaId={campanha?.id ?? null} />
+        </div>
+      )}
 
       {/* Footer Telemetria Cockpit */}
       <footer className="h-8 border-t border-surface-border bg-[#0E0E0E] flex items-center px-4 justify-between font-mono text-[9px] text-outline">

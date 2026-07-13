@@ -53,3 +53,6 @@ verify_jwt = true
 
 [functions.processar-social-analytics]
 verify_jwt = true
+
+[functions.inteligencia-superior]
+verify_jwt = true

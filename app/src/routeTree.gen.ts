@@ -16,9 +16,11 @@ import { Route as RelatoriosIndexRouteImport } from './routes/relatorios/index'
 import { Route as ReceptividadeIndexRouteImport } from './routes/receptividade/index'
 import { Route as RankingIndexRouteImport } from './routes/ranking/index'
 import { Route as PerformanceIndexRouteImport } from './routes/performance/index'
+import { Route as OperacaoIndexRouteImport } from './routes/operacao/index'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as NarrativasIndexRouteImport } from './routes/narrativas/index'
 import { Route as MonitoramentoIndexRouteImport } from './routes/monitoramento/index'
+import { Route as MetaIndexRouteImport } from './routes/meta/index'
 import { Route as MemoriaIndexRouteImport } from './routes/memoria/index'
 import { Route as MatchIndexRouteImport } from './routes/match/index'
 import { Route as MasterIndexRouteImport } from './routes/master/index'
@@ -75,6 +77,11 @@ const PerformanceIndexRoute = PerformanceIndexRouteImport.update({
   path: '/performance/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OperacaoIndexRoute = OperacaoIndexRouteImport.update({
+  id: '/operacao/',
+  path: '/operacao/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
   id: '/onboarding/',
   path: '/onboarding/',
@@ -88,6 +95,11 @@ const NarrativasIndexRoute = NarrativasIndexRouteImport.update({
 const MonitoramentoIndexRoute = MonitoramentoIndexRouteImport.update({
   id: '/monitoramento/',
   path: '/monitoramento/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetaIndexRoute = MetaIndexRouteImport.update({
+  id: '/meta/',
+  path: '/meta/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MemoriaIndexRoute = MemoriaIndexRouteImport.update({
@@ -212,9 +224,11 @@ export interface FileRoutesByFullPath {
   '/master/': typeof MasterIndexRoute
   '/match/': typeof MatchIndexRoute
   '/memoria/': typeof MemoriaIndexRoute
+  '/meta/': typeof MetaIndexRoute
   '/monitoramento/': typeof MonitoramentoIndexRoute
   '/narrativas/': typeof NarrativasIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/operacao/': typeof OperacaoIndexRoute
   '/performance/': typeof PerformanceIndexRoute
   '/ranking/': typeof RankingIndexRoute
   '/receptividade/': typeof ReceptividadeIndexRoute
@@ -244,9 +258,11 @@ export interface FileRoutesByTo {
   '/master': typeof MasterIndexRoute
   '/match': typeof MatchIndexRoute
   '/memoria': typeof MemoriaIndexRoute
+  '/meta': typeof MetaIndexRoute
   '/monitoramento': typeof MonitoramentoIndexRoute
   '/narrativas': typeof NarrativasIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
+  '/operacao': typeof OperacaoIndexRoute
   '/performance': typeof PerformanceIndexRoute
   '/ranking': typeof RankingIndexRoute
   '/receptividade': typeof ReceptividadeIndexRoute
@@ -277,9 +293,11 @@ export interface FileRoutesById {
   '/master/': typeof MasterIndexRoute
   '/match/': typeof MatchIndexRoute
   '/memoria/': typeof MemoriaIndexRoute
+  '/meta/': typeof MetaIndexRoute
   '/monitoramento/': typeof MonitoramentoIndexRoute
   '/narrativas/': typeof NarrativasIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/operacao/': typeof OperacaoIndexRoute
   '/performance/': typeof PerformanceIndexRoute
   '/ranking/': typeof RankingIndexRoute
   '/receptividade/': typeof ReceptividadeIndexRoute
@@ -311,9 +329,11 @@ export interface FileRouteTypes {
     | '/master/'
     | '/match/'
     | '/memoria/'
+    | '/meta/'
     | '/monitoramento/'
     | '/narrativas/'
     | '/onboarding/'
+    | '/operacao/'
     | '/performance/'
     | '/ranking/'
     | '/receptividade/'
@@ -343,9 +363,11 @@ export interface FileRouteTypes {
     | '/master'
     | '/match'
     | '/memoria'
+    | '/meta'
     | '/monitoramento'
     | '/narrativas'
     | '/onboarding'
+    | '/operacao'
     | '/performance'
     | '/ranking'
     | '/receptividade'
@@ -375,9 +397,11 @@ export interface FileRouteTypes {
     | '/master/'
     | '/match/'
     | '/memoria/'
+    | '/meta/'
     | '/monitoramento/'
     | '/narrativas/'
     | '/onboarding/'
+    | '/operacao/'
     | '/performance/'
     | '/ranking/'
     | '/receptividade/'
@@ -408,9 +432,11 @@ export interface RootRouteChildren {
   MasterIndexRoute: typeof MasterIndexRoute
   MatchIndexRoute: typeof MatchIndexRoute
   MemoriaIndexRoute: typeof MemoriaIndexRoute
+  MetaIndexRoute: typeof MetaIndexRoute
   MonitoramentoIndexRoute: typeof MonitoramentoIndexRoute
   NarrativasIndexRoute: typeof NarrativasIndexRoute
   OnboardingIndexRoute: typeof OnboardingIndexRoute
+  OperacaoIndexRoute: typeof OperacaoIndexRoute
   PerformanceIndexRoute: typeof PerformanceIndexRoute
   RankingIndexRoute: typeof RankingIndexRoute
   ReceptividadeIndexRoute: typeof ReceptividadeIndexRoute
@@ -471,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerformanceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/operacao/': {
+      id: '/operacao/'
+      path: '/operacao'
+      fullPath: '/operacao/'
+      preLoaderRoute: typeof OperacaoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/': {
       id: '/onboarding/'
       path: '/onboarding'
@@ -490,6 +523,13 @@ declare module '@tanstack/react-router' {
       path: '/monitoramento'
       fullPath: '/monitoramento/'
       preLoaderRoute: typeof MonitoramentoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meta/': {
+      id: '/meta/'
+      path: '/meta'
+      fullPath: '/meta/'
+      preLoaderRoute: typeof MetaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/memoria/': {
@@ -656,9 +696,11 @@ const rootRouteChildren: RootRouteChildren = {
   MasterIndexRoute: MasterIndexRoute,
   MatchIndexRoute: MatchIndexRoute,
   MemoriaIndexRoute: MemoriaIndexRoute,
+  MetaIndexRoute: MetaIndexRoute,
   MonitoramentoIndexRoute: MonitoramentoIndexRoute,
   NarrativasIndexRoute: NarrativasIndexRoute,
   OnboardingIndexRoute: OnboardingIndexRoute,
+  OperacaoIndexRoute: OperacaoIndexRoute,
   PerformanceIndexRoute: PerformanceIndexRoute,
   RankingIndexRoute: RankingIndexRoute,
   ReceptividadeIndexRoute: ReceptividadeIndexRoute,

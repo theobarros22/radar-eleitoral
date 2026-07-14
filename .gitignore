@@ -39,3 +39,5 @@ refresh_resumo_error.txt
 refresh_resumo_output.txt
 *.zip
 radar_secrets.py
+
+.vercel

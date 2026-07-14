@@ -168,3 +168,17 @@ Consultar SEMPRE: `stitch_design_system/strategic_war_room/DESIGN.md`
 2. **Sprint 3:** Central de Narrativas + Sala de Crise + Performance de Mídia
 3. **Sprint 4:** Inteligência de Audiência + Biblioteca + Memória Estratégica
 4. **Sprint 5:** Auth/Billing + Deploy + Onboarding + Piloto Ricardinho
+
+## REGISTRO DE NUMERACAO DE MIGRATIONS (obrigatorio)
+
+Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E neste registro. Reservar o numero aqui ANTES de codificar.
+
+| Nr  | Nome                                          | Agente | Status   |
+|-----|-----------------------------------------------|--------|----------|
+| 047 | feature_flags_cobertura                       | -      | aplicada |
+| 048 | metas_campanha (corrigida: casts cd_municipio/eleitores) | - | aplicada |
+| 049 | candidato_perfil_text_limits                  | Codex  | aplicada |
+| 050 | (QUEIMADO - nao usar, colisao historica)      | -      | -        |
+| 051 | operacao_liderancas_agendas_tarefas_decisoes  | Claude | aplicada |
+| 052 | situacao_diaria                               | Claude | aplicada |
+| 053+ | LIVRE - reservar aqui antes de usar          |        |          |

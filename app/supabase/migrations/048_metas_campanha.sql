@@ -148,8 +148,8 @@ returns table (cd_municipio text, nome_municipio text, peso numeric, votos_meta 
 language sql security definer set search_path = public as $$
   with base as (
     select s.cd_municipio,
-           coalesce(mc.nm_municipio, s.cd_municipio) nome,
-           greatest(coalesce(s.ioc, 0), 1) * greatest(coalesce(s.total_eleitores, e.eleitores, 1), 1) peso_bruto
+           coalesce(mc.nm_municipio, s.cd_municipio::text) nome,
+           greatest(coalesce(s.ioc, 0), 1) * greatest(coalesce(e.eleitores, 1), 1) peso_bruto
     from scores_territoriais s
     left join municipios_correspondencia mc on mc.cd_municipio_tse::text = s.cd_municipio::text
     left join lateral (
@@ -160,7 +160,7 @@ language sql security definer set search_path = public as $$
   ), norm as (
     select *, peso_bruto / nullif(sum(peso_bruto) over (), 0) peso from base
   )
-  select cd_municipio, nome, round(peso, 4),
+  select cd_municipio::text, nome, round(peso, 4),
          round(p_votos_total * peso)::integer
   from norm order by peso desc;
 $$;

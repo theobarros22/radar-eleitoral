@@ -142,6 +142,28 @@ export function useWarRoom() {
     fetchAlertas();
   }, [campanha]);
 
+  const [situacaoDiaria, setSituacaoDiaria] = useState<any>(null);
+  const [decisoes, setDecisoes] = useState<any[]>([]);
+
+  const loadWarRoomEntities = useCallback(async () => {
+    if (!campanha) return;
+    const [resSituacao, resDecisoes] = await Promise.all([
+      supabase.from("situacao_diaria").select("*").eq("campanha_id", campanha!.id).order("data", { ascending: false }).limit(1).single(),
+      supabase.from("decisoes").select("*").eq("campanha_id", campanha!.id).order("decidido_em", { ascending: false }).limit(20)
+    ]);
+    
+    if (!resSituacao.error && resSituacao.data) {
+      setSituacaoDiaria(resSituacao.data);
+    }
+    if (!resDecisoes.error && resDecisoes.data) {
+      setDecisoes(resDecisoes.data);
+    }
+  }, [campanha]);
+
+  useEffect(() => {
+    loadWarRoomEntities();
+  }, [loadWarRoomEntities]);
+
   // Construir payload consolidado
   const loading = loadingCampanha || loadingScores || loadingResumo;
 
@@ -175,7 +197,7 @@ export function useWarRoom() {
     topTerritorios,
   };
 
-  return { data, campanha, loading, error: errorCampanha };
+  return { data, campanha, loading, error: errorCampanha, situacaoDiaria, decisoes, refreshData: loadWarRoomEntities };
 }
 
 function buildKPIs(

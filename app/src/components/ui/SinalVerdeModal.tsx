@@ -183,7 +183,7 @@ export function SinalVerdeModal({
                 <div className={`p-4 border rounded-none ${getStatusColor(resultado.status_juridico)}`}>
                   <div className="flex justify-between items-center border-b border-current/20 pb-2 mb-2">
                     <span className="font-bold uppercase tracking-wider text-xs">
-                      Parecer: {resultado.status_juridico.toUpperCase()}
+                      Parecer: {resultado?.status_juridico ? String(resultado.status_juridico).toUpperCase() : ""}
                     </span>
                     {resultado.status_juridico === "Aprovado" ? (
                       <ShieldCheck className="w-5 h-5" />

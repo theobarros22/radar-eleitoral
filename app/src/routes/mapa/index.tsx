@@ -20,11 +20,11 @@ import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
 import { usePois, type POI } from "~/hooks/usePois";
 import { supabase } from "~/lib/supabase";
 import L from "~/lib/leaflet-global";
-// NÃƒO importar "leaflet.markercluster" estaticamente: o plugin espera o global
-// `L` no momento em que seu mÃ³dulo Ã© avaliado. Como o routeTree importa as rotas
-// de forma estÃ¡tica, esse import rodaria no startup (antes de qualquer coisa
+// NÃO importar "leaflet.markercluster" estaticamente: o plugin espera o global
+// `L` no momento em que seu módulo é avaliado. Como o routeTree importa as rotas
+// de forma estática, esse import rodaria no startup (antes de qualquer coisa
 // definir window.L) e quebraria o app INTEIRO com "L is not defined". Carregamos
-// o plugin dinamicamente abaixo, jÃ¡ com globalThis.L definido por leaflet-global.
+// o plugin dinamicamente abaixo, já com globalThis.L definido por leaflet-global.
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
@@ -138,7 +138,7 @@ function MapaPage() {
     return isSP ? [-23.0902, -47.2181] : [-22.8858, -43.1153];
   }, [cidadeBase, isSP]);
 
-  // Estados para o Modal de EstratÃ©gia por IA do TerritÃ³rio
+  // Estados para o Modal de Estratégia por IA do Território
   const [selectedLocalForEstrategia, setSelectedLocalForEstrategia] = useState<any | null>(null);
   const [iaEstrategia, setIaEstrategia] = useState<any | null>(null);
   const [iaEstrategiaLoading, setIaEstrategiaLoading] = useState(false);
@@ -300,7 +300,7 @@ function MapaPage() {
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-primary animate-pulse" style={{ boxShadow: "0 0 6px rgba(88,255,58,0.5)" }} />
-              <span className="text-label-caps text-primary" style={{ fontSize: "10px" }}>MAPA TÃTICO</span>
+              <span className="text-label-caps text-primary" style={{ fontSize: "10px" }}>MAPA TÁTICO</span>
             </div>
             <span className="text-data-sm text-on-surface-variant">
               LOCAIS: <span className="text-on-surface font-bold">{locais.length}</span>
@@ -329,11 +329,11 @@ function MapaPage() {
               <div className="flex items-center gap-2 border border-surface-border px-3 py-1 bg-[#050505]">
                 <div className="w-2 h-2 rounded-full" style={{ background: ideologiaCor(ideologiaMun.indice) }} />
                 <span className="text-[10px] font-mono text-on-surface">
-                  {ideologiaMun.nm_municipio} Ã© <span className="font-bold" style={{ color: ideologiaCor(ideologiaMun.indice) }}>
+                  {ideologiaMun.nm_municipio} é <span className="font-bold" style={{ color: ideologiaCor(ideologiaMun.indice) }}>
                     {ideologiaMun.classificacao}
                   </span>
                   <span className="text-on-surface-variant ml-1">
-                    (Ã­ndice {ideologiaMun.indice > 0 ? "+" : ""}{ideologiaMun.indice.toFixed(2)})
+                    (índice {ideologiaMun.indice > 0 ? "+" : ""}{ideologiaMun.indice.toFixed(2)})
                   </span>
                 </span>
               </div>
@@ -433,16 +433,16 @@ function MapaPage() {
               </button>
 
               <div className="border-t border-surface-border my-2" />
-              <p className="text-label-caps text-on-surface-variant mb-2" style={{ fontSize: "9px" }}>CALOR SOCIAL (TERRITÃ“RIO DIGITAL)</p>
+              <p className="text-label-caps text-on-surface-variant mb-2" style={{ fontSize: "9px" }}>CALOR SOCIAL (TERRITÓRIO DIGITAL)</p>
               <div className="space-y-1.5">
                 {[
-                  { key: "ist", label: "ðŸ”¥ INTEL. SOCIAL (IST)", color: "#FF5C5C" },
-                  { key: "conteudo", label: "ðŸŸ¢ CONTEÃšDO", color: "#58FF3A" },
-                  { key: "engajamento", label: "ðŸ”µ ENGAJAMENTO", color: "#3A9BFF" },
-                  { key: "eventos", label: "ðŸŸ¡ EVENTOS", color: "#FFB800" },
-                  { key: "crises", label: "ðŸ”´ CRISES", color: "#FF5C5C" },
-                  { key: "influenciadores", label: "ðŸŸ£ INFLUENCE", color: "#BD40FA" },
-                  { key: "campanha", label: "âšª CAMPANHA", color: "#FFFFFF" },
+                  { key: "ist", label: "🔥 INTEL. SOCIAL (IST)", color: "#FF5C5C" },
+                  { key: "conteudo", label: "🟢 CONTEÚDO", color: "#58FF3A" },
+                  { key: "engajamento", label: "🔵 ENGAJAMENTO", color: "#3A9BFF" },
+                  { key: "eventos", label: "🟡 EVENTOS", color: "#FFB800" },
+                  { key: "crises", label: "🔴 CRISES", color: "#FF5C5C" },
+                  { key: "influenciadores", label: "🟣 INFLUENCE", color: "#BD40FA" },
+                  { key: "campanha", label: "⚪ CAMPANHA", color: "#FFFFFF" },
                 ].map((sl) => (
                   <label key={sl.key} className="flex items-center gap-2 text-xs text-on-surface-variant hover:text-on-surface cursor-pointer select-none">
                     <input
@@ -488,23 +488,21 @@ function MapaPage() {
           )}
         </div>
 
-        {/* Search has been merged into the HUD Top Bar above to prevent layout overlapping */}
-
         {/* Legend */}
         <div className="absolute bottom-4 left-4 bg-[#0E0E0E]/90 border border-surface-border px-3 py-2 z-[1000] flex items-center gap-4"
           style={{ backdropFilter: "blur(8px)" }}>
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 bg-on-surface-variant" />
-            <span className="text-[10px] text-on-surface-variant">Local de votaÃ§Ã£o</span>
+            <span className="text-[10px] text-on-surface-variant">Local de votação</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rotate-45 bg-on-surface-variant" />
-            <span className="text-[10px] text-on-surface-variant">Dor/notÃ­cia local</span>
+            <span className="text-[10px] text-on-surface-variant">Dor/notícia local</span>
           </div>
         </div>
       </div>
 
-      {/* â”€â”€ Right Sidebar â”€â”€ */}
+      {/* --- Right Sidebar --- */}
       {rightSidebarView === "feed" ? (
         <div className="relative">
           <FeedNoticias sg_uf={campanha?.sg_uf ?? "PR"} />
@@ -520,7 +518,7 @@ function MapaPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex gap-4 items-center">
               <p className="text-label-caps text-on-surface-variant" style={{ fontSize: "10px" }}>
-                {selectedLocal ? "DETALHES DO LOCAL" : selectedNoticia ? "INTELIGÃŠNCIA LOCAL" : selectedSnapshotId ? "INTELIGÃŠNCIA DA ZONA" : "RADAR DE DORES"}
+                {selectedLocal ? "DETALHES DO LOCAL" : selectedNoticia ? "INTELIGÊNCIA LOCAL" : selectedSnapshotId ? "INTELIGÊNCIA DA ZONA" : "RADAR DE DORES"}
               </p>
               {!selectedLocal && !selectedNoticia && !selectedSnapshotId && (
                 <button
@@ -536,7 +534,7 @@ function MapaPage() {
               onClick={() => { setSelectedLocalId(null); setSelectedNoticiaId(null); }}
               className="text-data-sm text-on-surface-variant hover:text-primary transition-colors"
             >
-              VOLTAR Ã—
+              VOLTAR ×
             </button>
           )}
         </div>
@@ -567,33 +565,33 @@ function MapaPage() {
               ))}
             </div>
 
-            {/* InteligÃªncia Social Territorial (IST) Widget */}
+            {/* Inteligência Social Territorial (IST) Widget */}
             <div className="border border-primary/20 bg-surface-subtle p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-primary" />
                 <span className="text-[10px] text-primary uppercase font-mono font-bold tracking-widest">RANKING DE BAIRROS POR ISC (IST)</span>
               </div>
               <p className="text-[10px] text-on-surface-variant leading-relaxed">
-                Ranking de insatisfaÃ§Ã£o comunitÃ¡ria calculada (Ãndice Social ComunitÃ¡rio - ISC). Bairros com maior score exigem atenÃ§Ã£o urgente.
+                Ranking de insatisfação comunitária calculada (Índice Social Comunitário - ISC). Bairros com maior score exigem atenção urgente.
               </p>
               <div className="space-y-1.5">
                 {(cidadeBase?.toLowerCase().includes("niter")
                   ? [
-                      { rank: 1, bairro: "Fonseca", isc: 89, cor: "#FF5C5C", obs: "PavimentaÃ§Ã£o & IluminaÃ§Ã£o" },
-                      { rank: 2, bairro: "Centro", isc: 81, cor: "#FF5C5C", obs: "PopulaÃ§Ã£o de Rua & Roubos" },
-                      { rank: 3, bairro: "IcaraÃ­", isc: 72, cor: "#FFB800", obs: "TrÃ¢nsito & SeguranÃ§a" },
+                      { rank: 1, bairro: "Fonseca", isc: 89, cor: "#FF5C5C", obs: "Pavimentação & Iluminação" },
+                      { rank: 2, bairro: "Centro", isc: 81, cor: "#FF5C5C", obs: "População de Rua & Roubos" },
+                      { rank: 3, bairro: "Icaraí", isc: 72, cor: "#FFB800", obs: "Trânsito & Segurança" },
                       { rank: 4, bairro: "Santa Rosa", isc: 68, cor: "#FFB800", obs: "Vagas em Creches" },
                       { rank: 5, bairro: "Pendotiba", isc: 62, cor: "#58FF3A", obs: "Transporte Coletivo" },
                     ]
                   : cidadeBase?.toLowerCase().includes("maric") || !isSP
                   ? [
-                      { rank: 1, bairro: "ItaipuaÃ§u", isc: 85, cor: "#FF5C5C", obs: "Ãgua & Transporte" },
-                      { rank: 2, bairro: "InoÃ£", isc: 78, cor: "#FFB800", obs: "Saneamento & Buracos" },
+                      { rank: 1, bairro: "Itaipuaçu", isc: 85, cor: "#FF5C5C", obs: "Água & Transporte" },
+                      { rank: 2, bairro: "Inoã", isc: 78, cor: "#FFB800", obs: "Saneamento & Buracos" },
                       { rank: 3, bairro: "Ponta Negra", isc: 70, cor: "#FFB800", obs: "Policiamento & Lixo" },
-                      { rank: 4, bairro: "Centro", isc: 65, cor: "#FFB800", obs: "TrÃ¢nsito & SaÃºde" },
+                      { rank: 4, bairro: "Centro", isc: 65, cor: "#FFB800", obs: "Trânsito & Saúde" },
                     ]
                   : [
-                      { rank: 1, bairro: "Jardim Morada do Sol", isc: 92, cor: "#FF5C5C", obs: "Falta de MÃ©dicos" },
+                      { rank: 1, bairro: "Jardim Morada do Sol", isc: 92, cor: "#FF5C5C", obs: "Falta de Médicos" },
                       { rank: 2, bairro: "Centro", isc: 75, cor: "#FFB800", obs: "Roubos & Vagas" },
                     ]
                 ).map((b) => (
@@ -637,7 +635,7 @@ function MapaPage() {
             </div>
 
             <div className="border-t border-surface-border pt-3">
-              <p className="text-label-caps text-on-surface-variant mb-2" style={{ fontSize: "10px" }}>ÃšLTIMOS ALERTAS</p>
+              <p className="text-label-caps text-on-surface-variant mb-2" style={{ fontSize: "10px" }}>ÚLTIMOS ALERTAS</p>
             </div>
 
             {[...noticias].sort((a, b) => b.urgencia - a.urgencia).map((n) => {
@@ -653,12 +651,12 @@ function MapaPage() {
                     <span className="text-[9px] font-bold tracking-wider px-1.5 py-0.5"
                       style={{ background: tema.corBg, color: tema.cor }}>{tema.label.toUpperCase()}</span>
                     <span className="text-[10px] font-mono" style={{ color: SENTIMENTO_CORES[n.sentimento] }}>
-                      {n.sentimento === "negativo" ? "â–¼" : n.sentimento === "positivo" ? "â–²" : "â—"}
+                      {n.sentimento === "negativo" ? "▼" : n.sentimento === "positivo" ? "▲" : "●"}
                     </span>
                     <span className="text-[10px] text-on-surface-variant ml-auto font-mono">URG {n.urgencia}</span>
                   </div>
                   <p className="text-sm text-on-surface group-hover:text-primary transition-colors line-clamp-2">{n.titulo}</p>
-                  <p className="text-[11px] text-on-surface-variant mt-1">{n.bairro} Â· {n.fonte} Â· {n.dataPublicacao}</p>
+                  <p className="text-[11px] text-on-surface-variant mt-1">{n.bairro} · {n.fonte} · {n.dataPublicacao}</p>
                 </button>
               );
             })}
@@ -667,7 +665,7 @@ function MapaPage() {
       </div>
       )}
 
-      {/* Modal de EstratÃ©gia por IA do TerritÃ³rio */}
+      {/* Modal de Estratégia por IA do Território */}
       {selectedLocalForEstrategia && (
         <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-[#050505]/80 backdrop-blur-sm p-4 font-mono">
           <div className="border border-primary bg-[#0E0E0E] max-w-2xl w-full max-h-[85vh] flex flex-col justify-between" style={{ boxShadow: "0 0 30px rgba(88, 255, 58, 0.2)" }}>
@@ -675,13 +673,13 @@ function MapaPage() {
             {/* Modal Header */}
             <div className="p-4 border-b border-surface-border bg-surface-low flex justify-between items-center">
               <span className="text-label-caps text-primary font-bold text-xs uppercase tracking-wider">
-                [UPLINK IA] PLANO ESTRATÃ‰GICO TERRITORIAL
+                [UPLINK IA] PLANO ESTRATÉGICO TERRITORIAL
               </span>
               <button 
                 onClick={() => { setSelectedLocalForEstrategia(null); setIaEstrategia(null); }}
                 className="text-on-surface hover:text-primary transition-colors text-sm font-bold"
               >
-                FECHAR Ã—
+                FECHAR ×
               </button>
             </div>
 
@@ -697,8 +695,8 @@ function MapaPage() {
               {iaEstrategiaLoading && (
                 <div className="flex flex-col items-center justify-center py-12 gap-3">
                   <div className="w-8 h-8 border-2 border-primary border-t-transparent animate-spin" />
-                  <span className="text-label-caps text-primary tracking-widest text-xs animate-pulse">MAPEANDO ESTRATÃ‰GIA LOCAL...</span>
-                  <span className="text-outline text-[10px]">CRUZANDO DADOS SOCIOECONÃ”MICOS E COORDENADAS TÃTICAS...</span>
+                  <span className="text-label-caps text-primary tracking-widest text-xs animate-pulse">MAPEANDO ESTRATÉGIA LOCAL...</span>
+                  <span className="text-outline text-[10px]">CRUZANDO DADOS SOCIOECONÔMICOS E COORDENADAS TÁTICAS...</span>
                 </div>
               )}
 
@@ -713,9 +711,9 @@ function MapaPage() {
                   {[
                     { title: "NARRATIVA CHAVE", content: iaEstrategia.narrativa_chave },
                     { title: "AGENDA DE RUA", content: iaEstrategia.agenda_rua },
-                    { title: "SEGMENTAÃ‡ÃƒO DIGITAL", content: iaEstrategia.segmentacao_digital },
-                    { title: "DISCURSO COMÃ‰RCIO", content: iaEstrategia.discurso_comercio },
-                    { title: "MITIGAÃ‡ÃƒO DE RISCO", content: iaEstrategia.mitigacao_risco }
+                    { title: "SEGMENTAÇÃO DIGITAL", content: iaEstrategia.segmentacao_digital },
+                    { title: "DISCURSO COMÉRCIO", content: iaEstrategia.discurso_comercio },
+                    { title: "MITIGAÇÃO DE RISCO", content: iaEstrategia.mitigacao_risco }
                   ].map((field) => (
                     <div key={field.title} className="p-3 bg-surface border border-surface-border space-y-1">
                       <span className="text-[9px] text-primary font-bold tracking-widest uppercase">{field.title}</span>
@@ -744,7 +742,7 @@ function MapaPage() {
                     const idNum = Math.floor(1000 + Math.random() * 9000);
                     const nova = {
                       id: `#${idNum}`,
-                      titulo: `EstratÃ©gia Local: ${selectedLocalForEstrategia.bairro}`,
+                      titulo: `Estratégia Local: ${selectedLocalForEstrategia.bairro}`,
                       desc: `Aprovado plano IA para local: "${selectedLocalForEstrategia.nome}". Foco em: ${iaEstrategia.narrativa_chave.substring(0, 80)}...`,
                       autor: "DIRETOR IA",
                       hora,

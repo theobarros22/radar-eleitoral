@@ -1,4 +1,4 @@
-﻿import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import {
   LayoutDashboard,
@@ -28,6 +28,7 @@ import {
   Telescope,
   Newspaper,
   HelpCircle,
+  TrendingUp,
 } from "lucide-react";
 import { Logo } from "~/components/Logo";
 import { PartyLogo } from "~/components/PartyLogo";
@@ -40,6 +41,8 @@ import { TrialBanner } from "~/components/ui/PlanGate";
 import { useProductTour } from "~/hooks/useProductTour";
 import { useRef } from "react";
 import { CampaignProvider } from "~/campaign/CampaignProvider";
+import { useFeatureFlags } from "~/hooks/useFeatureFlags";
+import { useCobertura } from "~/hooks/useCobertura";
 
 // IDs de tour mapeados por rota
 const TOUR_IDS: Record<string, string> = {
@@ -82,6 +85,7 @@ const NAV_SECTIONS = [
   {
     label: "ESTRATEGIA",
     items: [
+      { to: "/meta", label: "Planejador de Meta", icon: Target },
       { to: "/analise/candidato", label: "DNA do Candidato", icon: Target },
       { to: "/receptividade/", label: "Receptividade Proxy", icon: GitCompare },
       { to: "/concorrencia", label: "Radar Concorrencia", icon: Crosshair },
@@ -92,6 +96,7 @@ const NAV_SECTIONS = [
   {
     label: "ACAO",
     items: [
+      { to: "/operacao", label: "Operacao", icon: Activity },
       { to: "/execucao", label: "Plano de Acao", icon: ClipboardList },
       { to: "/relatorios", label: "Relatorio Executivo", icon: FileText },
     ],
@@ -123,6 +128,9 @@ function Sidebar() {
   const { startTour } = useProductTour();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const { flags } = useFeatureFlags();
+  const { cobertura } = useCobertura(campanha?.sg_uf);
+
   const handleTourMouseEnter = () => {
     hoverTimer.current = setTimeout(() => startTour(true), 800);
   };
@@ -130,6 +138,21 @@ function Sidebar() {
   const handleTourMouseLeave = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
   };
+
+  // Filtrar secoes por feature flag (ativa = true ou ausente no bd assume true)
+  const filteredNavSections = NAV_SECTIONS.map(section => {
+    return {
+      ...section,
+      items: section.items.filter(item => {
+        // Se a rota existir nas flags e for false, esconde
+        if (flags[item.to] === false) return false;
+        // Strip a última barra para bater com a flag (ex: /compliance/)
+        const normalizedTo = item.to.endsWith('/') && item.to.length > 1 ? item.to.slice(0, -1) : item.to;
+        if (flags[normalizedTo] === false) return false;
+        return true;
+      })
+    }
+  }).filter(section => section.items.length > 0);
 
   return (
     <aside className="fixed left-0 top-0 bottom-0 w-64 bg-[#0E0E0E] border-r border-surface-border flex flex-col z-50">
@@ -145,16 +168,40 @@ function Sidebar() {
           {loading ? (
             <p className="text-on-surface text-sm font-medium mt-1 animate-pulse">Carregando...</p>
           ) : campanha ? (
-            <div className="flex items-center gap-2 mt-1">
-              <PartyLogo sigla={(campanha as any).sg_partido ?? ""} size="md" />
-              <div className="min-w-0">
-                <p className="text-on-surface text-sm font-medium truncate">
-                  {campanha.nome_candidato} {campanha.nr_candidato ? `#${campanha.nr_candidato}` : ""}
-                </p>
-                <p className="text-data-sm text-on-surface-variant mt-0.5">
-                  {(campanha as any).sg_partido} · {campanha.sg_uf} · {campanha.cargo}
-                </p>
+            <div className="flex flex-col gap-2 mt-1">
+              <div className="flex items-center gap-2">
+                <PartyLogo sigla={(campanha as any).sg_partido ?? ""} size="md" />
+                <div className="min-w-0">
+                  <p className="text-on-surface text-sm font-medium truncate">
+                    {campanha.nome_candidato} {campanha.nr_candidato ? `#${campanha.nr_candidato}` : ""}
+                  </p>
+                  <p className="text-data-sm text-on-surface-variant mt-0.5">
+                    {(campanha as any).sg_partido} · {campanha.sg_uf} · {campanha.cargo}
+                  </p>
+                </div>
               </div>
+              {cobertura && cobertura.length > 0 && (
+                <div className="mt-2 grid grid-cols-2 gap-1">
+                  {cobertura.map(c => (
+                    <div
+                      key={c.dimensao}
+                      className="px-1.5 py-1 border border-surface-border bg-surface-high flex items-center justify-between group relative cursor-help"
+                    >
+                      <span className="text-[8px] text-outline font-mono uppercase truncate" title={c.dimensao}>
+                        {c.dimensao.replace("noticias_7d", "notícias")}
+                      </span>
+                      <span className="text-[9px] text-primary font-bold">{c.cobertura_pct}%</span>
+                      
+                      <div className="absolute left-0 bottom-full mb-1 hidden group-hover:block w-40 bg-[#050505] border border-surface-border p-1.5 z-50 text-[9px] shadow-lg">
+                        <p className="text-on-surface font-mono">{c.detalhe}</p>
+                        <p className="text-outline text-[8px] mt-1 border-t border-surface-border/50 pt-1">
+                          estimativa baseada em eleições anteriores, não é previsão de resultado
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-on-surface text-sm font-medium mt-1">Nenhum candidato ativo</p>
@@ -182,7 +229,7 @@ function Sidebar() {
             </Link>
           </div>
         )}
-        {NAV_SECTIONS.map((section) => (
+        {filteredNavSections.map((section) => (
           <div key={section.label} className="mb-3">
             <p className="text-label-caps text-on-surface-variant/50 px-4 py-1.5" style={{ fontSize: "10px" }}>
               {section.label}

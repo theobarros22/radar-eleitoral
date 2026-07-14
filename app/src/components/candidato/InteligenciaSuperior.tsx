@@ -62,12 +62,10 @@ const MODOS = [
 
 export function InteligenciaSuperior({
   campanhaId,
-  ufAtiva,
-  cidadeAtiva,
+  cdMunicipio,
 }: {
   campanhaId: string | null;
-  ufAtiva: string | null;
-  cidadeAtiva: string | null;
+  cdMunicipio: string | null;
 }) {
   const [modoAtivo, setModoAtivo] = useState<ModoIa>("diagnostico");
   const [pergunta, setPergunta] = useState("");
@@ -75,7 +73,7 @@ export function InteligenciaSuperior({
   const [resultado, setResultado] = useState<any>(null);
   const [erro, setErro] = useState<string | null>(null);
 
-  const { data: socioData, loading: socioLoading } = useSocioeconomico(cidadeAtiva, ufAtiva);
+  const { data: socioData, loading: socioLoading } = useSocioeconomico(cdMunicipio);
 
   const executarMotor = async (modo: ModoIa, textoPergunta?: string) => {
     if (!campanhaId) {
@@ -200,9 +198,26 @@ export function InteligenciaSuperior({
                       </div>
                       <ul className="text-[12px] space-y-1.5">
                         {bloco.itens.map((item, i) => (
-                          <li key={i} className="flex gap-2">
+                          <li key={i} className="flex gap-2 group">
                             <span className="text-primary flex-shrink-0">▸</span>
-                            <span className="whitespace-pre-wrap">{item}</span>
+                            <span className="whitespace-pre-wrap flex-grow">{item}</span>
+                            <button 
+                              onClick={async () => {
+                                const { error } = await supabase.from('tarefas').insert({
+                                  campanha_id: campanhaId,
+                                  titulo: item.length > 100 ? item.substring(0, 97) + '...' : item,
+                                  descricao: item,
+                                  origem: 'ia_recomendacao',
+                                  dossie_hash: resultado?.dossie_hash || null,
+                                  origem_ref: null,
+                                });
+                                if (error) console.error(error);
+                                else alert('Tarefa criada com sucesso na aba Operação!');
+                              }}
+                              className="opacity-0 group-hover:opacity-100 text-[9px] uppercase border border-primary/50 text-primary hover:bg-primary/10 px-2 py-0.5 whitespace-nowrap transition-all self-start"
+                            >
+                              → virar tarefa
+                            </button>
                           </li>
                         ))}
                       </ul>

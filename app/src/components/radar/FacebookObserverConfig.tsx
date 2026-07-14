@@ -112,7 +112,7 @@ export function FacebookObserverConfig() {
               <span className={`text-[9px] font-mono font-bold ${
                 systemObserver.status === "ativo" ? "text-primary" : "text-[#FF5C5C]"
               }`}>
-                {systemObserver.status?.toUpperCase() ?? "INATIVO"}
+                {systemObserver.status ? String(systemObserver.status).toUpperCase() : "INATIVO"}
               </span>
             </div>
           )}

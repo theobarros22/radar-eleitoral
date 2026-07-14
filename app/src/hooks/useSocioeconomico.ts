@@ -9,25 +9,24 @@ export interface SocioeconomicoData {
   faixa: "Elite Econômica" | "PIB Alto" | "PIB Médio" | "PIB Baixo";
 }
 
-export function useSocioeconomico(cidadeAtiva: string | null, ufAtiva: string | null) {
+export function useSocioeconomico(cdMunicipio: string | null) {
   const [data, setData] = useState<SocioeconomicoData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchSocioeconomico() {
-      if (!cidadeAtiva || !ufAtiva) {
+      if (!cdMunicipio) {
         setLoading(false);
         return;
       }
 
       setLoading(true);
       try {
-        // Find cd_municipio_ibge via municipios_correspondencia using the city name
+        // Find cd_municipio_ibge via municipios_correspondencia using the TSE code
         const { data: correspondencia, error: corrErr } = await (supabase as any)
           .from("municipios_correspondencia")
           .select("cd_municipio_ibge")
-          .ilike("nome_tse", cidadeAtiva)
-          .eq("sg_uf_tse", ufAtiva)
+          .eq("cd_municipio_tse", cdMunicipio)
           .limit(1)
           .maybeSingle();
 
@@ -76,7 +75,7 @@ export function useSocioeconomico(cidadeAtiva: string | null, ufAtiva: string | 
     }
 
     fetchSocioeconomico();
-  }, [cidadeAtiva, ufAtiva]);
+  }, [cdMunicipio]);
 
   return { data, loading };
 }

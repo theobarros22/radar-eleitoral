@@ -31,7 +31,7 @@ function DashboardPage() {
     limit: 100
   });
   const { data: warRoomData, loading: loadingWarRoom } = useWarRoom();
-  const { data: socioData, loading: loadingSocio } = useSocioeconomico(campanha?.nm_municipio ?? null, campanha?.sg_uf ?? null);
+  const { data: socioData, loading: loadingSocio } = useSocioeconomico(campanha?.cd_municipio ?? null);
   const { noticias, loading: loadingNoticias } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null);
   const hasRealScores = scores.length > 0 && medias != null;
   const hasRealNoticias = noticias.length > 0;
@@ -52,8 +52,8 @@ function DashboardPage() {
   const dynamicKPIs = useMemo<any[]>(() => {
     if (!topTerritorioReal || !medias) {
       return [
-        { label: "Ã ndice de Oportunidade (IOC)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
-        { label: "AderÃªncia (IAT)", valor: "SEM DADOS", cor: "text-outline", barra: 0, status: "SEM BASE REAL" },
+        { label: "Índice de Oportunidade (IOC)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
+        { label: "Aderência (IAT)", valor: "SEM DADOS", cor: "text-outline", barra: 0, status: "SEM BASE REAL" },
         { label: "Custo de Votos (CVP)", valor: "SEM DADOS", cor: "text-outline", bloom: false, barra: 0, status: "SEM BASE REAL" },
         { label: "Score de Risco", valor: "SEM DADOS", cor: "text-outline", barra: 0, status: "SEM BASE REAL" },
       ];
@@ -64,19 +64,19 @@ function DashboardPage() {
 
     return [
       {
-        label: "Ãndice de Oportunidade (IOC)",
+        label: "Índice de Oportunidade (IOC)",
         valor: medias.ioc.toFixed(1),
         cor: "text-primary",
         bloom: true,
         barra: medias.ioc,
-        status: medias.ioc >= 75 ? "EXCELENTE" : medias.ioc >= 55 ? "INTERMEDIÃRIO" : "REQUER ATENÃ‡ÃƒO",
+        status: medias.ioc >= 75 ? "EXCELENTE" : medias.ioc >= 55 ? "INTERMEDIÁRIO" : "REQUER ATENÇÃO",
       },
       {
-        label: "AderÃªncia (IAT)",
+        label: "Aderência (IAT)",
         valor: `${medias.iat.toFixed(1)}%`,
         cor: "text-on-surface",
         barra: medias.iat,
-        status: medias.iat >= 60 ? "ESTADO ESTÃVEL" : "BAIXO ENGAJAMENTO",
+        status: medias.iat >= 60 ? "ESTADO ESTÁVEL" : "BAIXO ENGAJAMENTO",
         icon: medias.iat >= 60 ? "flat" : "warn",
       },
       {
@@ -84,7 +84,7 @@ function DashboardPage() {
         valor: `R$ ${medias.cvp.toFixed(2)}`,
         cor: "text-positive",
         bloom: true,
-        status: medias.cvp < 5 ? "ALTA EFICIÃŠNCIA" : "ALTO CUSTO",
+        status: medias.cvp < 5 ? "ALTA EFICIÊNCIA" : "ALTO CUSTO",
         icon: medias.cvp < 5 ? "up" : "warn",
       },
       {
@@ -92,7 +92,7 @@ function DashboardPage() {
         valor: `${recalculatedRisco.toFixed(1)}%`,
         cor: "text-warning",
         barra: recalculatedRisco,
-        status: recalculatedRisco < 25 ? "RISCO COMPATÃVEL" : recalculatedRisco < 50 ? "ALERTA MODERADO" : "ALERTA CRÃTICO (IST)",
+        status: recalculatedRisco < 25 ? "RISCO COMPATÍVEL" : recalculatedRisco < 50 ? "ALERTA MODERADO" : "ALERTA CRÍTICO (IST)",
         icon: recalculatedRisco >= 50 ? "warn" : "flat",
       },
     ];
@@ -102,16 +102,16 @@ function DashboardPage() {
     const negativeNoticias = noticias.filter(n => n.sentimento === "negativo");
     if (!topTerritorioReal && !hasRealNoticias) {
       return [
-        { titulo: "Sem notÃ­cia territorial registrada", desc: "Aguardando varredura real de notÃ­cias vinculadas Ã  campanha.", prio: "BASE", prioCor: "bg-surface-high text-outline" },
+        { titulo: "Sem notícia territorial registrada", desc: "Aguardando varredura real de notícias vinculadas à campanha.", prio: "BASE", prioCor: "bg-surface-high text-outline" },
       ];
     }
 
     return negativeNoticias.slice(0, 3).map((n) => {
       const temaLabel = n.tema.charAt(0).toUpperCase() + n.tema.slice(1);
       return {
-        titulo: `AÃ§Ã£o de ${temaLabel} (${n.bairro || "Geral"})`,
-        desc: `Responder Ã  dor local: "${n.titulo}" com proposta de campanha.`,
-        prio: n.urgencia >= 8 ? "CRÃTICA" : n.urgencia >= 5 ? "ALTA" : "MÃ‰D",
+        titulo: `Ação de ${temaLabel} (${n.bairro || "Geral"})`,
+        desc: `Responder à dor local: "${n.titulo}" com proposta de campanha.`,
+        prio: n.urgencia >= 8 ? "CRÍTICA" : n.urgencia >= 5 ? "ALTA" : "MÉD",
         prioCor: n.urgencia >= 8 ? "bg-critical/10 text-critical border border-critical/30" : "bg-primary/10 text-primary",
       };
     });
@@ -158,38 +158,38 @@ function DashboardPage() {
       };
     }
 
-    // 1. TerritÃ³rio PrioritÃ¡rio: Primeiro da lista de scores
+    // 1. Território Prioritário: Primeiro da lista de scores
     const prior = scores[0];
     const territorioPrioritario = prior
       ? `Zona ${prior.nr_zona ?? "N/D"} - Municipio ${prior.cd_municipio}`
       : "Sem zona territorial validada";
 
-    // 2. Risco Principal: Dor mais urgente do Radar de NotÃ­cias
+    // 2. Risco Principal: Dor mais urgente do Radar de Notícias
     const riscoNoticia = noticias.filter(n => n.sentimento === "negativo").sort((a, b) => b.urgencia - a.urgencia)[0];
     const riscoPrincipal = riscoNoticia
       ? `[${riscoNoticia.tema.toUpperCase()}] ${riscoNoticia.titulo} (${riscoNoticia.bairro || "Geral"})`
-      : "Falta de mÃ©dicos e infraestrutura de saÃºde bÃ¡sica nos distritos perifÃ©ricos.";
+      : "Falta de médicos e infraestrutura de saúde básica nos distritos periféricos.";
 
     // 3. Prioridade do Dia: Baseada no risco principal
     const prioridadeDia = riscoNoticia
-      ? `AÃ§Ã£o emergencial sobre ${riscoNoticia.tema} em ${riscoNoticia.bairro || "Geral"}`
-      : "Responder a reclamaÃ§Ãµes locais de saneamento bÃ¡sico e asfalto.";
+      ? `Ação emergencial sobre ${riscoNoticia.tema} em ${riscoNoticia.bairro || "Geral"}`
+      : "Responder a reclamações locais de saneamento básico e asfalto.";
 
     // 4. Narrativa Recomendada: cruzamento com o perfil de centro da candidata
     const narrativaRecomendada = riscoNoticia
-      ? `Propor a descentralizaÃ§Ã£o do atendimento e o uso do ID Digital para reduzir as filas no bairro ${riscoNoticia.bairro || "Geral"}, focando em soluÃ§Ãµes tÃ©cnicas em vez de embate polÃ­tico.`
-      : "EficiÃªncia na saÃºde pÃºblica via ProntuÃ¡rio Digital Ãšnico, ampliaÃ§Ã£o de creches e apoio ao comÃ©rcio de bairro.";
+      ? `Propor a descentralização do atendimento e o uso do ID Digital para reduzir as filas no bairro ${riscoNoticia.bairro || "Geral"}, focando em soluções técnicas em vez de embate político.`
+      : "Eficiência na saúde pública via Prontuário Digital Único, ampliação de creches e apoio ao comércio de bairro.";
 
-    // 5. Oportunidade Principal: Maior afinidade IAT e concorrÃªncia controlÃ¡vel
+    // 5. Oportunidade Principal: Maior afinidade IAT e concorrência controlável
     const opt = [...scores].sort((a, b) => Number(b.iat) - Number(a.iat))[0];
     const oportunidadePrincipal = opt
-      ? `Zona ${opt.nr_zona ?? "N/D"} (${opt.cd_municipio}) Â· Alta afinidade ideolÃ³gica (${opt.iat}% IAT)`
+      ? `Zona ${opt.nr_zona ?? "N/D"} (${opt.cd_municipio}) · Alta afinidade ideológica (${opt.iat}% IAT)`
       : "Sem zona validada para afinidade";
 
-    // 6. PrÃ³xima AÃ§Ã£o Recomendada: Cruzamento de oportunidade com CVP e prioridade
+    // 6. Próxima Ação Recomendada: Cruzamento de oportunidade com CVP e prioridade
     const proximaAcao = prior
       ? `Realizar caminhada corpo a corpo na Zona ${prior.nr_zona ?? "N/D"} (municipio ${prior.cd_municipio}).`
-      : "AÃ§Ã£o bloqueada atÃ© existir cruzamento territorial real.";
+      : "Ação bloqueada até existir cruzamento territorial real.";
 
     return {
       territorioPrioritario,
@@ -209,9 +209,9 @@ function DashboardPage() {
       return { lat: -23.0888, lon: -47.2223 }; // Indaiatuba
     } else {
       if (campanha?.nm_municipio?.toLowerCase().includes("niter")) {
-        return { lat: -22.8858, lon: -43.1153 }; // NiterÃ³i
+        return { lat: -22.8858, lon: -43.1153 }; // Niterói
       }
-      return { lat: -22.9194, lon: -42.8183 }; // MaricÃ¡
+      return { lat: -22.9194, lon: -42.8183 }; // Maricá
     }
   }, [campanha]);
   const lat = coords.lat;
@@ -250,7 +250,7 @@ function DashboardPage() {
         {/* Header HUD with Data Quality Badge */}
         <div className="flex justify-between items-center bg-[#0E0E0E] p-3 border border-surface-border">
           <div className="flex items-center gap-2">
-            <span className="text-label-caps text-primary text-[12px] font-bold">[INTEGRAÃ‡ÃƒO LIVE] DASHBOARD OPERACIONAL</span>
+            <span className="text-label-caps text-primary text-[12px] font-bold">[INTEGRAÇÃO LIVE] DASHBOARD OPERACIONAL</span>
           </div>
           <DataQualityBadge sources={[DATA_SOURCES.tse, DATA_SOURCES.ibge, DATA_SOURCES.googleTrends]} compact />
         </div>
@@ -323,7 +323,7 @@ function DashboardPage() {
                     
                     <div className="grid grid-cols-2 gap-2 text-[11px] text-on-surface-variant">
                       <div>
-                      <span className="text-[9px] text-outline block">TEMA CRÃTICO</span>
+                      <span className="text-[9px] text-outline block">TEMA CRÍTICO</span>
                         <span className="text-on-surface font-semibold truncate block">{item.tema}</span>
                       </div>
                       <div>
@@ -333,7 +333,7 @@ function DashboardPage() {
                     </div>
 
                     <div className="flex justify-between items-center text-[11px] border-t border-surface-border/50 pt-1">
-                      <span className="text-outline">URGÃŠNCIA DA PAUTA</span>
+                      <span className="text-outline">URGÊNCIA DA PAUTA</span>
                       <span className="text-on-surface font-bold">{item.urgencia}/10</span>
                     </div>
                   </div>
@@ -405,10 +405,10 @@ function DashboardPage() {
           </div>
         </div>
 
-        {/* 1. AÃ‡ÃƒO PRIORITÃRIA */}
+        {/* 1. AÇÃO PRIORITÁRIA */}
         <section className="p-4 border-b border-surface-border space-y-2">
           <h4 className="text-label-caps text-[12px] text-primary flex items-center gap-2 font-bold">
-            <span className="w-1.5 h-3 bg-primary" /> AÃ‡ÃƒO PRIORITÃRIA
+            <span className="w-1.5 h-3 bg-primary" /> AÇÃO PRIORITÁRIA
           </h4>
           <div className="bg-primary/5 border border-primary/20 p-3">
             <p className="text-on-surface font-bold text-[12px]">{estrategistaIA.proximaAcao}</p>
@@ -435,10 +435,10 @@ function DashboardPage() {
           </div>
         </section>
 
-        {/* 4. TERRITÃ“RIO PRIORITÃRIO */}
+        {/* 4. TERRITÓRIO PRIORITÁRIO */}
         <section className="p-4 border-b border-surface-border space-y-2">
           <h4 className="text-label-caps text-[10px] text-primary flex items-center gap-2 font-bold">
-            <span className="w-1.5 h-3 bg-primary" /> TERRITÃ“RIO PRIORITÃRIO
+            <span className="w-1.5 h-3 bg-primary" /> TERRITÓRIO PRIORITÁRIO
           </h4>
           <div className="p-3 bg-surface border border-surface-border font-bold text-primary flex justify-between items-center text-[11px]">
             <span>{estrategistaIA.territorioPrioritario}</span>

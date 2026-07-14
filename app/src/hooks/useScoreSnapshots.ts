@@ -46,8 +46,8 @@ export function useScoreSnapshots(campanhaId: string | null) {
       setError(null);
       try {
         // First get the modelo_id for 'territorial_v1'
-        const { data: modelo, error: modeloErr } = await supabase
-          .from("modelos_score" as any)
+        const { data: modelo, error: modeloErr } = await (supabase as any)
+          .from("modelos_score")
           .select("id")
           .eq("codigo", "territorial_v1")
           .single();
@@ -59,8 +59,8 @@ export function useScoreSnapshots(campanhaId: string | null) {
           throw modeloErr;
         }
 
-        const { data, error: err } = await supabase
-          .from("score_snapshots" as any)
+        const { data, error: err } = await (supabase as any)
+          .from("score_snapshots")
           .select("*")
           .eq("campanha_id", campanhaId)
           .eq("modelo_id", modelo.id)

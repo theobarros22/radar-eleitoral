@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
     Retorne APENAS o JSON estruturado acima. Não inclua nenhuma formatação markdown (como \`\`\`json ou \`\`\`), explicações adicionais ou cabeçalhos.`;
 
     const fetchGeminiWithFallback = async (promptText: string) => {
-      const models = ["gemini-3.5-flash", "gemini-2.5-flash"];
+      const models = ["gemini-3.5-flash"];
       let lastError = null;
 
       for (const model of models) {

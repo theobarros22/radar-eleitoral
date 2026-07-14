@@ -17,14 +17,9 @@ export function usePlatformAdmin() {
       return;
     }
     (async () => {
-      const { data } = await (supabase as any)
-        .from("platform_admins")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("ativo", true)
-        .maybeSingle();
-      setIsPlatformAdmin(!!data);
-      setRole(data?.role ?? null);
+      const { data, error } = await (supabase as any).rpc("is_platform_admin");
+      setIsPlatformAdmin(!error && data === true);
+      setRole(!error && data === true ? "admin" : null);
       setLoading(false);
     })();
   }, [authLoading, user]);

@@ -127,7 +127,7 @@ function NarrativasPage() {
     if (selectedDorId && selectedDorId !== "custom") {
       const dor = noticias.find((n) => n.id === selectedDorId);
       if (dor) {
-        setCustomTema(`[${dor.tema.toUpperCase()}] ${dor.titulo}`);
+        setCustomTema(`[${(dor.tema ?? "SEM TEMA").toUpperCase()}] ${dor.titulo}`);
         setCustomBairro(dor.bairro ?? "");
       }
     } else {

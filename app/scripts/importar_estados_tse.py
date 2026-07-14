@@ -125,12 +125,19 @@ def transformar_locais(rows: list[dict], uf: str) -> list[dict]:
     result = []
     for r in rows:
         try:
-            lat = r.get("latitude") or r.get("lat")
-            lon = r.get("longitude") or r.get("lon") or r.get("lng")
+            lat = r.get("latitude") or r.get("lat") or r.get("nr_latitude")
+            lon = r.get("longitude") or r.get("lon") or r.get("lng") or r.get("nr_longitude")
             try:
                 lat = float(str(lat).replace(",", ".")) if lat else None
                 lon = float(str(lon).replace(",", ".")) if lon else None
             except:
+                lat = lon = None
+            # TSE usa -1 para coordenada ausente; descarta valores fora do Brasil
+            if lat is not None and (lat == -1 or not -35 <= lat <= 6):
+                lat = None
+            if lon is not None and (lon == -1 or not -75 <= lon <= -28):
+                lon = None
+            if lat is None or lon is None:
                 lat = lon = None
 
             result.append({

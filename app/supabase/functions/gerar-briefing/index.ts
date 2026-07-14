@@ -9,7 +9,7 @@ import { consumeUsage } from "../_shared/usage.ts";
 // Output: texto estruturado com recomendações
 // ============================================
 
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
         titulo: `Briefing ${campanha?.nome_candidato ?? ""} — Município ${cd_municipio}`,
         conteudo: briefing,
         formato: "json",
-        gerado_por: "gemini-2.5-flash",
+        gerado_por: "gemini-3.5-flash",
       })
       .select()
       .single();

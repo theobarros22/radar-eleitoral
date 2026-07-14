@@ -12,10 +12,18 @@ export interface NoticiaMonitoramento {
   fonte: string;
   publicado_at: string;
   sentimento: "positivo" | "neutro" | "negativo" | "alerta";
+  relevancia_score?: number | null;
   municipios_mencionados: string[];
 }
 
-export function FeedNoticias({ sg_uf }: { sg_uf: string }) {
+interface FeedNoticiasProps {
+  sg_uf?: string;
+  filtroMunicipio?: string;
+  maxItems?: number;
+  className?: string;
+}
+
+export function FeedNoticias({ sg_uf = "RJ", filtroMunicipio, maxItems = 20, className = "" }: FeedNoticiasProps) {
   const [noticias, setNoticias] = useState<NoticiaMonitoramento[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -23,35 +31,39 @@ export function FeedNoticias({ sg_uf }: { sg_uf: string }) {
     async function loadFeed() {
       setLoading(true);
       
-      const { data } = await supabase
+      let query = supabase
         .from("noticias_monitoramento")
         .select(`
-          id, titulo, resumo, url, publicado_at, sentimento, municipios_mencionados,
+          id, titulo, resumo, resumo_ia, url, publicado_at, coletado_at, sentimento, relevancia_score, municipios_mencionados,
           fontes_monitoramento(nome)
         `)
-        .eq("sg_uf", sg_uf || "PR")
-        .order("publicado_at", { ascending: false })
-        .limit(20);
+        .eq("sg_uf", sg_uf)
+        .order("coletado_at", { ascending: false })
+        .limit(maxItems);
+
+      if (filtroMunicipio) query = query.contains("municipios_mencionados", [filtroMunicipio]);
+      const { data } = await query;
 
       if (data) {
         setNoticias(data.map((d: any) => ({
           id: d.id,
           titulo: d.titulo,
-          resumo: d.resumo,
+          resumo: d.resumo_ia || d.resumo,
           url: d.url,
           fonte: d.fontes_monitoramento?.nome || "Desconhecida",
-          publicado_at: d.publicado_at,
+          publicado_at: d.publicado_at || d.coletado_at,
           sentimento: d.sentimento,
+          relevancia_score: d.relevancia_score,
           municipios_mencionados: d.municipios_mencionados,
         })));
       }
       setLoading(false);
     }
     loadFeed();
-  }, [sg_uf]);
+  }, [filtroMunicipio, maxItems, sg_uf]);
 
   return (
-    <div className="flex flex-col h-full bg-[#0E0E0E] border-l border-surface-border w-[360px]">
+    <div className={`flex flex-col h-full bg-[#0E0E0E] border-l border-surface-border w-[360px] ${className}`}>
       <div className="p-4 border-b border-surface-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
@@ -95,7 +107,7 @@ export function FeedNoticias({ sg_uf }: { sg_uf: string }) {
               <h3 className="text-sm text-on-surface font-bold leading-tight mb-2">
                 {n.titulo}
               </h3>
-              {n.municipios_mencionados.length > 0 && (
+              {(n.municipios_mencionados?.length ?? 0) > 0 && (
                 <div className="flex flex-wrap gap-1 mb-2">
                   {n.municipios_mencionados.map((m) => (
                     <span key={m} className="px-1.5 py-0.5 text-[9px] bg-surface-subtle border border-surface-border text-on-surface-variant font-mono">

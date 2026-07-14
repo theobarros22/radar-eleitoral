@@ -41,3 +41,7 @@ refresh_resumo_output.txt
 radar_secrets.py
 
 .vercel
+tmp_pydeps/
+upload/
+.codex/
+.claude/worktrees/

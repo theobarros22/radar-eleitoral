@@ -225,7 +225,7 @@ export function RadarGeoPanel({ ufAtiva, cidadeAtiva, lat, lon, noticias }: Rada
                     letterSpacing="1"
                     style={{ filter: "drop-shadow(0 0 2px rgba(88, 255, 58, 0.5))" }}
                   >
-                    {city.nome.toUpperCase()}
+                    {(city.nome ?? "").toUpperCase()}
                   </text>
                 </>
               ) : (
@@ -307,7 +307,7 @@ export function RadarGeoPanel({ ufAtiva, cidadeAtiva, lat, lon, noticias }: Rada
                 className="hidden group-hover:block bg-[#050505] p-0.5 border border-surface-border whitespace-nowrap"
                 style={{ pointerEvents: "none" }}
               >
-                {n.tema.toUpperCase()} · {n.bairro} (URG {n.urgencia})
+                {(n.tema ?? "GERAL").toUpperCase()} · {n.bairro} (URG {n.urgencia})
               </text>
             </g>
           ))}
@@ -317,7 +317,7 @@ export function RadarGeoPanel({ ufAtiva, cidadeAtiva, lat, lon, noticias }: Rada
       {/* HUD Telemetry: Top-Left */}
       <div className="absolute top-4 left-4 text-[10px] text-primary/70 font-mono space-y-0.5 pointer-events-none">
         <p>SISTEMA: RADAR GEOGRÁFICO v6.0</p>
-        <p>UF ATIVA: {ufAtiva} // {geoData.nome.toUpperCase()}</p>
+        <p>UF ATIVA: {ufAtiva} // {(geoData?.nome ?? "SEM DADOS").toUpperCase()}</p>
         {cidadeAtiva && <p>FOCO OPERACIONAL: {cidadeAtiva.toUpperCase()}</p>}
       </div>
 

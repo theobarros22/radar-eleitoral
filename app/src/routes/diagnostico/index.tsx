@@ -93,7 +93,7 @@ function DiagnosticoPage() {
           <section className="bg-[#0E0E0E] border border-primary p-4">
             <div className="flex justify-between border-b border-primary/30 pb-2 mb-3">
               <h2 className="text-label-caps text-primary font-bold">RESUMO ESTRATÉGICO</h2>
-              <span className="text-[9px] text-primary border border-primary/30 px-2 py-0.5">PRIORIDADE {territorio.priorityLevel.toUpperCase()}</span>
+              <span className="text-[9px] text-primary border border-primary/30 px-2 py-0.5">PRIORIDADE {String(territorio.priorityLevel ?? "observar").toUpperCase()}</span>
             </div>
             <div className="space-y-2">
               <p className="flex justify-between"><span className="text-outline">Território</span><strong>{territorio.name}</strong></p>

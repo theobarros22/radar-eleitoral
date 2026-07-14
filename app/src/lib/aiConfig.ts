@@ -1,7 +1,7 @@
 import { supabase, supabaseAnonKey } from "~/lib/supabase";
 
 export const AI_PROVIDER = "gemini";
-export const AI_MODEL = "gemini-2.5-flash";
+export const AI_MODEL = "gemini-3.5-flash";
 export const AI_TEMPERATURE = 0.2;
 export const AI_MAX_TOKENS = 4096;
 

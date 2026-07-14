@@ -36,9 +36,11 @@ import { Route as CopilotIndexRouteImport } from './routes/copilot/index'
 import { Route as ConfigIndexRouteImport } from './routes/config/index'
 import { Route as ConcorrenciaIndexRouteImport } from './routes/concorrencia/index'
 import { Route as ComplianceIndexRouteImport } from './routes/compliance/index'
+import { Route as CommandIndexRouteImport } from './routes/command/index'
 import { Route as BibliotecaIndexRouteImport } from './routes/biblioteca/index'
 import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
 import { Route as AudienciaIndexRouteImport } from './routes/audiencia/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdmIndexRouteImport } from './routes/adm/index'
 import { Route as AnaliseCandidatoIndexRouteImport } from './routes/analise/candidato/index'
 
@@ -177,6 +179,11 @@ const ComplianceIndexRoute = ComplianceIndexRouteImport.update({
   path: '/compliance/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommandIndexRoute = CommandIndexRouteImport.update({
+  id: '/command/',
+  path: '/command/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BibliotecaIndexRoute = BibliotecaIndexRouteImport.update({
   id: '/biblioteca/',
   path: '/biblioteca/',
@@ -190,6 +197,11 @@ const AuditoriaIndexRoute = AuditoriaIndexRouteImport.update({
 const AudienciaIndexRoute = AudienciaIndexRouteImport.update({
   id: '/audiencia/',
   path: '/audiencia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdmIndexRoute = AdmIndexRouteImport.update({
@@ -206,9 +218,11 @@ const AnaliseCandidatoIndexRoute = AnaliseCandidatoIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/adm/': typeof AdmIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/command/': typeof CommandIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
   '/config/': typeof ConfigIndexRoute
@@ -240,9 +254,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/adm': typeof AdmIndexRoute
+  '/admin': typeof AdminIndexRoute
   '/audiencia': typeof AudienciaIndexRoute
   '/auditoria': typeof AuditoriaIndexRoute
   '/biblioteca': typeof BibliotecaIndexRoute
+  '/command': typeof CommandIndexRoute
   '/compliance': typeof ComplianceIndexRoute
   '/concorrencia': typeof ConcorrenciaIndexRoute
   '/config': typeof ConfigIndexRoute
@@ -275,9 +291,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/adm/': typeof AdmIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/command/': typeof CommandIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
   '/config/': typeof ConfigIndexRoute
@@ -311,9 +329,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/adm/'
+    | '/admin/'
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/command/'
     | '/compliance/'
     | '/concorrencia/'
     | '/config/'
@@ -345,9 +365,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/adm'
+    | '/admin'
     | '/audiencia'
     | '/auditoria'
     | '/biblioteca'
+    | '/command'
     | '/compliance'
     | '/concorrencia'
     | '/config'
@@ -379,9 +401,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/adm/'
+    | '/admin/'
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/command/'
     | '/compliance/'
     | '/concorrencia/'
     | '/config/'
@@ -414,9 +438,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdmIndexRoute: typeof AdmIndexRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   AudienciaIndexRoute: typeof AudienciaIndexRoute
   AuditoriaIndexRoute: typeof AuditoriaIndexRoute
   BibliotecaIndexRoute: typeof BibliotecaIndexRoute
+  CommandIndexRoute: typeof CommandIndexRoute
   ComplianceIndexRoute: typeof ComplianceIndexRoute
   ConcorrenciaIndexRoute: typeof ConcorrenciaIndexRoute
   ConfigIndexRoute: typeof ConfigIndexRoute
@@ -637,6 +663,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComplianceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/command/': {
+      id: '/command/'
+      path: '/command'
+      fullPath: '/command/'
+      preLoaderRoute: typeof CommandIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/biblioteca/': {
       id: '/biblioteca/'
       path: '/biblioteca'
@@ -656,6 +689,13 @@ declare module '@tanstack/react-router' {
       path: '/audiencia'
       fullPath: '/audiencia/'
       preLoaderRoute: typeof AudienciaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/adm/': {
@@ -678,9 +718,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdmIndexRoute: AdmIndexRoute,
+  AdminIndexRoute: AdminIndexRoute,
   AudienciaIndexRoute: AudienciaIndexRoute,
   AuditoriaIndexRoute: AuditoriaIndexRoute,
   BibliotecaIndexRoute: BibliotecaIndexRoute,
+  CommandIndexRoute: CommandIndexRoute,
   ComplianceIndexRoute: ComplianceIndexRoute,
   ConcorrenciaIndexRoute: ConcorrenciaIndexRoute,
   ConfigIndexRoute: ConfigIndexRoute,

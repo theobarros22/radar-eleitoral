@@ -187,7 +187,13 @@ export function useTerritoriosReais(limit = 100) {
         if (population) populations.set(code, population);
       });
 
-      const enriched = (scoresResult.data ?? []).map((row: any): TerritorioReal => {
+      const enriched = (scoresResult.data ?? [])
+        // Score sem fonte eleitoral oficial declarada não pode ser apresentado como real.
+        .filter((row: any) => {
+          const source = String(parseObject(row.explicacao).fonte ?? parseObject(row.explicacao).source ?? "").toLowerCase();
+          return source.includes("tse") && !source.includes("proxy");
+        })
+        .map((row: any): TerritorioReal => {
         const explanation = parseObject(row.explicacao);
         const code = String(row.cd_municipio);
         const municipality = names.get(code) ?? explanation.nm_municipio ?? `Município ${code}`;

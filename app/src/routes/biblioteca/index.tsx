@@ -200,7 +200,7 @@ function BibliotecaPage() {
                     </span>
                     <div className="flex items-center gap-2">
                       <span className={`text-[8px] font-bold px-1.5 py-0.5 border ${getStatusColor(item.status)}`}>
-                        {item.status.toUpperCase()}
+                        {(item.status ?? "SEM STATUS").toUpperCase()}
                       </span>
                       {getJuridicoIcon(item.status_juridico)}
                     </div>
@@ -270,7 +270,7 @@ function BibliotecaPage() {
                     <div className={`p-4 border ${getStatusColor(selectedItem.status_juridico)}`}>
                       <div className="flex justify-between items-center border-b border-current/20 pb-2 mb-2">
                         <span className="font-bold uppercase tracking-wider text-[10px]">
-                          PARECER SINAL VERDE: {selectedItem.status_juridico.toUpperCase()}
+                          PARECER SINAL VERDE: {(selectedItem.status_juridico ?? "PENDENTE").toUpperCase()}
                         </span>
                         {selectedItem.status_juridico === "Aprovado" ? (
                           <ShieldCheck className="w-5 h-5" />

@@ -4,6 +4,7 @@ import { type LocalVotacaoEnriquecido } from "~/hooks/useLocaisVotacao";
 import { type NoticiaLocal } from "~/hooks/useInteligencia";
 import { type IdeologiaZona } from "~/hooks/useEspectro";
 import { type ScoreSnapshot } from "~/hooks/useScoreSnapshots";
+import { type POI } from "~/hooks/usePois";
 import { getTema, SENTIMENTO_CORES, type TemaTerritorial } from "~/lib/temas";
 
 type CamadaKey = "ioc" | "iat" | "risco" | "score";
@@ -60,6 +61,8 @@ export function LeafletMap({
   isSP,
   campanha,
   zonas,
+  pois,
+  poiCategories,
 }: {
   locais: LocalVotacaoEnriquecido[];
   noticias: NoticiaLocal[];
@@ -87,6 +90,8 @@ export function LeafletMap({
   isSP: boolean;
   campanha: any;
   zonas: IdeologiaZona[];
+  pois?: POI[];
+  poiCategories?: Record<string, boolean>;
 }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -128,7 +133,7 @@ export function LeafletMap({
     }).addTo(map);
 
     L.control.attribution({ position: "bottomleft", prefix: false })
-      .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>')
+      .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>')
       .addTo(map);
 
     mapInstanceRef.current = map;
@@ -185,7 +190,9 @@ export function LeafletMap({
     socialLayers,
     centerCoords,
     zonas,
-    snapshots
+    snapshots,
+    pois,
+    poiCategories
   ]);
 
   function updateLayers(map: any) {
@@ -621,9 +628,9 @@ export function LeafletMap({
     }
 
     if (socialLayers.campanha) {
-      const points = isSP
-        ? [[-23.09, -47.22, "Comitê Central Natthalia 77", "Rua XV de Novembro, Centro"], [-23.108, -47.236, "Ação de Adesivaço e Panfletagem", "Av. Francisco de Paula Leite"]]
-        : [[-22.911, -42.822, "Comitê Central", "Av. Amaral Peixoto, Centro"], [-22.931, -42.981, "Ponto de Apoio Itaipuaçu", "Rua 36"]];
+      // Não há fonte persistida de atividades de campanha nesta camada ainda.
+      // Coordenadas fixas de demonstração não podem aparecer como operação real.
+      const points: Array<[number, number, string, string]> = [];
       points.forEach(([lat, lng, desc, endereco]) => {
         const icon = L.divIcon({
           className: "custom-marker",
@@ -641,6 +648,40 @@ export function LeafletMap({
           <b>⚪ ATIVIDADE DE CAMPANHA</b><br/>
           ${desc}<br/>
           <span style="opacity:0.6">${endereco}</span>
+        </div>`);
+        layersRef.current.push(marker);
+      });
+    }
+
+    // ── POIs (Pontos de Interesse) ──
+    if (pois && poiCategories) {
+      const activePois = pois.filter(p => {
+        // Mapeamento simples de categoria POI para a chave do toggle
+        const cat = p.categoria?.toLowerCase() || "";
+        if (cat.includes("igreja") || cat.includes("religião") || cat.includes("templo") || cat.includes("place_of_worship")) return poiCategories["igreja"];
+        if (cat.includes("escola") || cat.includes("school") || cat.includes("education")) return poiCategories["escola"];
+        if (cat.includes("mercado") || cat.includes("supermarket") || cat.includes("shop")) return poiCategories["mercado"];
+        if (cat.includes("saúde") || cat.includes("hospital") || cat.includes("clinic") || cat.includes("health")) return poiCategories["saude"];
+        return false;
+      });
+
+      activePois.forEach((poi) => {
+        const iconHtml = `<div style="
+            width:10px;height:10px;background:#B0C4FF;
+            border:1px solid #FFFFFF;border-radius:50%;
+            box-shadow:0 0 6px #B0C4FF;
+          "></div>`;
+        
+        const icon = L.divIcon({
+          className: "custom-marker",
+          html: iconHtml,
+          iconSize: [10, 10],
+          iconAnchor: [5, 5],
+        });
+        const marker = L.marker([poi.lat, poi.lng], { icon }).addTo(map);
+        marker.bindTooltip(`<div style="font-family:JetBrains Mono,monospace;font-size:11px;background:#0E0E0E;color:#FFFFFF;border:1px solid #B0C4FF;padding:4px 8px;">
+          <b>${poi.nome}</b><br/>
+          <span style="opacity:0.6;font-size:9px;">${poi.categoria.toUpperCase()}</span>
         </div>`);
         layersRef.current.push(marker);
       });

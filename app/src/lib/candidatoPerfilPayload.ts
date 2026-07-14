@@ -1,38 +1,62 @@
-// Monta o payload de upsert para public.candidato_perfil a partir do DNA gerado
-// (IA ou fallback). Mantém o mesmo formato que analise/candidato/index.tsx espera
-// ao LER de volta: temas_secundarios como objeto { list, dna_politico, dna_profissional,
-// dna_eleitoral }, nao um array simples — ver ensureDnaRecord() no mesmo arquivo.
+const ARQUETIPO_MAX = 120;
 
-export interface CandidatoDnaParsed {
-  arquetipo?: string | null;
-  temas_principais?: string[] | null;
-  temas_secundarios?: string[] | null;
-  tom_comunicacao?: string | null;
-  forca_narrativa?: number | null;
-  resumo_executivo?: string | null;
-  espectro_ideologico?: string | null;
-  modelo_ia?: string | null;
-  dna_profissional?: Record<string, number> | null;
-  dna_politico?: Record<string, number> | null;
-  dna_eleitoral?: Record<string, number> | null;
-}
-
-export function buildCandidatoPerfilPayload(campanhaId: string, parsed: CandidatoDnaParsed) {
+export function buildCandidatoPerfilPayload(campanhaId: string, parsed: any, resumoExecutivo?: string) {
   return {
     campanha_id: campanhaId,
-    arquetipo: parsed.arquetipo ?? null,
-    temas_principais: parsed.temas_principais ?? [],
+    arquetipo: normalizeText(parsed.arquetipo, ARQUETIPO_MAX) || "ARQUETIPO NAO CLASSIFICADO",
+    temas_principais: normalizeTemasPrincipais(parsed.temas_principais),
     temas_secundarios: {
-      list: parsed.temas_secundarios ?? [],
-      dna_politico: parsed.dna_politico ?? {},
-      dna_profissional: parsed.dna_profissional ?? {},
-      dna_eleitoral: parsed.dna_eleitoral ?? {},
+      list: normalizeStringArray(parsed.temas_secundarios),
+      valores: normalizeStringArray(parsed.valores),
+      narrativas: normalizeStringArray(parsed.narrativas),
+      vetores_linguisticos: normalizeStringArray(parsed.vetores_linguisticos),
+      temas_rejeicao: normalizeStringArray(parsed.temas_rejeicao),
+      posicionamento_estrategico: normalizeText(parsed.posicionamento_estrategico),
+      dna_eleitoral: parsed.dna_eleitoral ?? null,
+      dna_politico: parsed.dna_politico ?? null,
+      dna_profissional: parsed.dna_profissional ?? null,
     },
-    tom_comunicacao: parsed.tom_comunicacao ?? null,
-    forca_narrativa: parsed.forca_narrativa ?? null,
-    resumo_executivo: parsed.resumo_executivo ?? null,
-    espectro_ideologico: parsed.espectro_ideologico ?? null,
-    modelo_ia: parsed.modelo_ia ?? null,
-    gerado_em: new Date().toISOString(),
+    tom_comunicacao: normalizeText(parsed.tom_comunicacao),
+    forca_narrativa: normalizeScore(parsed.forca_narrativa),
+    resumo_executivo: normalizeText(resumoExecutivo || parsed.resumo_executivo),
+    espectro_ideologico: normalizeText(parsed.espectro_ideologico),
+    modelo_ia: normalizeText(parsed.modelo_ia || "Gemini 3.5 Flash (Centralizado)"),
   };
+}
+
+function normalizeText(value: unknown, maxLength?: number) {
+  if (value == null) return "";
+  const text = String(value).replace(/\s+/g, " ").trim();
+  return maxLength ? text.slice(0, maxLength) : text;
+}
+
+function normalizeStringArray(value: unknown) {
+  if (Array.isArray(value)) return value.map((item) => normalizeText(item)).filter(Boolean);
+  if (typeof value === "string") {
+    return value.split(",").map((item) => normalizeText(item)).filter(Boolean);
+  }
+  return [];
+}
+
+function normalizeTemasPrincipais(value: unknown) {
+  if (!Array.isArray(value)) return normalizeStringArray(value);
+  return value.map((tema) => {
+    if (tema && typeof tema === "object" && !Array.isArray(tema)) {
+      const record = tema as Record<string, unknown>;
+      return {
+        sigla: normalizeText(record.sigla, 12),
+        titulo: normalizeText(record.titulo, 80),
+        prioridade: normalizeText(record.prioridade, 30),
+      };
+    }
+    return normalizeText(tema, 80);
+  }).filter(Boolean);
+}
+
+function normalizeScore(value: unknown) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0.85;
+  if (numeric > 1) return Math.min(1, numeric / 100);
+  if (numeric < 0) return 0;
+  return numeric;
 }

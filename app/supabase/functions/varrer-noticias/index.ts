@@ -126,7 +126,7 @@ ${batch.map((n, i) => `[${i + 1}] ${n.titulo}\nFonte: ${n.fonte}\nURL: ${n.url}`
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -290,7 +290,7 @@ serve(async (req) => {
         longitude: item.longitude,
         palavras_chave: item.palavras_chave,
         confianca: item.confianca,
-        processado_por: "gemini-2.5-flash",
+        processado_por: "gemini-3.5-flash",
         ativo: true,
       };
 

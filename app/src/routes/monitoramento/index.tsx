@@ -19,6 +19,7 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { supabase } from "~/lib/supabase";
 import { SinalVerdeModal } from "~/components/ui/SinalVerdeModal";
 import { FacebookObserverConfig } from "~/components/radar/FacebookObserverConfig";
+import { FeedNoticias } from "~/components/radar/FeedNoticias";
 
 interface MonitoredTerm {
   id: string;
@@ -92,16 +93,37 @@ function ReputationMonitorPage() {
         .order("created_at", { ascending: false });
       setTerms(termsData || []);
 
-      // Fetch Mentions
+      // Fetch Mentions from noticias_monitoramento (substituting reputation_mentions)
       const { data: mentionsData } = await (supabase as any)
-        .from("reputation_mentions")
+        .from("noticias_monitoramento")
         .select(`
-          *,
-          monitored_term:monitored_terms(term)
+          id, titulo, resumo, url, publicado_at, sentimento,
+          fontes_monitoramento(nome)
         `)
-        .eq("campaign_id", campanha.id)
-        .order("created_at", { ascending: false });
-      setMentions(mentionsData || []);
+        .order("publicado_at", { ascending: false })
+        .limit(25);
+
+      const mappedMentions = (mentionsData || []).map((n: any) => ({
+        id: n.id,
+        title: n.titulo,
+        summary: n.resumo || "",
+        source_name: n.fontes_monitoramento?.nome || "Firecrawl",
+        source_url: n.url,
+        sentiment: n.sentimento === "alerta" ? "critico" : (n.sentimento || "neutro"),
+        reputational_risk: (n.sentimento === "alerta" || n.sentimento === "negativo") ? 8 : 2,
+        political_risk: (n.sentimento === "alerta" || n.sentimento === "negativo") ? 7 : 2,
+        communication_risk: (n.sentimento === "alerta" || n.sentimento === "negativo") ? 6 : 1,
+        legal_attention_level: 1,
+        urgency_score: (n.sentimento === "alerta" || n.sentimento === "negativo") ? 8 : 3,
+        ai_summary: n.resumo || "",
+        ai_recommendation: "",
+        recommended_action: "",
+        status: "aberto",
+        created_at: n.publicado_at,
+        monitored_term: { term: "Geral" }
+      }));
+
+      setMentions(mappedMentions);
 
       // Fetch Crisis Alerts
       const { data: alertsData } = await (supabase as any)
@@ -341,6 +363,16 @@ function ReputationMonitorPage() {
           <p className="text-sm font-bold text-primary mt-2">FONTE PÚBLICA / RSS</p>
         </div>
       </div>
+
+      <section className="border border-surface-border bg-[#0E0E0E]">
+        <div className="border-b border-surface-border px-4 py-3 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+            <Globe className="w-4 h-4" /> Notícias reais do RJ
+          </h2>
+          <span className="text-[9px] text-outline">FONTE: FIRECRAWL</span>
+        </div>
+        <FeedNoticias sg_uf={campanha?.sg_uf ?? "RJ"} className="h-[430px] w-full border-l-0" maxItems={25} />
+      </section>
 
       {/* ── MAIN CONTENT GRID ── */}
       <div className="grid grid-cols-12 gap-6">

@@ -181,4 +181,5 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | 050 | (QUEIMADO - nao usar, colisao historica)      | -      | -        |
 | 051 | operacao_liderancas_agendas_tarefas_decisoes  | Claude | aplicada |
 | 052 | situacao_diaria                               | Claude | aplicada |
-| 053+ | LIVRE - reservar aqui antes de usar          |        |          |
+| 053 | resumo_votos_candidato_viabilidade (fix 18s->20ms) | Claude | aplicada |
+| 054+ | LIVRE - reservar aqui antes de usar          |        |          |

@@ -87,7 +87,7 @@ const NAV_SECTIONS = [
   {
     label: "ESTRATEGIA",
     items: [
-      { to: "/meta", label: "Planejador de Meta", icon: Target },
+      { to: "/meta/", label: "Planejador de Meta", icon: Target },
       { to: "/analise/candidato/", label: "DNA do Candidato", icon: Target },
       { to: "/receptividade/", label: "Receptividade Proxy", icon: GitCompare },
       { to: "/concorrencia/", label: "Radar Concorrencia", icon: Crosshair },
@@ -98,7 +98,7 @@ const NAV_SECTIONS = [
   {
     label: "ACAO",
     items: [
-      { to: "/operacao", label: "Operacao", icon: Activity },
+      { to: "/operacao/", label: "Operacao", icon: Activity },
       { to: "/execucao/", label: "Plano de Acao", icon: ClipboardList },
       { to: "/relatorios/", label: "Relatorio Executivo", icon: FileText },
     ],

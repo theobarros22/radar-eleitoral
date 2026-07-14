@@ -25,7 +25,7 @@ function DashboardPage() {
     limit: 100
   });
   const { data: warRoomData, loading: loadingWarRoom } = useWarRoom();
-  const { data: socioData, loading: loadingSocio } = useSocioeconomico(campanha?.cd_municipio ?? null);
+  const { data: socioData, loading: loadingSocio } = useSocioeconomico((campanha as any)?.cd_municipio ?? null);
   const { noticias, loading: loadingNoticias } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null);
   const hasRealScores = scores.length > 0 && medias != null;
   const hasRealNoticias = noticias.length > 0;

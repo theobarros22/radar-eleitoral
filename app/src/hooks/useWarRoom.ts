@@ -148,8 +148,8 @@ export function useWarRoom() {
   const loadWarRoomEntities = useCallback(async () => {
     if (!campanha) return;
     const [resSituacao, resDecisoes] = await Promise.all([
-      supabase.from("situacao_diaria").select("*").eq("campanha_id", campanha!.id).order("data", { ascending: false }).limit(1).single(),
-      supabase.from("decisoes").select("*").eq("campanha_id", campanha!.id).order("decidido_em", { ascending: false }).limit(20)
+      (supabase as any).from("situacao_diaria").select("*").eq("campanha_id", campanha!.id).order("data", { ascending: false }).limit(1).single(),
+      (supabase as any).from("decisoes").select("*").eq("campanha_id", campanha!.id).order("decidido_em", { ascending: false }).limit(20)
     ]);
     
     if (!resSituacao.error && resSituacao.data) {

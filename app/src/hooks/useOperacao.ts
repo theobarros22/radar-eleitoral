@@ -93,7 +93,7 @@ export function useOperacao(campanha_id: string | null | undefined) {
   }, [campanha_id]);
 
   const updateTarefaStatus = async (id: string, novoStatus: Tarefa["status"]) => {
-    const { error } = await supabase.from("tarefas").update({ status: novoStatus }).eq("id", id);
+    const { error } = await (supabase as any).from("tarefas").update({ status: novoStatus }).eq("id", id);
     if (!error) {
       setTarefas((prev) => prev.map((t) => (t.id === id ? { ...t, status: novoStatus } : t)));
     }

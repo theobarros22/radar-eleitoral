@@ -203,7 +203,7 @@ export function InteligenciaSuperior({
                             <span className="whitespace-pre-wrap flex-grow">{item}</span>
                             <button 
                               onClick={async () => {
-                                const { error } = await supabase.from('tarefas').insert({
+                                const { error } = await (supabase as any).from('tarefas').insert({
                                   campanha_id: campanhaId,
                                   titulo: item.length > 100 ? item.substring(0, 97) + '...' : item,
                                   descricao: item,

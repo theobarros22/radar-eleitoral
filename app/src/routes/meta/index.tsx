@@ -28,7 +28,7 @@ function MetaWizard() {
     setSuccess(false);
 
     try {
-      const { data, error } = await supabase.rpc("fn_viabilidade_meta", {
+      const { data, error } = await (supabase as any).rpc("fn_viabilidade_meta", {
         p_campanha_id: campanha.id,
         p_votos: parseInt(votos, 10),
       });
@@ -55,7 +55,7 @@ function MetaWizard() {
 
     try {
       // 1. Inserir ou atualizar na metas_campanha
-      const { error: errCampanha } = await supabase
+      const { error: errCampanha } = await (supabase as any)
         .from("metas_campanha")
         .upsert(
           {
@@ -72,7 +72,7 @@ function MetaWizard() {
       if (errCampanha) throw errCampanha;
 
       // 2. Chamar decomposicao
-      const { data: decomposicao, error: errDecomp } = await supabase.rpc("fn_decompor_meta", {
+      const { data: decomposicao, error: errDecomp } = await (supabase as any).rpc("fn_decompor_meta", {
         p_campanha_id: campanha.id,
         p_votos_total: parseInt(votos, 10),
       });
@@ -89,7 +89,7 @@ function MetaWizard() {
           origem: "automatica",
         }));
 
-        const { error: errTerritorio } = await supabase
+        const { error: errTerritorio } = await (supabase as any)
           .from("metas_territorio")
           .upsert(inserts, { onConflict: "campanha_id, cd_municipio, nr_zona" });
 

@@ -86,7 +86,11 @@ function ideologiaLabel(idx: number | null): string {
 // â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function MapaPage() {
   const { campanha, loading: loadingCampanha } = useCampanha();
-  const { locais, loading: loadingLocais } = useLocaisVotacao(campanha?.id ?? null, campanha?.sg_uf ?? null);
+  const { locais, loading: loadingLocais } = useLocaisVotacao(
+    campanha?.id ?? null,
+    campanha?.sg_uf ?? null,
+    campanha?.nm_municipio ?? null
+  );
   const { snapshots, loading: loadingSnapshots } = useScoreSnapshots(campanha?.id ?? null);
   const [varrendo, setVarrendo] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);

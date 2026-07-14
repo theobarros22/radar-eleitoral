@@ -182,4 +182,5 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | 051 | operacao_liderancas_agendas_tarefas_decisoes  | Claude | aplicada |
 | 052 | situacao_diaria                               | Claude | aplicada |
 | 053 | resumo_votos_candidato_viabilidade (fix 18s->20ms) | Claude | aplicada |
-| 054+ | LIVRE - reservar aqui antes de usar          |        |          |
+| 054 | resumo_eleitores_municipio_decompor (fix 60s->30ms) | Claude | aplicada |
+| 055+ | LIVRE - reservar aqui antes de usar          |        |          |

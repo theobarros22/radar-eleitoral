@@ -66,7 +66,7 @@ function MetaWizard() {
             teto_historico: viabilidade?.teto_historico,
             piso_historico: viabilidade?.piso_estimado,
           },
-          { onConflict: "campanha_id, cenario" }
+          { onConflict: "campanha_id,cenario" }
         );
 
       if (errCampanha) throw errCampanha;
@@ -89,9 +89,20 @@ function MetaWizard() {
           origem: "automatica",
         }));
 
+        // Decomposicao automatica substitui a anterior (nao ha constraint unica
+        // compativel com ON CONFLICT em (campanha_id, cd_municipio, nr_zona) —
+        // o indice ux_metas_territorio usa COALESCE e o PostgREST nao o enxerga).
+        const { error: errLimpa } = await (supabase as any)
+          .from("metas_territorio")
+          .delete()
+          .eq("campanha_id", campanha.id)
+          .eq("origem", "automatica");
+
+        if (errLimpa) throw errLimpa;
+
         const { error: errTerritorio } = await (supabase as any)
           .from("metas_territorio")
-          .upsert(inserts, { onConflict: "campanha_id, cd_municipio, nr_zona" });
+          .insert(inserts);
 
         if (errTerritorio) throw errTerritorio;
       }

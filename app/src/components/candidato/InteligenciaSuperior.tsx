@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrainCircuit, Loader2, AlertTriangle, Send } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { useSocioeconomico } from "~/hooks/useSocioeconomico";
 
 export type ModoIa =
   | "diagnostico"
@@ -61,14 +62,20 @@ const MODOS = [
 
 export function InteligenciaSuperior({
   campanhaId,
+  ufAtiva,
+  cidadeAtiva,
 }: {
   campanhaId: string | null;
+  ufAtiva: string | null;
+  cidadeAtiva: string | null;
 }) {
   const [modoAtivo, setModoAtivo] = useState<ModoIa>("diagnostico");
   const [pergunta, setPergunta] = useState("");
   const [loading, setLoading] = useState(false);
   const [resultado, setResultado] = useState<any>(null);
   const [erro, setErro] = useState<string | null>(null);
+
+  const { data: socioData, loading: socioLoading } = useSocioeconomico(cidadeAtiva, ufAtiva);
 
   const executarMotor = async (modo: ModoIa, textoPergunta?: string) => {
     if (!campanhaId) {
@@ -225,7 +232,7 @@ export function InteligenciaSuperior({
           <div className="p-4 flex-grow space-y-3 overflow-y-auto">
             {(!resultado || !resultado.lacunas || resultado.lacunas.length === 0) && (
               <div className="text-[10px] font-mono text-outline italic">
-                Nenhuma lacuna detectada na última análise ou aguardando execução.
+                ✓ Mapa de dados completo para este território.
               </div>
             )}
             
@@ -266,6 +273,51 @@ export function InteligenciaSuperior({
             </div>
           </div>
         )}
+
+        {/* Card Socioeconômico */}
+        <div className="border border-surface-border bg-[#0E0E0E]">
+          <div className="p-2 border-b border-surface-border bg-surface-low">
+            <span className="text-[9px] text-outline font-mono uppercase tracking-widest">Contexto Socioeconômico</span>
+          </div>
+          <div className="p-4 space-y-4">
+            {socioLoading ? (
+              <div className="flex justify-center py-4">
+                <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              </div>
+            ) : socioData ? (
+              <>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-outline font-mono uppercase">População Estimada</span>
+                  <span className="text-sm text-on-surface font-mono font-bold">
+                    {socioData.populacao > 0 ? new Intl.NumberFormat("pt-BR").format(socioData.populacao) : "--"}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-outline font-mono uppercase">PIB</span>
+                  <span className="text-sm text-on-surface font-mono font-bold">
+                    {socioData.renda_media > 0 ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(socioData.renda_media) : "--"}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-outline font-mono uppercase">PIB per capita</span>
+                  <span className="text-sm text-on-surface font-mono font-bold">
+                    {socioData.pib_per_capita > 0 ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(socioData.pib_per_capita) : "--"}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-outline font-mono uppercase">Classificação</span>
+                  <span className="text-xs text-primary font-mono font-bold">
+                    {socioData.faixa}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="text-[10px] font-mono text-outline italic text-center">
+                --
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useRef, useMemo } from "react";
 import {
   Search,
@@ -17,6 +17,7 @@ import { TEMAS, TEMAS_LIST, SENTIMENTO_CORES, getTema, type TemaTerritorial } fr
 import { useCampanha } from "~/hooks/useCampanha";
 import { useLocaisVotacao, type LocalVotacaoEnriquecido } from "~/hooks/useLocaisVotacao";
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
+import { usePois, type POI } from "~/hooks/usePois";
 import { supabase } from "~/lib/supabase";
 import L from "~/lib/leaflet-global";
 // NÃƒO importar "leaflet.markercluster" estaticamente: o plugin espera o global
@@ -36,7 +37,7 @@ import { ZonaPanel } from "~/components/mapa/ZonaPanel";
 
 type Classificacao = "OURO" | "PRATA" | "BRONZE" | "OBSERVAR";
 type CamadaKey = "ioc" | "iat" | "risco" | "score";
-type ViewMode = "scores" | "noticias" | "espectro" | "ambos";
+
 
 const CAMADAS: { key: CamadaKey; label: string; cor: string }[] = [
   { key: "ioc", label: "Oportunidade (IOC)", cor: "#58FF3A" },
@@ -90,6 +91,7 @@ function MapaPage() {
   const [varrendo, setVarrendo] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const { noticias, loading: loadingNoticias } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null, refreshTrigger);
+  const { pois, error: poisError } = usePois(campanha?.sg_uf ?? null, campanha?.nm_municipio ?? null);
 
   const [selectedLocalId, setSelectedLocalId] = useState<string | number | null>(null);
   const [selectedNoticiaId, setSelectedNoticiaId] = useState<string | null>(null);
@@ -114,6 +116,13 @@ function MapaPage() {
     crises: false,
     influenciadores: false,
     campanha: false,
+  });
+
+  const [poiCategories, setPoiCategories] = useState<Record<string, boolean>>({
+    igreja: false,
+    escola: false,
+    mercado: false,
+    saude: false,
   });
   const isSP = campanha?.sg_uf === "SP";
   const cidadeBase = campanha?.nm_municipio?.trim() || null;
@@ -282,6 +291,8 @@ function MapaPage() {
           isSP={isSP}
           campanha={campanha}
           zonas={zonas}
+          pois={pois}
+          poiCategories={poiCategories}
         />
 
         {/* HUD Top Bar & Search */}
@@ -444,6 +455,35 @@ function MapaPage() {
                   </label>
                 ))}
               </div>
+
+              <div className="border-t border-surface-border my-2" />
+              <p className="text-label-caps text-on-surface-variant mb-2" style={{ fontSize: "9px" }}>PONTOS DE INTERESSE (POI)</p>
+              {poisError ? (
+                <div className="bg-critical/10 border border-critical/30 p-2 mt-1">
+                  <p className="text-[9px] text-critical font-mono leading-relaxed">
+                    {poisError}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {[
+                    { key: "igreja", label: "✝️ Igrejas/Templos" },
+                    { key: "escola", label: "📚 Escolas" },
+                    { key: "mercado", label: "🛒 Mercados" },
+                    { key: "saude", label: "🏥 Saúde/Postos" },
+                  ].map((poi) => (
+                    <label key={poi.key} className="flex items-center gap-2 text-xs text-on-surface-variant hover:text-on-surface cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={poiCategories[poi.key]}
+                        onChange={(e) => setPoiCategories((prev) => ({ ...prev, [poi.key]: e.target.checked }))}
+                        className="accent-primary"
+                      />
+                      <span style={{ color: poiCategories[poi.key] ? "#FFFFFF" : "inherit" }}>{poi.label}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

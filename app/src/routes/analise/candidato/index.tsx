@@ -11,51 +11,21 @@ import {
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { supabase } from "~/lib/supabase";
+import { buildCandidatoPerfilPayload } from "~/lib/candidatoPerfilPayload";
 import { InteligenciaSuperior } from "~/components/candidato/InteligenciaSuperior";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 
-// Fallback de dados para Beny Balabram caso o banco esteja vazio
+// Estado honesto quando o perfil ainda não foi persistido. Nunca usar dados de demonstração.
 const PERFIL_FALLBACK = {
-  arquetipo: "O MENTOR VISIONÁRIO",
-  dna_profissional: {
-    "psicanalise": 98,
-    "mentoria": 92,
-    "educacao": 88,
-    "advocacia": 65
-  },
-  dna_politico: {
-    "liberdade_individual": 92,
-    "responsabilidade_familiar": 88,
-    "meritocracia": 84,
-    "inovacao": 87
-  },
-  dna_eleitoral: {
-    "saude_mental": 95,
-    "familia": 90,
-    "educacao_emocional": 88,
-    "ia": 85,
-    "futuro_do_trabalho": 83,
-    "desenvolvimento_humano": 82
-  },
-  temas_principais: [
-    { sigla: "SAU", titulo: "SAÚDE MENTAL", prioridade: "PRIORIDADE 01" },
-    { sigla: "FAM", titulo: "DEFESA DA FAMÍLIA", prioridade: "PRIORIDADE 02" },
-    { sigla: "EDU", titulo: "EDUCAÇÃO EMOCIONAL", prioridade: "PRIORIDADE 03" },
-  ],
-  temas_secundarios: ["SAÚDE MENTAL", "DEFESA DA FAMÍLIA", "EDUCAÇÃO EMOCIONAL", "TECNOLOGIA E IA", "DESENVOLVIMENTO HUMANO", "FUTURO DO TRABALHO"],
-  tom_comunicacao: "Empático, analítico e propositivo.",
-  forca_narrativa: 0.94,
-  resumo_executivo: "Equilibrando o desenvolvimento humano com a inovação tecnológica no Rio de Janeiro.",
-  espectro_ideologico: "Centro-Direita",
-  modelo_ia: "Gemini 3.5 Flash",
-  palavras_chave: [
-    { palavra: "FUTURO", peso: "9.2k", pct: 92 },
-    { palavra: "TRABALHO", peso: "7.8k", pct: 78 },
-    { palavra: "FAMÍLIA", peso: "6.5k", pct: 65 },
-  ],
-  eixo_x_prog: -1.8,
-  eixo_y_ideo: 3.2,
+  arquetipo: "DADOS NÃO DISPONÍVEIS",
+  dna_profissional: {}, dna_politico: {}, dna_eleitoral: {},
+  temas_principais: [] as string[], temas_secundarios: [] as string[],
+  tom_comunicacao: "DADOS NÃO DISPONÍVEIS", forca_narrativa: 0, resumo_executivo: "DADOS NÃO DISPONÍVEIS",
+  espectro_ideologico: "DADOS NÃO DISPONÍVEIS", modelo_ia: "NÃO GERADO",
+  palavras_chave: [] as string[],
+  eixo_x_prog: 0,
+  eixo_y_ideo: 0,
 };
 
 const ensureDnaRecord = (val: any, defaultVal: Record<string, number>): Record<string, number> => {
@@ -308,29 +278,10 @@ function DNACandidatoPage() {
  
       // Persiste no Supabase
       const activeCampanhaId = campanha?.id ?? "c0000000-0000-0000-0000-000000000001";
+      const perfilPayload = buildCandidatoPerfilPayload(activeCampanhaId, parsed);
       const { error: dbErr } = await supabase
         .from("candidato_perfil")
-        .upsert({
-          campanha_id: activeCampanhaId,
-          arquetipo: parsed.arquetipo,
-          temas_principais: parsed.temas_principais,
-          temas_secundarios: {
-            dna_eleitoral: parsed.dna_eleitoral,
-            dna_politico: parsed.dna_politico,
-            dna_profissional: parsed.dna_profissional,
-            list: parsed.temas_secundarios,
-            valores: parsed.valores,
-            narrativas: parsed.narrativas,
-            vetores_linguisticos: parsed.vetores_linguisticos,
-            temas_rejeicao: parsed.temas_rejeicao,
-            posicionamento_estrategico: parsed.posicionamento_estrategico,
-          },
-          tom_comunicacao: parsed.tom_comunicacao,
-          forca_narrativa: parsed.forca_narrativa,
-          resumo_executivo: parsed.resumo_executivo,
-          espectro_ideologico: parsed.espectro_ideologico,
-          modelo_ia: parsed.modelo_ia,
-        } as any, { onConflict: "campanha_id" });
+        .upsert(perfilPayload as any, { onConflict: "campanha_id" });
  
       if (dbErr) {
         console.warn("Falha ao salvar no Supabase, mantendo localmente:", dbErr.message);
@@ -875,7 +826,11 @@ function DNACandidatoPage() {
       </div>
       ) : (
         <div className="flex-grow overflow-y-auto">
-          <InteligenciaSuperior campanhaId={campanha?.id ?? null} />
+          <InteligenciaSuperior 
+            campanhaId={campanha?.id ?? null} 
+            ufAtiva={campanha?.sg_uf ?? null} 
+            cidadeAtiva={campanha?.nm_municipio ?? null} 
+          />
         </div>
       )}
 

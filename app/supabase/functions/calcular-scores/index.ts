@@ -68,13 +68,17 @@ Deno.serve(async (req) => {
       p_nr_candidato: campanha.nr_candidato,
     });
 
-    const fallbackMunicipios =
-      !zonas?.length
-        ? await loadFallbackScores(adminClient, sg_uf)
-        : [];
+    // Sem a RPC eleitoral oficial, não há base para calcular scores.
+    // Nunca preencher com números derivados/sintéticos.
+    if (!zonas?.length) {
+      return new Response(
+        JSON.stringify({ error: "Dados eleitorais oficiais não encontrados para esta UF/cargo.", zonas_calculadas: 0 }),
+        { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // 3. Calcular scores para cada zona
-    const scores = (zonas?.length ? zonas : fallbackMunicipios).map((z: any) => calcularScoresZona(z, campanha));
+    const scores = zonas.map((z: any) => calcularScoresZona(z, campanha));
 
     // 4. Upsert em batch
     const { error: upsertError } = await adminClient
@@ -215,29 +219,6 @@ function calcularScoresZona(zona: any, campanha: any) {
       taxaPartido: round2(taxaPartido * 100),
     },
   };
-}
-
-async function loadFallbackScores(adminClient: any, sg_uf: string) {
-  const { data } = await adminClient
-    .from("scores_territoriais")
-    .select("cd_municipio,nr_zona,ioc,iat,cvp,risco,concorrencia,score_prioridade,classificacao,explicacao")
-    .is("campanha_id", null)
-    .eq("sg_uf", sg_uf)
-    .order("score_prioridade", { ascending: false })
-    .limit(20);
-
-  return (data ?? []).map((row: any) => ({
-    cd_municipio: row.cd_municipio,
-    nr_zona: row.nr_zona,
-    votos_candidato: Math.max(1, round2(Number(row.score_prioridade ?? 0) * 10)),
-    votos_total: Math.max(1, round2(Number(row.score_prioridade ?? 0) * 20)),
-    votos_partido: Math.max(1, round2(Number(row.iat ?? 0) * 8)),
-    votos_espectro: Math.max(1, round2(Number(row.ioc ?? 0) * 6)),
-    total_eleitores: Math.max(1, round2(Number(row.score_prioridade ?? 0) * 40)),
-    comparecimento: Math.max(1, round2(Number(row.score_prioridade ?? 0) * 30)),
-    abstencao: Math.max(1, round2(Number(row.risco ?? 0) * 10)),
-    votos_concorrente_principal: Math.max(1, round2(Number(row.concorrencia ?? 0) * 5)),
-  }));
 }
 
 function clamp(v: number, min: number, max: number) {

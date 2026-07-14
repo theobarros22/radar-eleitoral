@@ -5,6 +5,7 @@ import zipfile
 import argparse
 import tempfile
 import time
+from pathlib import Path
 import requests
 import psycopg2
 from psycopg2.extras import execute_values
@@ -20,6 +21,7 @@ SEP = ";"
 MAX_BATCH_SIZE = 50000
 SLEEP_TIME = 3
 TIMEOUT_SLEEP_TIME = 300  # 5 minutos
+LOCAL_ZIP_DIR = os.environ.get("RADAR_LOCAL_ZIP_DIR", r"D:\PROJETO RADAR ELEITORAL\dados\tse_zips")
 
 CARGO_TEXTO_PARA_CODIGO = {
     "PRESIDENTE": 1, "GOVERNADOR": 3, "SENADOR": 5, "DEPUTADO FEDERAL": 6,
@@ -48,6 +50,23 @@ def connect():
     return conn
 
 def baixar_zip_para_disco(url: str, label: str) -> str:
+    filename = Path(url).name
+    if LOCAL_ZIP_DIR:
+        os.makedirs(LOCAL_ZIP_DIR, exist_ok=True)
+        local_path = os.path.join(LOCAL_ZIP_DIR, filename)
+        if os.path.exists(local_path) and os.path.getsize(local_path) > 0:
+            print(f"  Reutilizando zip local: {local_path}")
+            return local_path
+        print(f"  Baixando {label} para cache local: {local_path}")
+        r = requests.get(url, timeout=120, stream=True)
+        r.raise_for_status()
+        tmp_path = f"{local_path}.part"
+        with open(tmp_path, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1024 * 1024 * 5):
+                f.write(chunk)
+        os.replace(tmp_path, local_path)
+        return local_path
+
     print(f"  Baixando {label} de {url}...")
     r = requests.get(url, timeout=120, stream=True)
     r.raise_for_status()
@@ -214,7 +233,8 @@ def load_data(conn, uf, ano, cargo_filter=None):
                 total_inserted += len(batch)
                 
     print(f"  [CONCLUÍDO] Total de {total_inserted} novas linhas inseridas com sucesso para {uf} {ano}.")
-    os.remove(zip_path)
+    if not (LOCAL_ZIP_DIR and os.path.abspath(zip_path).startswith(os.path.abspath(LOCAL_ZIP_DIR))):
+        os.remove(zip_path)
 
 def _copy_batch(conn, batch, keys):
     buf = io.StringIO()

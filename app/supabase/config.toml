@@ -3,6 +3,9 @@ project_id = "oshiovjmopuyrxzborli"
 [functions.calcular-scores]
 verify_jwt = true
 
+[functions.ai-gateway]
+verify_jwt = true
+
 [functions.classify-risk]
 verify_jwt = true
 

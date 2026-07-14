@@ -154,7 +154,7 @@ NOTÍCIAS:
 ${batch.map((n, i) => `[${i + 1}] ${n.titulo}\n${n.snippet}\nURL: ${n.url}`).join("\n\n")}`;
 
   // Tentar modelos do mais novo ao mais antigo
-  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash"];
+  const models = ["gemini-3.5-flash"];
 
   for (const model of models) {
     console.log(`   Tentando modelo: ${model}...`);
@@ -245,7 +245,7 @@ async function inserirNoSupabase(classificadas, noticiasOriginais) {
       longitude: item.longitude,
       palavras_chave: item.palavras_chave,
       confianca: item.confianca,
-      processado_por: item.modelo ?? "gemini-2.5-flash",
+      processado_por: item.modelo ?? "gemini-3.5-flash",
       ativo: true,
     };
 

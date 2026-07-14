@@ -19,6 +19,7 @@ import { useTerritoriosReais } from "~/hooks/useTerritoriosReais";
 import { ExplicabilidadeModal, ExplicabilidadeTrigger } from "~/components/ui/ExplicabilidadeModal";
 import { getScoreColor, getConfidenceColor } from "~/lib/scores";
 import { fetchGemini } from "~/lib/aiConfig";
+import { parseAiJson } from "~/lib/parseAiJson";
 import { supabase } from "~/lib/supabase";
 import L from "leaflet";
 
@@ -191,7 +192,7 @@ function WarRoom() {
       const responseText = await fetchGemini(prompt, undefined, "application/json");
       if (!responseText) throw new Error("A resposta da inteligência veio vazia.");
 
-      const parsed = JSON.parse(responseText.trim());
+      const parsed = parseAiJson(responseText);
       setIaResponse(parsed);
     } catch (err: any) {
       console.error(err);
@@ -256,7 +257,7 @@ function WarRoom() {
         severidade: "critico" as const,
         titulo: `[${n.bairro || "Geral"}] ${n.titulo}`,
         tempo: "Recent",
-        tema: n.tema.toUpperCase(),
+        tema: (n.tema ?? "GERAL").toUpperCase(),
       }));
   }, [warRoomData.alertas, noticias]);
 
@@ -620,7 +621,7 @@ function WarRoom() {
                     <div className={`p-4 ${isNegativo ? "bg-critical/5 border border-critical/30" : "bg-surface border border-surface-border"}`}>
                       <div className="flex justify-between items-start mb-2">
                         <span className={`text-[9px] font-bold px-2 py-0.5 font-mono ${isNegativo ? "text-critical bg-critical/10" : "text-primary bg-primary/10"}`}>
-                          {ev.tema.toUpperCase()}
+                          {(ev.tema ?? "GERAL").toUpperCase()}
                         </span>
                         <span className="text-data-sm opacity-50 font-mono">{ev.dataPublicacao}</span>
                       </div>
@@ -628,7 +629,7 @@ function WarRoom() {
                       <p className="text-[12px] opacity-80">{ev.resumo}</p>
                       <div className="mt-3 flex gap-2">
                         <span className="text-[9px] bg-surface-border text-outline px-2 border border-surface-border font-mono">
-                          FONTE: {ev.fonte.toUpperCase()}
+                          FONTE: {(ev.fonte ?? "DESCONHECIDA").toUpperCase()}
                         </span>
                         <span className="text-[9px] bg-surface-border text-outline px-2 border border-surface-border font-mono">
                           BAIRRO: {ev.bairro?.toUpperCase() || "GERAL"}

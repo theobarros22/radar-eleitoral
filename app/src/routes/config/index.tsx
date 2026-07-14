@@ -39,6 +39,8 @@ import {
 import { ALL_COMPLIANCE_RULES, LawRule } from "~/lib/complianceBase";
 import { supabase } from "~/lib/supabase";
 import { fetchGemini } from "~/lib/aiConfig";
+import { parseAiJson } from "~/lib/parseAiJson";
+import { buildCandidatoPerfilPayload } from "~/lib/candidatoPerfilPayload";
 
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCampaignContext } from "~/campaign/CampaignProvider";
@@ -91,29 +93,29 @@ interface SinalVerdeItem {
 }
 
 const CADASTRO_FALLBACK: CadastroMestre = {
-  nome_urna: "Beny Balabram",
-  nome_completo: "Beny Balabram",
-  partido: "PL",
-  numero: "2200",
+  nome_urna: "Nome do Candidato",
+  nome_completo: "Nome Completo",
+  partido: "PARTIDO",
+  numero: "0000",
   cargo: "Deputado Federal",
-  cidade: "Maricá",
-  estado: "RJ",
-  biografia: "Psicanalista, mentor, educador, autor e advogado. Candidato a Deputado Federal no Rio de Janeiro defendendo pautas como saúde mental, fortalecimento da família, educação emocional e o futuro do trabalho com inteligência artificial.",
+  cidade: "Cidade",
+  estado: "UF",
+  biografia: "Insira a biografia do candidato aqui.",
   redes_sociais: {
-    instagram_campanha: ["@benybalabram"],
-    instagram_profissional: ["@benybalabram.profissional"],
-    instagram_pessoal: ["@benybalabram.pessoal"],
-    tiktok: ["benybalabram"],
-    youtube: ["benybalabramtv"],
-    twitter: ["benybalabram"],
-    facebook: ["benybalabram"],
-    linkedin: ["benybalabram"],
-    website: ["www.benybalabram.com.br"],
-    whatsapp: ["5521999999999"],
-    telegram: ["t.me/benybalabram"]
+    instagram_campanha: [""],
+    instagram_profissional: [""],
+    instagram_pessoal: [""],
+    tiktok: [""],
+    youtube: [""],
+    twitter: [""],
+    facebook: [""],
+    linkedin: [""],
+    website: [""],
+    whatsapp: [""],
+    telegram: [""]
   },
-  temas_principais: "Saúde Mental, Educação Emocional, Defesa da Família, Tecnologia e IA",
-  meta_votos: 60000,
+  temas_principais: "Tema 1, Tema 2",
+  meta_votos: 10000,
   url_foto: ""
 };
 
@@ -734,34 +736,15 @@ function CadastroMestrePage() {
       }`;
 
       const aiResponseText = await fetchGemini(prompt, undefined, "application/json");
-      const parsed = JSON.parse(aiResponseText.trim());
-      parsed.modelo_ia = "Gemini 2.5 Flash / 1.5 Flash (Centralizado)";
+      const parsed = parseAiJson<any>(aiResponseText);
+      parsed.modelo_ia = "Gemini 3.5 Flash (Centralizado)";
 
       // 3. Salva os dados gerados de volta no Supabase
+      const perfilPayload = buildCandidatoPerfilPayload(cand.id, parsed, cadastro.biografia);
       const { error: dbErr } = await supabase
         .from("candidato_perfil" as any)
         .upsert(
-          {
-            campanha_id: cand.id,
-            arquetipo: parsed.arquetipo,
-            temas_principais: parsed.temas_principais,
-            temas_secundarios: {
-              list: parsed.temas_secundarios,
-              valores: parsed.valores,
-              narrativas: parsed.narrativas,
-              vetores_linguisticos: parsed.vetores_linguisticos,
-              temas_rejeicao: parsed.temas_rejeicao,
-              posicionamento_estrategico: parsed.posicionamento_estrategico,
-              dna_eleitoral: parsed.dna_eleitoral,
-              dna_politico: parsed.dna_politico,
-              dna_profissional: parsed.dna_profissional,
-            },
-            tom_comunicacao: parsed.tom_comunicacao,
-            forca_narrativa: parsed.forca_narrativa,
-            resumo_executivo: cadastro.biografia || parsed.resumo_executivo,
-            espectro_ideologico: parsed.espectro_ideologico,
-            modelo_ia: parsed.modelo_ia,
-          } as any,
+          perfilPayload as any,
           { onConflict: "campanha_id" }
         );
 

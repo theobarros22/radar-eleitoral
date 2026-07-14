@@ -18,12 +18,6 @@ import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 import { supabase } from "~/lib/supabase";
 
-const CONCORRENCIA_MOCK = [
-  { nome: "OPONENTE B", delta: "+2.1%", cor: "text-critical", barCor: "bg-critical/60", pct: 68 },
-  { nome: "OPONENTE C", delta: "-0.4%", cor: "text-primary", barCor: "bg-primary/40", pct: 45 },
-];
-
-
 function DashboardPage() {
   const { campanha, loading: loadingCampanha } = useCampanha();
   const { scores, medias, loading: loadingScores, refresh: refreshScores } = useScores({
@@ -167,7 +161,7 @@ function DashboardPage() {
     // 2. Risco Principal: Dor mais urgente do Radar de NotÃ­cias
     const riscoNoticia = noticias.filter(n => n.sentimento === "negativo").sort((a, b) => b.urgencia - a.urgencia)[0];
     const riscoPrincipal = riscoNoticia
-      ? `[${riscoNoticia.tema.toUpperCase()}] ${riscoNoticia.titulo} (${riscoNoticia.bairro || "Geral"})`
+      ? `[${(riscoNoticia.tema ?? "GERAL").toUpperCase()}] ${riscoNoticia.titulo} (${riscoNoticia.bairro || "Geral"})`
       : "Falta de mÃ©dicos e infraestrutura de saÃºde bÃ¡sica nos distritos perifÃ©ricos.";
 
     // 3. Prioridade do Dia: Baseada no risco principal

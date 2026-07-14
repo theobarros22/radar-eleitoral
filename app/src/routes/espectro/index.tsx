@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { Layers, Newspaper, Map, BarChart2, RefreshCw } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { useCampanha } from "~/hooks/useCampanha";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
 import { EspectroLegenda } from "~/components/radar/EspectroZona";
 import L from "leaflet";
@@ -140,26 +141,16 @@ function EspectroMap({
     delete (L.Icon.Default.prototype as any)._getIconUrl;
 
     const map = L.map(mapRef.current, {
-      center: [-24.5, -51.5], // centro PR
+      center: [-22.5, -43.3],
       zoom: 7,
       zoomControl: true,
       attributionControl: false,
     });
 
+    // Uma única camada OSM evita o fundo cinza quando uma das camadas Carto falha.
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18,
-      opacity: 0.4, // escurecido para destacar camadas
-    }).addTo(map);
-
-    // Tile escuro customizado para atmosfera
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
       maxZoom: 19,
-      opacity: 0.7,
-    }).addTo(map);
-
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19,
-      opacity: 0.8,
+      attribution: "© OpenStreetMap contributors",
     }).addTo(map);
 
     L.control.attribution({ position: "bottomleft", prefix: false })
@@ -297,6 +288,7 @@ function EspectroStats({ municipios }: { municipios: MunicipioEspectro[] }) {
 type TabKey = "mapa" | "feed" | "stats";
 
 function EspectroPage() {
+  const { campanha } = useCampanha();
   const [municipios, setMunicipios] = useState<MunicipioEspectro[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabKey>("mapa");
@@ -306,7 +298,7 @@ function EspectroPage() {
     supabase
       .from("vw_indice_ideologico_municipio")
       .select("cd_municipio,nm_municipio,indice_ideologico,total_votos,partidos_distintos,classificacao")
-      .eq("sg_uf", "PR")
+      .eq("sg_uf", campanha?.sg_uf ?? "RJ")
       .limit(399)
       .then(({ data, error }) => {
         if (!error && data) {
@@ -322,7 +314,7 @@ function EspectroPage() {
         }
         setLoading(false);
       });
-  }, []);
+  }, [campanha?.sg_uf]);
 
   const TABS: { key: TabKey; label: string; Icon: any }[] = [
     { key: "mapa", label: "MAPA IDEOLÓGICO", Icon: Map },
@@ -337,7 +329,7 @@ function EspectroPage() {
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 bg-[#BD40FA] animate-pulse" style={{ boxShadow: "0 0 6px rgba(189,64,250,0.6)" }} />
           <span className="text-[11px] font-mono font-bold text-primary tracking-widest uppercase">
-            RADAR ELEITORAL · ESPECTRO IDEOLÓGICO · PARANÁ 2024
+            RADAR ELEITORAL · ESPECTRO IDEOLÓGICO · {campanha?.sg_uf ?? "UF NÃO DEFINIDA"} · DADOS TSE
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -348,7 +340,7 @@ function EspectroPage() {
             className="h-5 w-px bg-surface-border"
           />
           <span className="text-[10px] text-on-surface-variant font-mono">
-            Eleições 2024 · TSE
+            Fonte: TSE · campanha ativa
           </span>
         </div>
       </div>
@@ -452,7 +444,7 @@ function EspectroPage() {
 
         {tab === "feed" && (
           <div className="flex-1 overflow-hidden">
-            <FeedNoticias filtroMunicipio={filtroMunicipio} maxItems={100} className="h-full" />
+            <FeedNoticias filtroMunicipio={filtroMunicipio ?? undefined} maxItems={100} className="h-full" />
           </div>
         )}
 

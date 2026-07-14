@@ -3,7 +3,7 @@ import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 
 // Tons bloqueados para narrativas
 const TONS_BLOQUEADOS_CRISE = ["combativo"];
@@ -48,13 +48,17 @@ Deno.serve(async (req) => {
     }
 
     // 3. VALIDAR ACESSO À CAMPANHA (RLS)
-    const { data: campanha } = await supabaseUser
+    const { data: campanha, error: campanhaError } = await supabaseUser
       .from("campanhas")
-      .select("id, nome_candidato, sg_partido, sg_uf, cargo_enum, nm_municipio_base, product")
+      .select("id, nome_candidato, sg_partido, sg_uf, cargo, product")
       .eq("id", campanha_id)
       .single();
 
-    if (!campanha) throw new Error("Campanha nao encontrada ou sem acesso");
+    if (campanhaError || !campanha) {
+      throw new Error(
+        `Campanha nao encontrada ou sem acesso${campanhaError ? `: ${campanhaError.message}` : ""}`,
+      );
+    }
     if (campanha.product && campanha.product !== "radar_eleitoral") {
       throw new Error("Esta funcao e exclusiva do Radar Eleitoral");
     }

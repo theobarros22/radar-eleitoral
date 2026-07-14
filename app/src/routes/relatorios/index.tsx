@@ -232,15 +232,9 @@ function RelatoriosPage() {
     fetchRelatorios();
   }, [campanha]);
 
-  const allRelatorios = useMemo(() => {
-    const combined = [...dbRelatorios, ...MOCK_RELATORIOS];
-    const seen = new Set();
-    return combined.filter((r) => {
-      const duplicate = seen.has(r.id);
-      seen.add(r.id);
-      return !duplicate;
-    });
-  }, [dbRelatorios]);
+  // Somente relatórios persistidos para a campanha ativa. Dados de demonstração
+  // não podem aparecer como produção.
+  const allRelatorios = useMemo(() => dbRelatorios, [dbRelatorios]);
 
   const filteredRelatorios = useMemo(() => {
     return allRelatorios.filter((r) => {
@@ -306,7 +300,7 @@ function RelatoriosPage() {
       case "demographics": return "Demográfico";
       case "sentiment": return "Sentimento";
       case "compliance": return "Compliance";
-      default: return tipo.toUpperCase();
+      default: return String(tipo ?? "OUTRO").toUpperCase();
     }
   };
 

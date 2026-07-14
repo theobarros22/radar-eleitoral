@@ -1,4 +1,4 @@
-﻿import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createRootRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import {
   LayoutDashboard,
@@ -43,74 +43,76 @@ import { CampaignProvider } from "~/campaign/CampaignProvider";
 
 // IDs de tour mapeados por rota
 const TOUR_IDS: Record<string, string> = {
-  "/warroom": "tour-warroom",
-  "/dashboard": "tour-dashboard",
-  "/mapa": "tour-mapa",
-  "/ranking": "tour-ranking",
-  "/diagnostico": "tour-diagnostico",
-  "/analise/candidato": "tour-dna",
-  "/concorrencia": "tour-concorrencia",
-  "/narrativas": "tour-narrativas",
-  "/simulador": "tour-simulador",
-  "/execucao": "tour-execucao",
-  "/relatorios": "tour-relatorios",
-  "/copilot": "tour-copilot",
-  "/crise": "tour-crise",
-  "/monitoramento": "tour-monitoramento",
-  "/espectro": "tour-espectro",
-  "/onboarding": "tour-onboarding",
-  "/config": "tour-config",
-  "/auditoria": "tour-auditoria",
+  "/master/": "tour-master",
+  "/command/": "tour-command",
+  "/dashboard/": "tour-dashboard",
+  "/mapa/": "tour-mapa",
+  "/ranking/": "tour-ranking",
+  "/diagnostico/": "tour-diagnostico",
+  "/analise/candidato/": "tour-dna",
+  "/receptividade/": "tour-receptividade",
+  "/concorrencia/": "tour-concorrencia",
+  "/narrativas/": "tour-narrativas",
+  "/simulador/": "tour-simulador",
+  "/execucao/": "tour-execucao",
+  "/relatorios/": "tour-relatorios",
+  "/copilot/": "tour-copilot",
+  "/crise/": "tour-crise",
+  "/monitoramento/": "tour-monitoramento",
+  "/espectro/": "tour-espectro",
+  "/onboarding/": "tour-onboarding",
+  "/config/": "tour-config",
+  "/auditoria/": "tour-auditoria",
 };
 
 const NAV_SECTIONS = [
   {
     label: "INTELIGENCIA",
     items: [
-      { to: "/warroom", label: "War Room", icon: Swords },
-      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/mapa", label: "Mapa Tatico", icon: Map },
+      { to: "/warroom/", label: "War Room", icon: Swords },
+      { to: "/dashboard/", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/mapa/", label: "Mapa Tatico", icon: Map },
     ],
   },
   {
     label: "TERRITORIO",
     items: [
-      { to: "/ranking", label: "Ranking Territorial", icon: Trophy },
-      { to: "/diagnostico", label: "Diagnostico", icon: MapPinned },
+      { to: "/ranking/", label: "Ranking Territorial", icon: Trophy },
+      { to: "/diagnostico/", label: "Diagnostico", icon: MapPinned },
     ],
   },
   {
     label: "ESTRATEGIA",
     items: [
-      { to: "/analise/candidato", label: "DNA do Candidato", icon: Target },
+      { to: "/analise/candidato/", label: "DNA do Candidato", icon: Target },
       { to: "/receptividade/", label: "Receptividade Proxy", icon: GitCompare },
-      { to: "/concorrencia", label: "Radar Concorrencia", icon: Crosshair },
-      { to: "/narrativas", label: "Central de Narrativas", icon: Megaphone },
-      { to: "/simulador", label: "Simulador de Cenarios", icon: GitBranch },
+      { to: "/concorrencia/", label: "Radar Concorrencia", icon: Crosshair },
+      { to: "/narrativas/", label: "Central de Narrativas", icon: Megaphone },
+      { to: "/simulador/", label: "Simulador de Cenarios", icon: GitBranch },
     ],
   },
   {
     label: "ACAO",
     items: [
-      { to: "/execucao", label: "Plano de Acao", icon: ClipboardList },
-      { to: "/relatorios", label: "Relatorio Executivo", icon: FileText },
+      { to: "/execucao/", label: "Plano de Acao", icon: ClipboardList },
+      { to: "/relatorios/", label: "Relatorio Executivo", icon: FileText },
     ],
   },
   {
     label: "MONITORAMENTO",
     items: [
-      { to: "/copilot", label: "Pergunte ao Radar", icon: BrainCircuit },
-      { to: "/crise", label: "Radar de Crise", icon: Flame },
-      { to: "/monitoramento", label: "Monitoramento", icon: Activity },
-      { to: "/espectro", label: "Espectro Ideologico", icon: Telescope },
+      { to: "/copilot/", label: "Pergunte ao Radar", icon: BrainCircuit },
+      { to: "/crise/", label: "Radar de Crise", icon: Flame },
+      { to: "/monitoramento/", label: "Monitoramento", icon: Activity },
+      { to: "/espectro/", label: "Espectro Ideologico", icon: Telescope },
     ],
   },
   {
     label: "ADMINISTRACAO",
     items: [
-      { to: "/onboarding", label: "Onboarding", icon: UserPlus },
-      { to: "/config", label: "Central Admin", icon: Settings },
-      { to: "/auditoria", label: "Auditoria", icon: Shield },
+      { to: "/onboarding/", label: "Onboarding", icon: UserPlus },
+      { to: "/config/", label: "Central Admin", icon: Settings },
+      { to: "/auditoria/", label: "Auditoria", icon: Shield },
       { to: "/compliance/", label: "Compliance Juridico", icon: CheckCircle },
     ],
   },
@@ -166,19 +168,12 @@ function Sidebar() {
       <nav className="flex-1 overflow-y-auto py-2">
         {isPlatformAdmin && (
           <div className="mb-3">
-            <p className="text-label-caps text-primary/70 px-4 py-1.5" style={{ fontSize: "10px" }}>
-              PLATAFORMA
-            </p>
             <Link
-              to="/master"
-              className="flex items-center gap-3 px-4 py-2 mx-2 text-primary border border-primary/30 bg-primary/5 hover:bg-primary hover:text-[#050505] transition-colors text-sm"
-              activeProps={{
-                className: "!text-[#050505] !bg-primary font-bold",
-                style: { boxShadow: "0 0 12px rgba(88, 255, 58, 0.2)" },
-              }}
+              to="/command/"
+              className="flex items-center justify-center gap-2 px-4 py-2 mx-2 text-primary border border-primary/30 bg-primary/5 hover:bg-primary hover:text-[#050505] transition-colors text-xs font-bold"
+              style={{ boxShadow: "0 0 12px rgba(88, 255, 58, 0.2)" }}
             >
-              <Crown className="w-4 h-4 shrink-0" />
-              <span>Console Mestre</span>
+              ← Central de Comando
             </Link>
           </div>
         )}
@@ -268,11 +263,12 @@ function RootComponent() {
     isPublic ||
     location.pathname.startsWith("/onboarding") ||
     location.pathname.startsWith("/master") ||
+    location.pathname.startsWith("/command") ||
     location.pathname.startsWith("/adm");
 
   useEffect(() => {
     if (!loading && !session && !isPublic) {
-      void navigate({ to: "/login", search: { redirect: location.pathname } });
+      void navigate({ to: "/login/", search: { redirect: location.pathname } as any });
     }
   }, [isPublic, loading, location.pathname, navigate, session]);
 

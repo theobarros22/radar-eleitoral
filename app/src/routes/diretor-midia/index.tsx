@@ -19,6 +19,7 @@ import { COMPLIANCE_VERSION } from "~/lib/complianceBase";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { fetchGemini } from "~/lib/aiConfig";
+import { parseAiJson } from "~/lib/parseAiJson";
 
 interface CanaisOrcamento {
   meta_ads: number;
@@ -282,7 +283,7 @@ function DiretorMidiaPage() {
       Garanta que a soma das porcentagens em distribuicao_orcamento seja exatamente 100.`;
 
       const aiResponseText = await fetchGemini(prompt, undefined, "application/json");
-      const parsed = JSON.parse(aiResponseText.trim());
+      const parsed = parseAiJson<PlanoMidiaIA>(aiResponseText);
       setPlano(parsed);
     } catch (err: any) {
       console.error(err);

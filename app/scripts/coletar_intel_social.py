@@ -279,7 +279,7 @@ Regras:
 
     try:
         response = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
             params={"key": GEMINI_API_KEY},
             headers={"Content-Type": "application/json"},
             json={
@@ -491,7 +491,7 @@ def enrich_and_insert(campanha_id: str, sg_uf: str, item: dict[str, Any]) -> str
         "urgencia": classified["urgencia"],
         "municipio": item.get("municipio", ""),
         "sg_uf": sg_uf,
-        "processado_por": "gemini-2.5-flash",
+        "processado_por": "gemini-3.5-flash",
         "confianca": 0.8,
         "ativo": True,
     }

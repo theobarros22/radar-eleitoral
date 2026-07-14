@@ -32,8 +32,8 @@ export function useEspectro(sg_uf: string | null, nm_municipio: string | null) {
       setLoading(true);
       setError(null);
       try {
-        let queryZonas = supabase.from("vw_indice_ideologico_zona").select("*").eq("sg_uf", sg_uf);
-        let queryMun = supabase.from("vw_indice_ideologico_municipio").select("*").eq("sg_uf", sg_uf);
+        let queryZonas = (supabase as any).from("vw_indice_ideologico_zona").select("*").eq("sg_uf", sg_uf);
+        let queryMun = (supabase as any).from("vw_indice_ideologico_municipio").select("*").eq("sg_uf", sg_uf);
 
         if (nm_municipio) {
           queryMun = queryMun.ilike("nm_municipio", `%${nm_municipio}%`);

@@ -29,13 +29,13 @@ function LandingPage() {
           <Logo width={210} />
           <div className="flex items-center gap-3">
             <Link
-              to="/login"
+              to="/login/"
               className="border border-surface-border px-4 py-2 text-xs font-mono tracking-widest transition hover:border-primary/50"
             >
               ACESSAR
             </Link>
             <Link
-              to="/copilot"
+              to="/copilot/"
               className="bg-primary px-4 py-2 text-xs font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover"
             >
               ABRIR RADAR
@@ -61,14 +61,14 @@ function LandingPage() {
               </p>
               <div className="mt-10 flex flex-col gap-4 sm:flex-row">
                 <Link
-                  to="/copilot"
+                  to="/copilot/"
                   className="inline-flex items-center justify-center gap-2 bg-primary px-8 py-4 text-sm font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover"
                 >
                   TESTAR DIRETOR IA
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/warroom"
+                  to="/warroom/"
                   className="inline-flex items-center justify-center border border-surface-border px-8 py-4 text-sm font-mono tracking-widest transition hover:border-primary/50 hover:bg-surface-subtle"
                 >
                   VER WAR ROOM
@@ -267,8 +267,8 @@ function TrialModal({ onClose }: { onClose: () => void }) {
             </div>
             {copied && <p className="mt-1 text-xs text-primary">Chave copiada.</p>}
             <Link
-              to="/login"
-              search={{ mode: "activate" }}
+              to="/login/"
+              search={{ mode: "activate" } as any}
               className="mt-6 flex w-full items-center justify-center gap-2 bg-primary px-4 py-3 text-xs font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover"
             >
               ATIVAR ACESSO AGORA

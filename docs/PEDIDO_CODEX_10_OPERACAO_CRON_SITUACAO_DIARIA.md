@@ -17,8 +17,8 @@ Comando em 6 dias (14→19/07), demo 20/07.
 cd app
 py tmp/db_run.py supabase/migrations/047_feature_flags_cobertura.sql
 py tmp/db_run.py supabase/migrations/048_metas_campanha.sql
-py tmp/db_run.py supabase/migrations/049_operacao_liderancas_agendas_tarefas_decisoes.sql
-py tmp/db_run.py supabase/migrations/050_situacao_diaria.sql
+py tmp/db_run.py supabase/migrations/051_operacao_liderancas_agendas_tarefas_decisoes.sql
+py tmp/db_run.py supabase/migrations/052_situacao_diaria.sql
 ```
 Ler cada saída — `db_run.py` imprime `ERRO:` inline por statement, não falha silenciosamente.
 **Antes de aplicar 048:** revisar o seed de `dim_vagas_eletivas` (linhas ~67-72) — números de

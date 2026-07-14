@@ -184,4 +184,5 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | 053 | resumo_votos_candidato_viabilidade (fix 18s->20ms) | Claude | aplicada |
 | 054 | resumo_eleitores_municipio_decompor (fix 60s->30ms) | Claude | aplicada |
 | 055 | cron_situacao_diaria_cobertura (pg_cron+vault) | Claude | aplicada |
-| 056+ | LIVRE - reservar aqui antes de usar          |        |          |
+| 056 | dim_vagas_eletivas_27_ufs (validado Camara+STF) | Claude | aplicada |
+| 057+ | LIVRE - reservar aqui antes de usar          |        |          |

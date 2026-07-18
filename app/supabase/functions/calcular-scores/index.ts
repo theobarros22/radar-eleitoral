@@ -86,6 +86,23 @@ Deno.serve(async (req) => {
     // 3. Calcular scores para cada zona
     const scores = zonas.map((z: any) => calcularScoresZona(z, campanha));
 
+    // 3b. Classificação por percentil DENTRO da campanha (18/07).
+    // Threshold absoluto (prata>=60 etc.) achata candidatos sem histórico
+    // de votos (ex.: estreantes) em 100% bronze — inútil pra decidir onde
+    // fazer campanha. Percentil garante priorização relativa sempre:
+    // top 10% ouro, 25% prata, 40% bronze, resto observar.
+    const ordenado = [...scores].sort(
+      (a: any, b: any) => b.score_prioridade - a.score_prioridade
+    );
+    const n = ordenado.length;
+    ordenado.forEach((s: any, i: number) => {
+      const pct = (i + 1) / n;
+      s.classificacao =
+        pct <= 0.10 ? "ouro" :
+        pct <= 0.35 ? "prata" :
+        pct <= 0.75 ? "bronze" : "observar";
+    });
+
     // 4. Upsert em batch
     const { error: upsertError } = await adminClient
       .from("scores_territoriais")
@@ -217,6 +234,10 @@ function calcularScoresZona(zona: any, campanha: any) {
     score_prioridade: round2(score_prioridade),
     classificacao,
     explicacao: {
+      // "fonte" é obrigatório: o frontend (useTerritoriosReais) filtra
+      // qualquer score cuja explicacao.fonte não contenha "tse" — sem este
+      // campo os scores ficam invisíveis no ranking (bug achado 18/07).
+      fonte: "tse_votacao_secao",
       votos_candidato,
       votos_total,
       votos_partido,

@@ -153,7 +153,7 @@ export function EspectroZona({ mapInstance, visible }: EspectroZonaProps) {
 }
 
 // Legenda standalone para o painel lateral
-export function EspectroLegenda() {
+export function EspectroLegenda({ uf }: { uf?: string | null } = {}) {
   const items = [
     { cor: "#FF3A3A", label: "Extrema Esquerda" },
     { cor: "#FF7070", label: "Esquerda" },
@@ -168,7 +168,7 @@ export function EspectroLegenda() {
   return (
     <div className="bg-surface-subtle border border-surface-border p-3 space-y-2">
       <p className="text-[9px] text-primary font-bold font-mono uppercase tracking-widest mb-2">
-        ESPECTRO IDEOLÓGICO — MUNICÍPIOS PR
+        ESPECTRO IDEOLÓGICO — MUNICÍPIOS {uf ?? ""}
       </p>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">
         {items.map((it) => (
@@ -182,7 +182,7 @@ export function EspectroLegenda() {
         ))}
       </div>
       <p className="text-[9px] text-on-surface-variant font-mono opacity-50 mt-1">
-        Índice ponderado por votos 2024. Fonte: TSE/Supabase.
+        Índice ponderado pelos votos do histórico TSE. Fonte: TSE/Supabase.
       </p>
     </div>
   );

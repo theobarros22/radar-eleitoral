@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
-import { Layers, Newspaper, Map, BarChart2, RefreshCw } from "lucide-react";
+import { Layers, Newspaper, Map as MapIcon, BarChart2, RefreshCw } from "lucide-react";
 import { supabase } from "~/lib/supabase";
 import { useCampanha } from "~/hooks/useCampanha";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
@@ -8,13 +8,22 @@ import { EspectroLegenda } from "~/components/radar/EspectroZona";
 import L from "leaflet";
 
 // ── Tipos ─────────────────────────────────────────────────────
+// Colunas REAIS da vw_indice_ideologico_municipio (conferido no banco 18/07):
+// sg_uf, cd_municipio, indice, classificacao, total_votos
 interface MunicipioEspectroRaw {
+  sg_uf: string;
   cd_municipio: number;
-  nm_municipio?: string | null; // pode não existir antes da migration 022
-  indice_ideologico: number | null;
-  total_votos: number;
-  partidos_distintos?: number | null;
+  indice: number | null;
   classificacao?: string | null;
+  total_votos: number;
+}
+
+interface CentroideRaw {
+  sg_uf: string;
+  cd_municipio: number;
+  nm_municipio: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface MunicipioEspectro {
@@ -22,7 +31,9 @@ interface MunicipioEspectro {
   nm_municipio: string;
   indice_ideologico: number | null;
   total_votos: number;
-  partidos_distintos: number;
+  classificacao: string | null;
+  lat: number | null;
+  lng: number | null;
 }
 
 interface ZonaEspectro {
@@ -58,69 +69,9 @@ function ideologiaLabel(idx: number | null): string {
   return "Extrema Direita";
 }
 
-// Fallback de nomes (usado antes da migration 022 ser aplicada)
-const NM_MUNICIPIO_PR: Record<number, string> = {
-  75353: "Curitiba",
-  75434: "São José dos Pinhais",
-  75280: "Colombo",
-  75391: "Araucária",
-  75183: "Campo Largo",
-  75167: "Ponta Grossa",
-  75175: "Paranaguá",
-  75140: "Cascavel",
-  75109: "Londrina",
-  75119: "Maringá",
-  75247: "Guarapuava",
-  75394: "Pinhais",
-  75244: "Umuarama",
-  75382: "Campo Mourão",
-  75112: "Telêmaco Borba",
-  75124: "Cianorte",
-  75445: "Foz do Iguaçu",
-  75316: "Irati",
-  75370: "Francisco Beltrão",
-  75361: "Pato Branco",
-  75358: "União da Vitória",
-  75298: "Apucarana",
-  75478: "Fazenda Rio Grande",
-  75397: "Piraquara",
-  75376: "Matinhos",
-  75145: "Guaratuba",
-};
-
-// Centroides aproximados PR (expandido)
-const CENTROIDES: Record<number, [number, number]> = {
-  75353: [-25.4289, -49.2671], // Curitiba
-  75434: [-25.5333, -49.1667], // São José dos Pinhais
-  75280: [-25.4333, -49.2667], // Colombo
-  75391: [-25.5500, -49.3500], // Araucária
-  75183: [-25.4000, -49.5500], // Campo Largo
-  75167: [-25.0964, -50.1631], // Ponta Grossa
-  75175: [-25.5194, -48.5090], // Paranaguá
-  75140: [-24.9611, -53.4528], // Cascavel
-  75109: [-23.3044, -51.1696], // Londrina
-  75119: [-23.4200, -51.9300], // Maringá
-  75247: [-25.3167, -51.4667], // Guarapuava
-  75394: [-25.5817, -49.5019], // Pinhais
-  75334: [-25.5928, -49.3428], // São José dos Pinhais
-  75424: [-25.4528, -49.2919], // São José dos Pinhais
-  75244: [-23.6833, -53.1667], // Umuarama
-  75382: [-23.8944, -52.6167], // Campo Mourão
-  75112: [-24.7261, -50.9769], // Telêmaco Borba
-  75124: [-23.1667, -52.6833], // Cianorte
-  75445: [-24.5078, -53.8700], // Foz do Iguaçu
-  75316: [-24.7278, -51.6128], // Irati
-  75130: [-22.9028, -51.3711], // Londrina (zona norte)
-  75370: [-26.2331, -52.6700], // Francisco Beltrão
-  75361: [-26.0833, -53.0667], // Pato Branco
-  75358: [-26.4667, -51.9833], // União da Vitória
-  75298: [-24.1500, -51.0167], // Apucarana
-  75271: [-23.9667, -51.9833], // Mandaguari
-  75478: [-25.4444, -49.1769], // Fazenda Rio Grande
-  75397: [-25.4333, -49.0833], // Piraquara
-  75376: [-25.5500, -48.8167], // Matinhos
-  75145: [-25.7000, -48.5333], // Guaratuba
-};
+// Centroides agora vêm do banco (vw_municipio_centroide, M-070) — média
+// lat/lon dos locais de votação geocodados. Nenhum dicionário hardcoded:
+// funciona pra qualquer UF carregada (RJ, PR, SP...).
 
 // ── Mapa Leaflet ──────────────────────────────────────────────
 function EspectroMap({
@@ -175,9 +126,12 @@ function EspectroMap({
     layersRef.current.forEach((l) => { try { map.removeLayer(l); } catch {} });
     layersRef.current = [];
 
+    const bounds: [number, number][] = [];
+
     municipios.forEach((m) => {
-      const coords = CENTROIDES[m.cd_municipio];
-      if (!coords) return;
+      if (m.lat == null || m.lng == null) return;
+      const coords: [number, number] = [m.lat, m.lng];
+      bounds.push(coords);
 
       const cor = ideologiaCor(m.indice_ideologico, 0.5);
       const corBorder = ideologiaCor(m.indice_ideologico, 0.9);
@@ -210,8 +164,8 @@ function EspectroMap({
             <span>${m.total_votos.toLocaleString("pt-BR")}</span>
           </div>
           <div style="display:flex;justify-content:space-between;">
-            <span style="opacity:0.5;font-size:10px;">PARTIDOS</span>
-            <span>${m.partidos_distintos}</span>
+            <span style="opacity:0.5;font-size:10px;">CLASSE</span>
+            <span style="text-transform:uppercase;">${m.classificacao ?? "—"}</span>
           </div>
         </div>`,
         { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
@@ -219,6 +173,11 @@ function EspectroMap({
 
       layersRef.current.push(circle);
     });
+
+    // Enquadra o mapa na UF da campanha (antes ficava fixo no RJ mesmo pra PR/SP)
+    if (bounds.length > 0) {
+      try { map.fitBounds(bounds, { padding: [30, 30], maxZoom: 9 }); } catch {}
+    }
   }, [municipios]);
 
   return (
@@ -295,29 +254,59 @@ function EspectroPage() {
   const [filtroMunicipio, setFiltroMunicipio] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase
-      .from("vw_indice_ideologico_municipio")
-      .select("cd_municipio,nm_municipio,indice_ideologico,total_votos,partidos_distintos,classificacao")
-      .eq("sg_uf", campanha?.sg_uf ?? "RJ")
-      .limit(399)
-      .then(({ data, error }) => {
-        if (!error && data) {
-          // Normaliza para garantir nm_municipio e partidos_distintos (pré-migration 022)
-          const normalizado: MunicipioEspectro[] = (data as MunicipioEspectroRaw[]).map((m) => ({
+    const uf = campanha?.sg_uf ?? "RJ";
+    async function fetchEspectro() {
+      setLoading(true);
+      try {
+        // BUG corrigido 18/07: a query antiga pedia colunas que NÃO existem na
+        // view (indice_ideologico, nm_municipio, partidos_distintos) — o erro
+        // era engolido e a página ficava com 0 municípios pra QUALQUER UF.
+        // Colunas reais: sg_uf, cd_municipio, indice, classificacao, total_votos.
+        const [espectroRes, centroideRes] = await Promise.all([
+          (supabase as any)
+            .from("vw_indice_ideologico_municipio")
+            .select("sg_uf,cd_municipio,indice,classificacao,total_votos")
+            .eq("sg_uf", uf)
+            .limit(700),
+          (supabase as any)
+            .from("vw_municipio_centroide")
+            .select("sg_uf,cd_municipio,nm_municipio,latitude,longitude")
+            .eq("sg_uf", uf)
+            .limit(700),
+        ]);
+        if (espectroRes.error) throw espectroRes.error;
+        if (centroideRes.error) throw centroideRes.error;
+
+        const centroides = new Map<number, CentroideRaw>();
+        ((centroideRes.data ?? []) as CentroideRaw[]).forEach((c) => {
+          centroides.set(c.cd_municipio, c);
+        });
+
+        const normalizado: MunicipioEspectro[] = ((espectroRes.data ?? []) as MunicipioEspectroRaw[]).map((m) => {
+          const cent = centroides.get(m.cd_municipio);
+          return {
             cd_municipio: m.cd_municipio,
-            nm_municipio: m.nm_municipio || NM_MUNICIPIO_PR[m.cd_municipio] || `Município ${m.cd_municipio}`,
-            indice_ideologico: m.indice_ideologico,
-            total_votos: m.total_votos,
-            partidos_distintos: m.partidos_distintos ?? 0,
-          }));
-          setMunicipios(normalizado);
-        }
+            nm_municipio: cent?.nm_municipio || `Município ${m.cd_municipio}`,
+            indice_ideologico: m.indice == null ? null : Number(m.indice),
+            total_votos: Number(m.total_votos) || 0,
+            classificacao: m.classificacao ?? null,
+            lat: cent?.latitude ?? null,
+            lng: cent?.longitude ?? null,
+          };
+        });
+        setMunicipios(normalizado);
+      } catch (err) {
+        console.error("Erro ao carregar espectro ideológico:", err);
+        setMunicipios([]);
+      } finally {
         setLoading(false);
-      });
+      }
+    }
+    fetchEspectro();
   }, [campanha?.sg_uf]);
 
   const TABS: { key: TabKey; label: string; Icon: any }[] = [
-    { key: "mapa", label: "MAPA IDEOLÓGICO", Icon: Map },
+    { key: "mapa", label: "MAPA IDEOLÓGICO", Icon: MapIcon },
     { key: "feed", label: "FEED DE NOTÍCIAS", Icon: Newspaper },
     { key: "stats", label: "DISTRIBUIÇÃO", Icon: BarChart2 },
   ];
@@ -374,7 +363,7 @@ function EspectroPage() {
 
             {/* Painel lateral */}
             <div className="w-[320px] bg-[#0E0E0E] border-l border-surface-border overflow-y-auto p-4 space-y-4">
-              <EspectroLegenda />
+              <EspectroLegenda uf={campanha?.sg_uf} />
 
               <div className="border-t border-surface-border pt-3">
                 <p className="text-[9px] text-on-surface-variant font-mono uppercase tracking-widest mb-2">
@@ -468,7 +457,7 @@ function EspectroPage() {
                         <th className="px-4 py-2 text-right text-on-surface-variant font-normal">ÍNDICE</th>
                         <th className="px-4 py-2 text-left text-on-surface-variant font-normal">ESPECTRO</th>
                         <th className="px-4 py-2 text-right text-on-surface-variant font-normal">VOTOS</th>
-                        <th className="px-4 py-2 text-right text-on-surface-variant font-normal">PARTIDOS</th>
+                        <th className="px-4 py-2 text-right text-on-surface-variant font-normal">CLASSE</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -491,8 +480,8 @@ function EspectroPage() {
                               <td className="px-4 py-1.5 text-right text-on-surface-variant">
                                 {m.total_votos.toLocaleString("pt-BR")}
                               </td>
-                              <td className="px-4 py-1.5 text-right text-on-surface-variant">
-                                {m.partidos_distintos}
+                              <td className="px-4 py-1.5 text-right text-on-surface-variant uppercase">
+                                {m.classificacao ?? "—"}
                               </td>
                             </tr>
                           );

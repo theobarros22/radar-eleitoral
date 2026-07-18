@@ -42,7 +42,7 @@ function formatVotes(value: number) {
 }
 
 function RankingPage() {
-  const { territorios, loading, error } = useTerritoriosReais(100);
+  const { territorios, loading, error } = useTerritoriosReais(250);
   const [search, setSearch] = useState("");
   const [sortField, setSortField] = useState<SortField>("priorityScore");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");

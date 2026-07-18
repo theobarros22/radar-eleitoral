@@ -36,7 +36,7 @@ function EmptyState({ children }: { children: string }) {
 }
 
 function DiagnosticoPage() {
-  const { territorios, loading, error } = useTerritoriosReais(100);
+  const { territorios, loading, error } = useTerritoriosReais(250);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [explainOpen, setExplainOpen] = useState(false);
 

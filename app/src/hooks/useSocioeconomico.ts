@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "~/lib/supabase";
+import { useAuth } from "~/auth/AuthProvider";
 
 export interface SocioeconomicoData {
   pib_per_capita: number;
@@ -12,6 +13,7 @@ export interface SocioeconomicoData {
 export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | null) {
   const [data, setData] = useState<SocioeconomicoData | null>(null);
   const [loading, setLoading] = useState(true);
+  const { session } = useAuth();
 
   useEffect(() => {
     async function fetchSocioeconomico() {
@@ -22,9 +24,11 @@ export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | nu
 
       setLoading(true);
       try {
+        const userClient = supabase;
+        
         // campanhas so guarda nm_municipio (nome), nunca teve cd_municipio_tse — resolver
         // por nome (+ UF quando disponivel, pra evitar colisao entre municipios homonimos).
-        let query = (supabase as any)
+        let query = (userClient as any)
           .from("municipios_correspondencia")
           .select("cd_municipio_ibge")
           .ilike("nm_municipio", nmMunicipio.trim());
@@ -39,14 +43,14 @@ export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | nu
         const cdIbge = correspondencia.cd_municipio_ibge;
 
         // Fetch ibge_municipios
-        const { data: ibgeMun, error: munErr } = await (supabase as any)
+        const { data: ibgeMun, error: munErr } = await (userClient as any)
           .from("ibge_municipios")
           .select("populacao")
           .eq("cd_municipio_ibge", cdIbge)
           .maybeSingle();
 
         // Fetch ibge_indicadores
-        const { data: ibgeInd, error: indErr } = await (supabase as any)
+        const { data: ibgeInd, error: indErr } = await (userClient as any)
           .from("ibge_indicadores")
           .select("pib_per_capita, renda_media, densidade_demografica, populacao_estimada")
           .eq("cd_municipio_ibge", cdIbge)
@@ -77,7 +81,7 @@ export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | nu
     }
 
     fetchSocioeconomico();
-  }, [nmMunicipio, sgUf]);
+  }, [nmMunicipio, sgUf, session?.access_token]);
 
   return { data, loading };
 }

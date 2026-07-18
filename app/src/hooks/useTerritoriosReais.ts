@@ -146,7 +146,7 @@ export function useTerritoriosReais(limit = 100) {
 
     try {
       const client = supabase as any;
-      const [scoresResult, campaignTerritoriesResult, ibgeResult, issuesResult, recommendationsResult] =
+      const [scoresResult, campaignTerritoriesResult, ibgeResult, issuesResult, recommendationsResult, correspondenceResult] =
         await Promise.all([
           client
             .from("scores_territoriais")
@@ -166,6 +166,10 @@ export function useTerritoriosReais(limit = 100) {
             .select("*")
             .eq("campanha_id", campanha.id)
             .order("created_at", { ascending: false }),
+          client
+            .from("municipios_correspondencia")
+            .select("cd_municipio_tse, cd_municipio_ibge, nm_municipio")
+            .eq("sg_uf", campanha.sg_uf),
         ]);
 
       if (scoresResult.error) throw scoresResult.error;
@@ -174,15 +178,27 @@ export function useTerritoriosReais(limit = 100) {
       const municipalities = ibgeResult.data ?? [];
       const issues = issuesResult.data ?? [];
       const recommendations = recommendationsResult.data ?? [];
+      const correspondences = correspondenceResult?.data ?? [];
 
       const names = new Map<string, string>();
       const populations = new Map<string, number>();
-      campaignTerritories.forEach((row: any) => {
-        names.set(String(row.cd_municipio), row.nm_municipio);
+      const tseToIbge = new Map<string, string>();
+
+      // Populate names and TSE-IBGE mapping using municipios_correspondencia (authoritative)
+      correspondences.forEach((row: any) => {
+        const tse = row.cd_municipio_tse ? String(row.cd_municipio_tse) : null;
+        const ibge = row.cd_municipio_ibge ? String(row.cd_municipio_ibge) : null;
+        if (tse && row.nm_municipio) {
+          names.set(tse, row.nm_municipio);
+        }
+        if (tse && ibge) {
+          tseToIbge.set(tse, ibge);
+        }
       });
+
+      // Maintain legacy population mapping using IBGE code
       municipalities.forEach((row: any) => {
-        const code = String(row.cd_municipio ?? row.cd_municipio_ibge ?? row.id);
-        if (row.nm_municipio) names.set(code, row.nm_municipio);
+        const code = String(row.cd_municipio_ibge ?? row.cd_municipio ?? row.id);
         const population = numberValue(row.populacao ?? row.populacao_estimada, 0);
         if (population) populations.set(code, population);
       });
@@ -230,13 +246,19 @@ export function useTerritoriosReais(limit = 100) {
         const level = priorityLevel(priority);
         const declaredSource = String(explanation.fonte ?? explanation.source ?? "").toLowerCase();
         const hasVerifiedTse = declaredSource.includes("tse") && !declaredSource.includes("proxy");
-        const sources = sourceList(hasVerifiedTse, populations.has(code), localIssues.length > 0);
+
+        // Population checks via mapped IBGE code
+        const ibgeCode = tseToIbge.get(code);
+        const hasPopulation = ibgeCode ? populations.has(ibgeCode) : false;
+        const popValue = ibgeCode ? (populations.get(ibgeCode) ?? null) : null;
+
+        const sources = sourceList(hasVerifiedTse, hasPopulation, localIssues.length > 0);
         const confidence = calcConfidenceScore({
           sourceCount: sources.length,
           dataRecency: localIssues.length ? 85 : 65,
           sourceQuality: 85,
           sourceConsistency: 75,
-          coverageCompleteness: populations.has(code) ? 80 : 55,
+          coverageCompleteness: hasPopulation ? 80 : 55,
           hasRealData: hasVerifiedTse,
         });
         const scoreFactors = factors({ ioc, iat, risco: risk, concorrencia: competition, prioridade: priority }, explanation);
@@ -261,7 +283,7 @@ export function useTerritoriosReais(limit = 100) {
           classification: String(row.classificacao ?? "observar").toUpperCase(),
           votes: hasVerifiedTse ? numberValue(explanation.votos_total) : 0,
           voters: hasVerifiedTse ? numberValue(explanation.total_eleitores) : 0,
-          population: populations.get(code) ?? null,
+          population: popValue,
           explanation,
           opportunityScore: ioc,
           riskScore: risk,

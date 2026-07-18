@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Target,
   Fingerprint,
@@ -45,20 +45,19 @@ const ensureDnaRecord = (val: any, defaultVal: Record<string, number>): Record<s
 };
 
 function LiveClock() {
-  const [time, setTime] = useState("");
+  const spanRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const tick = () => {
+      if (!spanRef.current) return;
       const now = new Date();
       const randomMs = String(Math.floor(Math.random() * 99)).padStart(2, "0");
-      setTime(
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}:${randomMs}`
-      );
+      spanRef.current.innerText = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}:${randomMs}`;
     };
     tick();
     const id = setInterval(tick, 100);
     return () => clearInterval(id);
   }, []);
-  return <span className="font-mono text-primary">{time}</span>;
+  return <span ref={spanRef} className="font-mono text-primary"></span>;
 }
 
 function DNACandidatoPage() {

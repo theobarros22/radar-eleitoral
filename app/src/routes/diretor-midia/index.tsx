@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Megaphone,
   DollarSign,
@@ -76,17 +76,18 @@ interface PlanoMidiaIA {
 }
 
 function LiveClock() {
-  const [time, setTime] = useState("");
+  const spanRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const tick = () => {
+      if (!spanRef.current) return;
       const now = new Date();
-      setTime(now.toLocaleTimeString("pt-BR"));
+      spanRef.current.innerText = now.toLocaleTimeString("pt-BR");
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  return <span className="font-mono text-primary">{time}</span>;
+  return <span ref={spanRef} className="font-mono text-primary"></span>;
 }
 
 function DiretorMidiaPage() {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Settings,
   User,
@@ -129,17 +129,18 @@ const ensureArray = (val: any): string[] => {
 };
 
 function LiveClock() {
-  const [time, setTime] = useState("");
+  const spanRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const tick = () => {
+      if (!spanRef.current) return;
       const now = new Date();
-      setTime(now.toLocaleTimeString("pt-BR") + ":" + String(Math.floor(Math.random() * 99)).padStart(2, "0"));
+      spanRef.current.innerText = now.toLocaleTimeString("pt-BR") + ":" + String(Math.floor(Math.random() * 99)).padStart(2, "0");
     };
     tick();
     const id = setInterval(tick, 100);
     return () => clearInterval(id);
   }, []);
-  return <span className="font-mono text-primary">{time}</span>;
+  return <span ref={spanRef} className="font-mono text-primary"></span>;
 }
 
 function CadastroMestrePage() {

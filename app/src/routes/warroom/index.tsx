@@ -81,19 +81,18 @@ function MiniMapa({
 }
 
 function LiveClock() {
-  const [time, setTime] = useState("");
+  const spanRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const tick = () => {
+      if (!spanRef.current) return;
       const now = new Date();
-      setTime(
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`
-      );
+      spanRef.current.innerText = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  return <span className="text-data-lg text-primary">{time}</span>;
+  return <span ref={spanRef} className="text-data-lg text-primary"></span>;
 }
 
 function WarRoom() {

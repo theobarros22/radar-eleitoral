@@ -403,7 +403,7 @@ REGRAS:
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-bold text-on-surface truncate">{d.arquivo_nome}</p>
                         <p className="text-[10px] text-on-surface-variant">
-                          {d.plataforma.toUpperCase()} · {d.periodo_inicio} → {d.periodo_fim}
+                          {(d.plataforma ?? "OUTRO").toUpperCase()} · {d.periodo_inicio} → {d.periodo_fim}
                           {d.alcance_total ? ` · Alcance: ${Number(d.alcance_total).toLocaleString("pt-BR")}` : ""}
                           {d.custo_total ? ` · Custo: R$ ${Number(d.custo_total).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : ""}
                         </p>

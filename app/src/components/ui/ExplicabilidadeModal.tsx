@@ -157,7 +157,7 @@ export function ExplicabilidadeModal({
                   borderColor: `${prioridadeCor}35`,
                 }}
               >
-                PRIORIDADE {score.priorityLevel.toUpperCase()}
+                PRIORIDADE {(score.priorityLevel ?? "N/D").toUpperCase()}
               </span>
             </div>
             <div className="border-t border-surface-border pt-2 flex items-start gap-2">

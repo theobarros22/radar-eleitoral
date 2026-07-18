@@ -172,69 +172,111 @@ def get_existing_count(conn, uf, ano, cargo_filter=None):
             cur.execute("SELECT count(*) FROM tse_votacao_secao WHERE sg_uf=%s AND ano_eleicao=%s", (uf, ano))
         return cur.fetchone()[0]
 
+def iniciar_etl_run(conn, uf, ano, cargo_filter, arquivo_origem):
+    with conn.cursor() as cur:
+        cur.execute(
+            """INSERT INTO etl_runs (
+                   fonte, ano_eleicao, sg_uf, cargo_alvo, arquivo_origem, status, iniciado_em
+               ) VALUES (%s, %s, %s, %s, %s, 'running', NOW())
+               RETURNING id""",
+            ("tse_votacao_secao", ano, uf, str(cargo_filter) if cargo_filter else None, arquivo_origem),
+        )
+        run_id = cur.fetchone()[0]
+    conn.commit()
+    return run_id
+
+def finalizar_etl_run(conn, run_id, linhas_lidas, linhas_inseridas, status):
+    with conn.cursor() as cur:
+        cur.execute(
+            """UPDATE etl_runs
+               SET linhas_lidas = %s,
+                   linhas_inseridas = %s,
+                   linhas_rejeitadas = %s,
+                   status = %s,
+                   finalizado_em = NOW()
+               WHERE id = %s""",
+            (linhas_lidas, linhas_inseridas, 0, status, run_id),
+        )
+    conn.commit()
+
 def load_data(conn, uf, ano, cargo_filter=None):
     url = f"{TSE_BASE}/votacao_secao/votacao_secao_{ano}_{uf.upper()}.zip"
-    zip_path = baixar_zip_para_disco(url, f"Votacao {uf} {ano}")
-    
-    candidatos_map, partidos_map = pre_load_maps(conn, uf, ano)
-    existing_count = get_existing_count(conn, uf, ano, cargo_filter)
-    
-    if existing_count > 0:
-        print(f"  [RESUME] Encontradas {existing_count} linhas já existentes para {uf} {ano}. Iremos pular estas linhas.")
-    
-    with zipfile.ZipFile(zip_path) as z:
-        csvs = [n for n in z.namelist() if n.lower().endswith(".csv")]
-        if not csvs:
-            raise ValueError(f"Nenhum CSV encontrado em {zip_path}")
-        
-        # Consideramos 1 CSV (comum no TSE)
-        arquivo = csvs[0]
-        print(f"  [PROCESSANDO] Lendo {arquivo}...")
-        
-        batch = []
-        valid_rows_processed = 0
-        total_inserted = 0
-        current_batch_size = MAX_BATCH_SIZE
-        
-        with z.open(arquivo) as f:
-            text_stream = io.TextIOWrapper(f, encoding=TSE_ENCODING, errors="replace")
-            reader = csv.DictReader(text_stream, delimiter=SEP)
-            
-            for raw_row in reader:
-                row_lower = {
-                    k.lower(): (v.strip() if isinstance(v, str) else v) or None
-                    for k, v in raw_row.items()
-                }
-                
-                # Regra de filtro
-                sg_uf = row_lower.get("sg_uf", "")
-                if sg_uf and sg_uf.upper() != uf.upper():
-                    continue
-                
-                processed = transformar_linha(row_lower, uf, ano, candidatos_map, partidos_map)
-                
-                if cargo_filter and processed["cd_cargo"] != cargo_filter:
-                    continue
-                
-                valid_rows_processed += 1
-                
-                if valid_rows_processed <= existing_count:
-                    continue # Resume skip
-                
-                batch.append(processed)
-                
-                if len(batch) >= current_batch_size:
-                    current_batch_size = insert_batch_with_retry(conn, batch, current_batch_size, total_inserted)
+    run_id = iniciar_etl_run(conn, uf, ano, cargo_filter, url)
+    valid_rows_processed = 0
+    total_inserted = 0
+    try:
+        zip_path = baixar_zip_para_disco(url, f"Votacao {uf} {ano}")
+
+        candidatos_map, partidos_map = pre_load_maps(conn, uf, ano)
+        existing_count = get_existing_count(conn, uf, ano, cargo_filter)
+
+        if existing_count > 0:
+            print(f"  [RESUME] Encontradas {existing_count} linhas já existentes para {uf} {ano}. Iremos pular estas linhas.")
+
+        with zipfile.ZipFile(zip_path) as z:
+            csvs = [n for n in z.namelist() if n.lower().endswith(".csv")]
+            if not csvs:
+                raise ValueError(f"Nenhum CSV encontrado em {zip_path}")
+
+            # Consideramos 1 CSV (comum no TSE)
+            arquivo = csvs[0]
+            print(f"  [PROCESSANDO] Lendo {arquivo}...")
+
+            batch = []
+            current_batch_size = MAX_BATCH_SIZE
+
+            with z.open(arquivo) as f:
+                text_stream = io.TextIOWrapper(f, encoding=TSE_ENCODING, errors="replace")
+                reader = csv.DictReader(text_stream, delimiter=SEP)
+
+                for raw_row in reader:
+                    row_lower = {
+                        k.lower(): (v.strip() if isinstance(v, str) else v) or None
+                        for k, v in raw_row.items()
+                    }
+
+                    # Regra de filtro
+                    sg_uf = row_lower.get("sg_uf", "")
+                    if sg_uf and sg_uf.upper() != uf.upper():
+                        continue
+
+                    processed = transformar_linha(row_lower, uf, ano, candidatos_map, partidos_map)
+
+                    if cargo_filter and processed["cd_cargo"] != cargo_filter:
+                        continue
+
+                    valid_rows_processed += 1
+
+                    if valid_rows_processed <= existing_count:
+                        continue # Resume skip
+
+                    processed["arquivo_origem"] = url
+                    processed["etl_run_id"] = run_id
+                    batch.append(processed)
+
+                    if len(batch) >= current_batch_size:
+                        current_batch_size = insert_batch_with_retry(conn, batch, current_batch_size, total_inserted)
+                        total_inserted += len(batch)
+                        batch = []
+
+                if batch:
+                    insert_batch_with_retry(conn, batch, current_batch_size, total_inserted)
                     total_inserted += len(batch)
-                    batch = []
-                    
-            if batch:
-                insert_batch_with_retry(conn, batch, current_batch_size, total_inserted)
-                total_inserted += len(batch)
-                
-    print(f"  [CONCLUÍDO] Total de {total_inserted} novas linhas inseridas com sucesso para {uf} {ano}.")
-    if not (LOCAL_ZIP_DIR and os.path.abspath(zip_path).startswith(os.path.abspath(LOCAL_ZIP_DIR))):
-        os.remove(zip_path)
+
+        finalizar_etl_run(conn, run_id, valid_rows_processed, total_inserted, "success")
+        print(f"  [CONCLUÍDO] Total de {total_inserted} novas linhas inseridas com sucesso para {uf} {ano}.")
+        if not (LOCAL_ZIP_DIR and os.path.abspath(zip_path).startswith(os.path.abspath(LOCAL_ZIP_DIR))):
+            os.remove(zip_path)
+    except Exception:
+        try:
+            finalizar_etl_run(conn, run_id, valid_rows_processed, total_inserted, "error")
+        except (OperationalError, InterfaceError):
+            error_conn = connect()
+            try:
+                finalizar_etl_run(error_conn, run_id, valid_rows_processed, total_inserted, "error")
+            finally:
+                error_conn.close()
+        raise
 
 def _copy_batch(conn, batch, keys):
     buf = io.StringIO()

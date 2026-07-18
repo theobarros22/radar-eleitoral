@@ -826,9 +826,10 @@ function DNACandidatoPage() {
       </div>
       ) : (
         <div className="flex-grow overflow-y-auto">
-          <InteligenciaSuperior 
-            campanhaId={campanha?.id ?? null} 
-            cdMunicipio={campanha?.nm_municipio ?? null} 
+          <InteligenciaSuperior
+            campanhaId={campanha?.id ?? null}
+            cdMunicipio={campanha?.nm_municipio ?? null}
+            sgUf={campanha?.sg_uf ?? null}
           />
         </div>
       )}

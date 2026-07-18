@@ -9,6 +9,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { checkError } from "../_shared/db.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_KEY = (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!;
@@ -229,17 +230,40 @@ serve(async (req) => {
     await consumeUsage(userClient, campanha_id, "ai_requests");
 
     // Buscar municípios dos territórios vinculados
-    const { data: territorios } = await userClient
-      .from("campanha_territorios")
-      .select("cd_municipio, nm_municipio, sg_uf")
-      .eq("campanha_id", campanha_id)
-      .eq("ativo", true);
+    // BUG CORRIGIDO 17/07: campanha_territorios NÃO TEM coluna nm_municipio
+    // (só cd_municipio, sg_uf, prioridade, ativo) — o select antigo pedia uma
+    // coluna inexistente, a query sempre retornava error (nunca checado),
+    // territorios ficava undefined e caía direto no fallback "Maricá" — pra
+    // QUALQUER campanha, sempre. Nome vem de municipios_correspondencia via
+    // cd_municipio_tse (fix da RLS dessa tabela: migration 059).
+    const territorios = checkError(
+      await userClient
+        .from("campanha_territorios")
+        .select("cd_municipio, sg_uf")
+        .eq("campanha_id", campanha_id)
+        .eq("ativo", true),
+      "campanha_territorios"
+    );
 
-    // Determinar município: body > território > fallback
-    const municipio = body.municipio
-      ?? territorios?.[0]?.nm_municipio
-      ?? "Maricá";
-    const uf = campanha.sg_uf ?? body.uf ?? "RJ";
+    let nomeMunicipioResolvido: string | null = null;
+    if (territorios?.[0]?.cd_municipio) {
+      const correspondencia = checkError(
+        await userClient
+          .from("municipios_correspondencia")
+          .select("nm_municipio, sg_uf")
+          .eq("cd_municipio_tse", territorios[0].cd_municipio)
+          .maybeSingle(),
+        "municipios_correspondencia"
+      );
+      nomeMunicipioResolvido = correspondencia?.nm_municipio ?? null;
+    }
+
+    // Determinar município: body > território resolvido > fallback (loga se cair aqui)
+    const municipio = body.municipio ?? nomeMunicipioResolvido ?? "Maricá";
+    if (!body.municipio && !nomeMunicipioResolvido) {
+      console.error(`[VARREDURA] Não resolveu município pra campanha ${campanha_id} — caindo no fallback "Maricá". territorios:`, territorios);
+    }
+    const uf = territorios?.[0]?.sg_uf ?? campanha.sg_uf ?? body.uf ?? "RJ";
 
     console.log(`[VARREDURA] Iniciando para ${municipio}/${uf}...`);
 
@@ -294,9 +318,11 @@ serve(async (req) => {
         ativo: true,
       };
 
+      // upsert em vez de insert: unique index (campanha_id, url_fonte) WHERE
+      // ativo (migration 060) — antes duplicava a cada execução repetida.
       const { error } = await adminClient
         .from("inteligencia_territorial")
-        .insert(registro);
+        .upsert(registro, { onConflict: "campanha_id,url_fonte", ignoreDuplicates: true });
 
       if (!error) {
         inseridas++;

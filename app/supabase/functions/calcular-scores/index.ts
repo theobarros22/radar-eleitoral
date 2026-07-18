@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { checkError } from "../_shared/db.ts";
 
 // ============================================
 // EDGE FUNCTION: calcular-scores
@@ -62,11 +63,16 @@ Deno.serve(async (req) => {
     await consumeUsage(userClient, campanha_id, "score_recalculations");
 
     // 2. Buscar zonas com votação agregada
-    const { data: zonas } = await adminClient.rpc("fn_zonas_com_votacao", {
-      p_sg_uf: sg_uf,
-      p_cargo: cargo,
-      p_nr_candidato: campanha.nr_candidato,
-    });
+    // checkError loga qualquer erro real da RPC (timeout, etc.) — nunca mais
+    // mascarado como "zonas_calculadas:0"/ok:true (bug encontrado 17/07).
+    const zonas = checkError(
+      await adminClient.rpc("fn_zonas_com_votacao", {
+        p_sg_uf: sg_uf,
+        p_cargo: cargo,
+        p_nr_candidato: campanha.nr_candidato,
+      }),
+      "fn_zonas_com_votacao"
+    );
 
     // Sem a RPC eleitoral oficial, não há base para calcular scores.
     // Nunca preencher com números derivados/sintéticos.
@@ -97,6 +103,7 @@ Deno.serve(async (req) => {
           score_prioridade: s.score_prioridade,
           classificacao: s.classificacao,
           explicacao: s.explicacao,
+          modelo_versao: "territorial_v0",
           calculado_em: new Date().toISOString(),
         })),
         { onConflict: "campanha_id,cd_municipio,nr_zona" }

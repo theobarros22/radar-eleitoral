@@ -8,19 +8,25 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-const STARTER_LINK: string | undefined = import.meta.env.VITE_ASAAS_STARTER_LINK;
+type PlanCode = "diagnostico_express" | "radar_starter" | "radar_campanha" | "war_room";
 
-function openStarterCheckout() {
-  if (STARTER_LINK) {
-    window.open(STARTER_LINK, "_blank", "noopener,noreferrer");
-    return;
-  }
-  const text = encodeURIComponent("Ola! Quero contratar o Radar Eleitoral (plano Starter).");
+const PLAN_LABELS: Record<PlanCode, string> = {
+  diagnostico_express: "Diagnostico Express",
+  radar_starter: "Starter",
+  radar_campanha: "Campanha",
+  war_room: "War Room",
+};
+
+function whatsappFallback(planCode: PlanCode) {
+  const text = encodeURIComponent(
+    `Ola! Quero contratar o Radar Eleitoral (plano ${PLAN_LABELS[planCode]}).`
+  );
   window.open(`https://wa.me/5511991754585?text=${text}`, "_blank", "noopener,noreferrer");
 }
 
 function LandingPage() {
   const [trialOpen, setTrialOpen] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanCode | null>(null);
 
   return (
     <div className="min-h-screen bg-[#050505] text-on-surface">
@@ -131,10 +137,10 @@ function LandingPage() {
             <div className="mb-12 max-w-2xl">
               <h2 className="text-3xl font-black">Acesso ao Radar</h2>
               <p className="mt-3 text-on-surface-variant">
-                Um unico plano, com tudo liberado. Teste gratis por 3 dias antes de contratar.
+                Teste gratis por 3 dias antes de contratar, ou va direto pro plano do tamanho da sua campanha.
               </p>
             </div>
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
               <PlanCard
                 title="Teste gratis"
                 price="3 dias"
@@ -147,16 +153,49 @@ function LandingPage() {
                 onClick={() => setTrialOpen(true)}
               />
               <PlanCard
+                title="Diagnostico Express"
+                price="R$ 997 unico"
+                items={[
+                  "1 usuario, 1 campanha, 3 municipios",
+                  "1 relatorio + 20 consultas de IA",
+                  "Valido 14 dias",
+                ]}
+                actionLabel="CONTRATAR DIAGNOSTICO"
+                onClick={() => setCheckoutPlan("diagnostico_express")}
+              />
+              <PlanCard
                 title="Starter"
                 price="R$ 4.497/90 dias"
+                items={[
+                  "3 usuarios, ate 15 municipios",
+                  "12 relatorios + 300 consultas de IA",
+                  "Base territorial recorrente",
+                ]}
+                actionLabel="CONTRATAR STARTER"
+                onClick={() => setCheckoutPlan("radar_starter")}
+              />
+              <PlanCard
+                title="Campanha"
+                price="R$ 8.997/90 dias"
                 highlighted
                 items={[
-                  "Base territorial recorrente",
+                  "8 usuarios, ate 75 municipios",
+                  "36 relatorios + 1.200 consultas de IA",
                   "Radar operacional completo",
-                  "Suporte de campanha",
                 ]}
-                actionLabel="ABRIR STARTER"
-                onClick={openStarterCheckout}
+                actionLabel="CONTRATAR CAMPANHA"
+                onClick={() => setCheckoutPlan("radar_campanha")}
+              />
+              <PlanCard
+                title="War Room"
+                price="R$ 14.997/90 dias"
+                items={[
+                  "15 usuarios, ate 200 municipios, 2 campanhas",
+                  "90 relatorios + 3.000 consultas de IA",
+                  "Suporte dedicado de campanha",
+                ]}
+                actionLabel="CONTRATAR WAR ROOM"
+                onClick={() => setCheckoutPlan("war_room")}
               />
             </div>
           </div>
@@ -164,6 +203,100 @@ function LandingPage() {
       </main>
 
       {trialOpen && <TrialModal onClose={() => setTrialOpen(false)} />}
+      {checkoutPlan && (
+        <CheckoutModal planCode={checkoutPlan} onClose={() => setCheckoutPlan(null)} />
+      )}
+    </div>
+  );
+}
+
+function CheckoutModal({ planCode, onClose }: { planCode: PlanCode; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("create-checkout", {
+        body: { plan_code: planCode, name: name.trim(), email: email.trim(), phone: phone.trim() },
+      });
+      const checkoutUrl = (data as { checkout_url?: string; error?: string } | null)?.checkout_url;
+      if (invokeError || !checkoutUrl) {
+        throw new Error((data as { error?: string } | null)?.error ?? "checkout indisponivel");
+      }
+      window.location.href = checkoutUrl;
+    } catch (submitError) {
+      // Backend de pagamento ainda nao configurado (segredos Asaas pendentes) ou instavel:
+      // nao deixa o visitante sem saida, cai no atendimento manual por WhatsApp.
+      console.error(submitError);
+      whatsappFallback(planCode);
+      onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+      <div className="relative w-full max-w-md border border-primary/30 bg-[#0E0E0E] p-6 shadow-[0_0_40px_rgba(88,255,58,0.12)]">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-4 top-4 text-on-surface-variant hover:text-primary"
+          aria-label="Fechar"
+        >
+          <X className="h-4 w-4" />
+        </button>
+        <div className="mb-1 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-primary">
+          <KeyRound className="h-4 w-4" />
+          Plano {PLAN_LABELS[planCode]}
+        </div>
+        <h3 className="mt-2 text-xl font-black">Seus dados para o checkout</h3>
+        <p className="mt-2 text-sm text-on-surface-variant">
+          Voce escolhe a forma de pagamento (pix, boleto ou cartao) na proxima tela.
+        </p>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Nome ou razao social"
+            className="w-full border border-surface-border bg-[#050505] px-4 py-3 text-sm text-on-surface outline-none focus:border-primary/50"
+          />
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="contato@campanha.com.br"
+            className="w-full border border-surface-border bg-[#050505] px-4 py-3 text-sm text-on-surface outline-none focus:border-primary/50"
+          />
+          <input
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="WhatsApp (opcional)"
+            className="w-full border border-surface-border bg-[#050505] px-4 py-3 text-sm text-on-surface outline-none focus:border-primary/50"
+          />
+          {error && (
+            <div className="border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400">{error}</div>
+          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-3 text-xs font-mono font-bold tracking-widest text-[#050505] transition hover:bg-primary-hover disabled:opacity-50"
+          >
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+            {submitting ? "ABRINDO CHECKOUT..." : "IR PARA O PAGAMENTO"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

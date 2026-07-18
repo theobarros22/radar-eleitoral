@@ -45,3 +45,7 @@ tmp_pydeps/
 upload/
 .codex/
 .claude/worktrees/
+
+supabase/.temp/
+_cmd_tmp*.py
+_vercelignore_bak

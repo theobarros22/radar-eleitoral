@@ -63,9 +63,11 @@ const MODOS = [
 export function InteligenciaSuperior({
   campanhaId,
   cdMunicipio,
+  sgUf,
 }: {
   campanhaId: string | null;
   cdMunicipio: string | null;
+  sgUf?: string | null;
 }) {
   const [modoAtivo, setModoAtivo] = useState<ModoIa>("diagnostico");
   const [pergunta, setPergunta] = useState("");
@@ -73,7 +75,7 @@ export function InteligenciaSuperior({
   const [resultado, setResultado] = useState<any>(null);
   const [erro, setErro] = useState<string | null>(null);
 
-  const { data: socioData, loading: socioLoading } = useSocioeconomico(cdMunicipio);
+  const { data: socioData, loading: socioLoading } = useSocioeconomico(cdMunicipio, sgUf);
 
   const executarMotor = async (modo: ModoIa, textoPergunta?: string) => {
     if (!campanhaId) {
@@ -104,14 +106,28 @@ export function InteligenciaSuperior({
 
       setResultado(data);
     } catch (err: any) {
-      console.error(err);
+      // supabase-js v2: quando a edge function responde non-2xx, o "error" e' um
+      // FunctionsHttpError cuja .message e' so' "Edge Function returned a non-2xx
+      // status code" — a mensagem real ({error: "..."} que a funcao devolveu) fica
+      // em error.context (Response). Sem isso, todo erro vira essa frase generica.
+      let mensagemReal: string | undefined;
+      try {
+        if (err?.context?.json) {
+          const body = await err.context.json();
+          mensagemReal = body?.error;
+        }
+      } catch {
+        // context pode ja ter sido consumido ou nao ser JSON; ignora e cai no fallback
+      }
+      console.error(err, mensagemReal);
+
       // Estado obrigatório: aviso claro se não configurado
-      if (err.message?.includes("Function not found") || err.status === 404) {
-         setErro("MOTOR DE IA NÃO CONFIGURADO: A função edge 'inteligencia-superior' não foi deployada.");
-      } else if (err.message?.includes("GEMINI_API_KEY")) {
-         setErro("MOTOR DE IA NÃO CONFIGURADO: Chave GEMINI_API_KEY ausente nas secrets.");
+      if (mensagemReal?.includes("GEMINI_API_KEY")) {
+        setErro("MOTOR DE IA NÃO CONFIGURADO: Chave GEMINI_API_KEY ausente nas secrets.");
+      } else if (err.message?.includes("Function not found") || err.status === 404) {
+        setErro("MOTOR DE IA NÃO CONFIGURADO: A função edge 'inteligencia-superior' não foi deployada.");
       } else {
-         setErro(err.message || "Erro desconhecido ao consultar a Inteligência Superior.");
+        setErro(mensagemReal || err.message || "Erro desconhecido ao consultar a Inteligência Superior.");
       }
     } finally {
       setLoading(false);

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
+import { useTerritoriosReais } from "~/hooks/useTerritoriosReais";
 import { supabase } from "~/lib/supabase";
 
 interface Relatorio {
@@ -148,9 +149,17 @@ const MOCK_RELATORIOS: Relatorio[] = [
 
 const METODOLOGIA_OBRIGATORIA = "Este relatório apresenta análise estratégica baseada nas fontes disponíveis no momento da geração. O Radar Eleitoral não garante resultado eleitoral e não substitui avaliação humana, jurídica, política ou operacional da campanha.";
 
+const PERFIL_OPCOES: Array<{ value: string; label: string }> = [
+  { value: "coordenador", label: "Coordenador de Campanha" },
+  { value: "marketing", label: "Diretor de Marketing" },
+  { value: "candidato", label: "Candidato" },
+  { value: "advogado", label: "Advogado Eleitoral" },
+];
+
 function RelatoriosPage() {
   const { campanha, loading: loadingCampanha } = useCampanha();
   const { perfil: perfilDb } = useCandidatoPerfil(campanha?.id ?? null);
+  const { territorios: territoriosReais } = useTerritoriosReais(200);
   const [dbRelatorios, setDbRelatorios] = useState<Relatorio[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
   const [candidatoDnaLocal, setCandidatoDnaLocal] = useState<any>(null);
@@ -208,6 +217,35 @@ function RelatoriosPage() {
   const [gerando, setGerando] = useState(false);
   const [erroGeracao, setErroGeracao] = useState<string | null>(null);
 
+  // Opções de município derivadas dos territórios reais (scores_territoriais) da campanha ativa.
+  // Evita depender de um código hardcoded que pode não existir na campanha selecionada.
+  const municipioOptions = useMemo(() => {
+    const seen = new Map<number, string>();
+    territoriosReais.forEach((t) => {
+      if (!seen.has(t.municipalityCode)) seen.set(t.municipalityCode, t.municipality);
+    });
+    return Array.from(seen.entries())
+      .map(([code, label]) => ({ code, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
+  }, [territoriosReais]);
+
+  // Lookup código -> nome do município, usado pela coluna TERRITÓRIO da tabela.
+  // Antes disso a coluna era um ternário hardcoded (58513 -> Maricá, 64777 -> Indaiatuba,
+  // qualquer outro -> "Geral"), resíduo da campanha antiga da Natthalia. Como a campanha do
+  // Beny cobre 92 municípios do RJ, isso escondia o território real de quase todo relatório
+  // gerado. Corrigido 18/07.
+  const municipioLabelByCode = useMemo(() => {
+    return new Map(municipioOptions.map((m) => [m.code, m.label]));
+  }, [municipioOptions]);
+
+  // Ao carregar territórios da campanha ativa, corrige o município selecionado
+  // caso o default (ou uma seleção anterior) não pertença a esta campanha.
+  useEffect(() => {
+    if (municipioOptions.length === 0) return;
+    const stillValid = municipioOptions.some((m) => m.code === municipioSelecionado);
+    if (!stillValid) setMunicipioSelecionado(municipioOptions[0].code);
+  }, [municipioOptions]);
+
   // Sync function
   const fetchRelatorios = async () => {
     if (!campanha?.id) return;
@@ -239,8 +277,8 @@ function RelatoriosPage() {
   const filteredRelatorios = useMemo(() => {
     return allRelatorios.filter((r) => {
       const matchesSearch =
-        r.titulo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.id.toLowerCase().includes(searchQuery.toLowerCase());
+        (r.titulo || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (r.id || "").toLowerCase().includes(searchQuery.toLowerCase());
       
       const matchesTipo = filtroTipo === "all" || r.tipo === filtroTipo;
       
@@ -510,7 +548,9 @@ function RelatoriosPage() {
                       <div className="text-[9px] text-outline tracking-wider font-mono">ID: {r.id.toUpperCase()}</div>
                     </td>
                     <td className="p-3 text-on-surface-variant">
-                      {r.filtros?.cd_municipio === 58513 ? "Maricá (RJ)" : r.filtros?.cd_municipio === 64777 ? "Indaiatuba (SP)" : "Geral"}
+                      {r.filtros?.cd_municipio != null
+                        ? (municipioLabelByCode.get(r.filtros.cd_municipio) ?? `Município ${r.filtros.cd_municipio}`)
+                        : "Geral"}
                     </td>
                     <td className="p-3">
                       <span className={`px-2 py-0.5 text-[9px] uppercase font-bold ${getTipoColorClass(r.tipo)}`}>
@@ -550,6 +590,112 @@ function RelatoriosPage() {
           </table>
         </div>
       </div>
+
+      {/* ── MODAL DE CRIAÇÃO / GERAÇÃO DE BRIEFING IA ── */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4 no-print">
+          <div
+            className="bg-[#0E0E0E] border border-primary/40 w-full max-w-lg p-6 relative"
+            style={{ boxShadow: "0 0 30px rgba(88, 255, 58, 0.15)" }}
+          >
+            <div className="flex justify-between items-center border-b border-surface-border pb-3 mb-5">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-primary" />
+                <span className="text-xs uppercase tracking-wider font-bold text-primary">Gerar Briefing Territorial IA</span>
+              </div>
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setErroGeracao(null);
+                }}
+                className="text-on-surface-variant hover:text-on-surface cursor-pointer"
+                title="Fechar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {!campanha?.id && (
+              <div className="flex items-start gap-2 p-3 border border-warning/40 bg-warning/10 text-warning text-[11px] mb-4">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>Nenhuma campanha ativa selecionada. Selecione uma campanha antes de gerar o briefing.</span>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-[10px] text-on-surface-variant uppercase font-bold block mb-1.5">
+                  Território / Município
+                </label>
+                <select
+                  value={municipioSelecionado}
+                  onChange={(e) => setMunicipioSelecionado(Number(e.target.value))}
+                  disabled={municipioOptions.length === 0}
+                  className="w-full bg-[#050505] border border-surface-border px-3 py-2 font-mono text-xs text-on-surface focus:border-primary outline-none disabled:opacity-40"
+                >
+                  {municipioOptions.length === 0 ? (
+                    <option value={municipioSelecionado}>Nenhum território com score disponível</option>
+                  ) : (
+                    municipioOptions.map((m) => (
+                      <option key={m.code} value={m.code}>{m.label}</option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] text-on-surface-variant uppercase font-bold block mb-1.5">
+                  Perfil do Briefing
+                </label>
+                <select
+                  value={perfilSelecionado}
+                  onChange={(e) => setPerfilSelecionado(e.target.value)}
+                  className="w-full bg-[#050505] border border-surface-border px-3 py-2 font-mono text-xs text-on-surface focus:border-primary outline-none"
+                >
+                  {PERFIL_OPCOES.map((p) => (
+                    <option key={p.value} value={p.value}>{p.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              {erroGeracao && (
+                <div className="flex items-start gap-2 p-3 border border-critical/40 bg-critical/10 text-critical text-[11px]">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{erroGeracao}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 mt-6 border-t border-surface-border pt-4">
+              <button
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setErroGeracao(null);
+                }}
+                className="px-4 py-2 bg-surface-high text-on-surface font-bold uppercase text-[10px] hover:bg-surface-highest transition-all cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleGerarBriefing}
+                disabled={gerando || !campanha?.id || municipioOptions.length === 0}
+                className="px-4 py-2 border border-primary text-primary font-bold uppercase text-[10px] hover:bg-primary hover:text-background transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-primary flex items-center gap-1.5"
+              >
+                {gerando ? (
+                  <>
+                    <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    Gerando...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" /> Gerar Briefing
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── MODAL / VISUALIZADOR DE RELATÓRIO IMPRIMÍVEL ── */}
       {selectedReport && (

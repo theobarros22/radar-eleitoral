@@ -51,7 +51,7 @@ function RankingPage() {
   const selected = territorios.find((territorio) => territorio.id === selectedId) ?? null;
   const sorted = useMemo(() => {
     const term = search.trim().toLowerCase();
-    const filtered = territorios.filter((territorio) => territorio.name.toLowerCase().includes(term));
+    const filtered = territorios.filter((territorio) => (territorio.name || "").toLowerCase().includes(term));
     return filtered
       .sort((a, b) => {
         const left = sortField === "pos" ? territorios.indexOf(a) : a[sortField];

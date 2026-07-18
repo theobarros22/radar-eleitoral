@@ -9,26 +9,28 @@ export interface SocioeconomicoData {
   faixa: "Elite Econômica" | "PIB Alto" | "PIB Médio" | "PIB Baixo";
 }
 
-export function useSocioeconomico(cdMunicipio: string | null) {
+export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | null) {
   const [data, setData] = useState<SocioeconomicoData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchSocioeconomico() {
-      if (!cdMunicipio) {
+      if (!nmMunicipio) {
         setLoading(false);
         return;
       }
 
       setLoading(true);
       try {
-        // Find cd_municipio_ibge via municipios_correspondencia using the TSE code
-        const { data: correspondencia, error: corrErr } = await (supabase as any)
+        // campanhas so guarda nm_municipio (nome), nunca teve cd_municipio_tse — resolver
+        // por nome (+ UF quando disponivel, pra evitar colisao entre municipios homonimos).
+        let query = (supabase as any)
           .from("municipios_correspondencia")
           .select("cd_municipio_ibge")
-          .eq("cd_municipio_tse", cdMunicipio)
-          .limit(1)
-          .maybeSingle();
+          .ilike("nm_municipio", nmMunicipio.trim());
+        if (sgUf) query = query.eq("sg_uf", sgUf);
+
+        const { data: correspondencia, error: corrErr } = await query.limit(1).maybeSingle();
 
         if (corrErr || !correspondencia?.cd_municipio_ibge) {
           throw new Error("Município IBGE não encontrado");
@@ -75,7 +77,7 @@ export function useSocioeconomico(cdMunicipio: string | null) {
     }
 
     fetchSocioeconomico();
-  }, [cdMunicipio]);
+  }, [nmMunicipio, sgUf]);
 
   return { data, loading };
 }

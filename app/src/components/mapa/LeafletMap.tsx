@@ -681,7 +681,7 @@ export function LeafletMap({
         const marker = L.marker([poi.lat, poi.lng], { icon }).addTo(map);
         marker.bindTooltip(`<div style="font-family:JetBrains Mono,monospace;font-size:11px;background:#0E0E0E;color:#FFFFFF;border:1px solid #B0C4FF;padding:4px 8px;">
           <b>${poi.nome}</b><br/>
-          <span style="opacity:0.6;font-size:9px;">${poi.categoria.toUpperCase()}</span>
+          <span style="opacity:0.6;font-size:9px;">${(poi.categoria ?? "SEM CATEGORIA").toUpperCase()}</span>
         </div>`);
         layersRef.current.push(marker);
       });

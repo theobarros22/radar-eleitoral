@@ -204,7 +204,7 @@ function MapaPage() {
   const filteredLocais = useMemo(() => {
     if (!searchQuery) return locais;
     const q = searchQuery.toLowerCase();
-    return locais.filter((l) => l.nome.toLowerCase().includes(q) || l.bairro.toLowerCase().includes(q));
+    return locais.filter((l) => (l.nome || "").toLowerCase().includes(q) || (l.bairro || "").toLowerCase().includes(q));
   }, [searchQuery, locais]);
 
   function toggleTema(tema: TemaTerritorial) {

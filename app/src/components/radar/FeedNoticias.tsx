@@ -128,7 +128,7 @@ export function FeedNoticias({ sg_uf = "RJ", filtroMunicipio, maxItems = 20, cla
                   color: n.sentimento === "alerta" || n.sentimento === "negativo" ? "#FF5C5C" : 
                          n.sentimento === "positivo" ? "#58FF3A" : "#A0A0A0" 
                 }}>
-                  {n.sentimento.toUpperCase()}
+                  {(n.sentimento ?? "NEUTRO").toUpperCase()}
                 </span>
               </div>
             </a>

@@ -1,3 +1,5 @@
+> **LEIA PRIMEIRO:** `CLAUDE.md` na raiz é a fonte canônica de contexto operacional (IDs, regras permanentes, pendências vivas, onde mexer). Este AGENTS.md complementa; em conflito, CLAUDE.md vence. Regras de economia de token: `docs/PROMPT_ECONOMIA_TOKENS_AGENTES.md`.
+
 ## Imported Claude Cowork project instructions
 
 # INSTRUÇÕES DO PROJETO

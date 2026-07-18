@@ -25,7 +25,7 @@ function DashboardPage() {
     limit: 100
   });
   const { data: warRoomData, loading: loadingWarRoom } = useWarRoom();
-  const { data: socioData, loading: loadingSocio } = useSocioeconomico((campanha as any)?.cd_municipio ?? null);
+  const { data: socioData, loading: loadingSocio } = useSocioeconomico(campanha?.nm_municipio ?? null, campanha?.sg_uf ?? null);
   const { noticias, loading: loadingNoticias } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null);
   const hasRealScores = scores.length > 0 && medias != null;
   const hasRealNoticias = noticias.length > 0;
@@ -101,7 +101,8 @@ function DashboardPage() {
     }
 
     return negativeNoticias.slice(0, 3).map((n) => {
-      const temaLabel = n.tema.charAt(0).toUpperCase() + n.tema.slice(1);
+      const safeTema = n.tema || "geral";
+      const temaLabel = safeTema.charAt(0).toUpperCase() + safeTema.slice(1);
       return {
         titulo: `Ação de ${temaLabel} (${n.bairro || "Geral"})`,
         desc: `Responder à dor local: "${n.titulo}" com proposta de campanha.`,
@@ -125,7 +126,8 @@ function DashboardPage() {
     const maxVal = sorted[0][1];
     return sorted.slice(0, 4).map(([tema, count]) => {
       const pct = maxVal > 0 ? Math.round((count / maxVal) * 100) : 50;
-      const label = tema.charAt(0).toUpperCase() + tema.slice(1).replace("_", " ");
+      const safeTema = tema || "geral";
+      const label = safeTema.charAt(0).toUpperCase() + safeTema.slice(1).replace("_", " ");
       return {
         nome: label,
         pct,

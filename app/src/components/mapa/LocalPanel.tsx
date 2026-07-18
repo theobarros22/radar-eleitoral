@@ -53,7 +53,10 @@ export function LocalPanel({
     if (sorted.length === 0) return "Saúde Pública / Educação";
     return sorted
       .slice(0, 2)
-      .map(([tema]) => tema.charAt(0).toUpperCase() + tema.slice(1).replace("_", " "))
+      .map(([tema]) => {
+        const safeTema = tema || "geral";
+        return safeTema.charAt(0).toUpperCase() + safeTema.slice(1).replace("_", " ");
+      })
       .join(", ");
   }, [noticiasProximas]);
 
@@ -67,7 +70,7 @@ export function LocalPanel({
       };
     }
 
-    const tema = principalDor.tema.toLowerCase();
+    const tema = (principalDor.tema || "geral").toLowerCase();
     if (tema.includes("saude") || tema.includes("médicos")) {
       return {
         narrativa: "Descentralização do atendimento médico primário e redução de filas de consulta com telessaúde.",

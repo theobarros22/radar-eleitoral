@@ -126,46 +126,80 @@ function OnboardingPage() {
   const canAdvanceStep1 = data.nome.trim() && data.partido.trim() && data.estado.trim();
   const canAdvanceStep2 = data.bandeiras.trim() || data.temasDefender.trim();
 
+  // Tenta obter um access_token válido: usa a sessão em cache; se ausente/expirada,
+  // força um refresh explícito antes de desistir. O rascunho (localStorage) nunca é
+  // tocado aqui, então mesmo se isso falhar o usuário não perde o que digitou.
+  const getFreshAccessToken = async (): Promise<string> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) return session.access_token;
+
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError || !refreshed.session) {
+      throw new Error(
+        "Sessão expirada. Faça login novamente — seu rascunho está salvo, nada foi perdido."
+      );
+    }
+    return refreshed.session.access_token;
+  };
+
+  const invokeCriarCampanha = (token: string) =>
+    supabase.functions.invoke("criar-campanha", {
+      body: {
+        profile: {
+          nome: data.nome,
+          cargo: data.cargo,
+          estado: data.estado,
+          partido: data.partido,
+          numero: data.numero,
+          cidadeBase: data.cidadeBase,
+          url_foto: "",
+          redes_sociais: {
+            instagram: data.instagram.filter((p) => p.url.trim()),
+            facebook: data.facebook.filter((p) => p.url.trim()),
+            tiktok: data.tiktok.filter((p) => p.url.trim()),
+            youtube: data.youtube.filter((p) => p.url.trim()),
+            twitter: data.twitter.filter((p) => p.url.trim()),
+            site: data.site.filter((p) => p.url.trim()),
+          },
+        },
+        strategy: {
+          bandeiras: data.bandeiras,
+          temasDefender: data.temasDefender,
+          temasEvitar: data.temasEvitar,
+          publicoPrioritario: data.publicoPrioritario,
+          territoriosPrioritarios: data.territoriosPrioritarios,
+          adversarios: data.adversarios,
+          objetivoCampanha: data.objetivoCampanha,
+          tomComunicacao: data.tomComunicacao,
+        },
+      },
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+  const isAuthError = (createError: any, createData: any) => {
+    const status = createError?.context?.status;
+    const msg = String(createData?.error ?? createError?.message ?? "").toLowerCase();
+    return status === 401 || msg.includes("sess") || msg.includes("jwt") || msg.includes("token");
+  };
+
   const handleFinish = async () => {
     setSaving(true);
     setError(null);
 
     try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session) throw new Error("Sessão expirada. Faça login novamente.");
+      let accessToken = await getFreshAccessToken();
+      let { data: createData, error: createError } = await invokeCriarCampanha(accessToken);
 
-      const { data: createData, error: createError } = await supabase.functions.invoke("criar-campanha", {
-        body: {
-          profile: {
-            nome: data.nome,
-            cargo: data.cargo,
-            estado: data.estado,
-            partido: data.partido,
-            numero: data.numero,
-            cidadeBase: data.cidadeBase,
-            url_foto: "",
-            redes_sociais: {
-              instagram: data.instagram.filter((p) => p.url.trim()),
-              facebook: data.facebook.filter((p) => p.url.trim()),
-              tiktok: data.tiktok.filter((p) => p.url.trim()),
-              youtube: data.youtube.filter((p) => p.url.trim()),
-              twitter: data.twitter.filter((p) => p.url.trim()),
-              site: data.site.filter((p) => p.url.trim()),
-            },
-          },
-          strategy: {
-            bandeiras: data.bandeiras,
-            temasDefender: data.temasDefender,
-            temasEvitar: data.temasEvitar,
-            publicoPrioritario: data.publicoPrioritario,
-            territoriosPrioritarios: data.territoriosPrioritarios,
-            adversarios: data.adversarios,
-            objetivoCampanha: data.objetivoCampanha,
-            tomComunicacao: data.tomComunicacao,
-          },
-        },
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+      // Race condition rara: o token estava válido na checagem acima mas expirou
+      // nos milissegundos até a chamada de fato chegar na edge function. Um único
+      // retry com refresh forçado cobre esse caso sem mascarar erros de verdade.
+      if ((createError || createData?.error) && isAuthError(createError, createData)) {
+        const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+        if (!refreshError && refreshed.session) {
+          accessToken = refreshed.session.access_token;
+          ({ data: createData, error: createError } = await invokeCriarCampanha(accessToken));
+        }
+      }
 
       if (createError || createData?.error) throw new Error(createData?.error || "Falha ao criar campanha");
 

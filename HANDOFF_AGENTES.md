@@ -169,6 +169,17 @@ Consultar SEMPRE: `stitch_design_system/strategic_war_room/DESIGN.md`
 3. **Sprint 4:** Inteligência de Audiência + Biblioteca + Memória Estratégica
 4. **Sprint 5:** Auth/Billing + Deploy + Onboarding + Piloto Ricardinho
 
+## FORÇA-TAREFA ATÉ O LAUNCH (17/07/2026)
+
+Duas frentes em paralelo, sem sobreposição de arquivos:
+- `docs/PEDIDO_CODEX_11_TASKFORCE_FINALIZACAO.md` — Codex (backend/ETL): T1 rate limit criar-trial, T2 auditoria Auth Settings via Management API, T3 extensões fora do public, T4 dim_vagas_eletivas cargo 8 DF, T5 investigar auto-deploy Vercel.
+- `docs/PEDIDO_ANTIGRAVITY_07_TASKFORCE_FINALIZACAO.md` — Antigravity (frontend/UI): T1 validar visualmente Central de Comando pós-deploy, T2 confirmar que consumo das 3 views corrigidas continua funcionando com sessão autenticada, T3 investigar página que nunca fica idle, T4 checar se telas de território refletem o reimport RJ/PR.
+
+RJ e PR confirmados 100% fechados nesta sessão (verificado no banco, não só relato) — desbloqueia regra permanente #1, mas retomada de SP continua sendo decisão do Theo.
+
+**Acionamento do Codex:** Claude pode disparar `codex exec` direto via shell na máquina do Theo (Codex CLI já instalado e autenticado) — nível de supervisão acordado em 17/07: Claude dispara, mas sempre revisa diff/output antes de aceitar como concluído (ver [[feedback-supervisao-codex]] na memória). Migrations continuam exigindo aprovação explícita do Theo antes de aplicar.
+**Antigravity não tem equivalente:** é só GUI (IDE), sem modo `exec` não-interativo como o Codex — acionamento direto por Claude ficaria restrito a automação de tela (computer-use), mais frágil. Por ora o fluxo continua manual: Theo abre a sessão do Antigravity apontando pro PEDIDO_07.
+
 ## REGISTRO DE NUMERACAO DE MIGRATIONS (obrigatorio)
 
 Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E neste registro. Reservar o numero aqui ANTES de codificar.
@@ -185,4 +196,26 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | 054 | resumo_eleitores_municipio_decompor (fix 60s->30ms) | Claude | aplicada |
 | 055 | cron_situacao_diaria_cobertura (pg_cron+vault) | Claude | aplicada |
 | 056 | dim_vagas_eletivas_27_ufs (validado Camara+STF) | Claude | aplicada |
-| 057+ | LIVRE - reservar aqui antes de usar          |        |          |
+| 058 | resumo_zonas_votacao_uf_cargo (pré-agregação p/ fn_zonas_com_votacao, fix P0 calcular-scores; carga inicial escopada só RJ+PR — carga sem filtro de UF estourou disco de temp files na 1a tentativa, "no space left on device", rollback automático, nada persistiu) | Claude | aplicada |
+| 059 | policy_select_municipios_correspondencia (fix leitura autenticada — usada pela correção real do bug Maricá, ver nota abaixo) | Claude | aplicada |
+| 060 | unique_inteligencia_territorial_dedup (índice único campanha_id+url_fonte — CORRIGIDO pela 062, ver abaixo) | Claude | aplicada |
+| 061 | resumo_eleitores_zona (2º gargalo pós-058: fn_zonas_com_votacao ainda estourava por causa da CTE eleitores_zona fazendo Seq Scan em tse_perfil_eleitorado — planner ignorava índice existente, 19,6s só nessa parte. Pré-agrega igual à 058) | Claude | aplicada |
+| 062 | fix_unique_index_inteligencia_territorial (a 060 criou índice PARCIAL — where ativo... — que o Postgres não usa pra inferir ON CONFLICT simples; upsert do varrer-noticias falhava 100% com "no unique or exclusion constraint". Recriado sem o WHERE) | Claude | aplicada |
+| 063 | fix_fanout_votos_zona_candidato (BUG CRÍTICO introduzido pela própria 058: o LEFT JOIN com tse_candidatos usava (nr_candidato,sg_uf,ano_eleicao) como chave, não é única — número '22' colidia em 97 candidaturas diferentes em RJ/2024, multiplicando votos por até 97x antes do sum. Confirmado: zona de Niterói "somava" 6,8M votos, impossível. Fix: tse_votacao_secao já tem sg_partido na própria linha, nunca precisava do join — removido e reprocessado RJ+PR) | Claude | aplicada |
+| 064+ | LIVRE - reservar aqui antes de usar          |        |          |
+| 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+| ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+| ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+| 20260717223000 | p0_security_invoker_views_territorio_lideranca_agenda (vw_eficiencia_agenda, vw_cobertura_lideranca, vw_territorio_abandonado — ALTER VIEW security_invoker=true + REVOKE de anon/public. Achado: views tinham SELECT liberado pra anon sem autenticacao nenhuma, owner postgres com rolbypassrls=true bypassava RLS de scores_territoriais/agendas/liderancas por completo. Confirmado ao vivo com `set role anon` antes/depois. Aplicada via psql direto — sessao sem Supabase MCP disponivel; registrada manualmente em supabase_migrations.schema_migrations pra nao sair da trilha formal) | Claude | aplicada |
+
+### Frente Claude concluída — P0-1 calcular-scores + P1 varrer-noticias (17-18/07/2026 madrugada)
+
+**calcular-scores**: destravado. Migrations 058+061+063 (pré-agregação de votos e eleitorado por zona, escopadas RJ+PR; fix de fanout no join) levaram `fn_zonas_com_votacao('RJ','DEPUTADO FEDERAL','7744')` de timeout (>25s) pra 0,4s. Edge function redeployada com `checkError` na RPC (nunca mais mascara erro como `ok:true, zonas_calculadas:0`) + campo `modelo_versao` que estava faltando no upsert (achado só depois de destravar a RPC — bug dormente, nunca executava antes porque a RPC sempre falhava primeiro). Rodado ao vivo pro Beny: **183 zonas calculadas, `territorial_v0`, `calculado_em` 18/07 00:05**. Scores antigos (`v0_det_rj_2022`, 13/07) ficaram só onde o upsert não colidiu (91 linhas remanescentes).
+
+**Achado que precisa de decisão do Theo**: distribuição nova ficou 100% "bronze" (183/183 zonas, score_prioridade médio 43,84) — sem nenhuma "prata"/"ouro"/"observar", sumiu toda a variação entre zonas. Hipótese mais provável: `fn_zonas_com_votacao` NUNCA filtrou por `cd_cargo` (nem antes de hoje, nem nas migrations de hoje — preservei a semântica original por regra do projeto) — o denominador `votos_total` de cada zona soma Governador+Senador+Dep.Federal+Dep.Estadual+2022+2024 juntos, diluindo a taxa de voto do candidato e achatando o score de todas as zonas pro mesmo patamar baixo. Não corrigi isso sozinho (é mudança de lógica de negócio, não só performance) — precisa "executa" do Theo se ele quiser que eu escope por cargo.
+
+**varrer-noticias**: bug real da resolução de município era um `.select("cd_municipio, nm_municipio, sg_uf")` em `campanha_territorios` — essa tabela NUNCA teve coluna `nm_municipio` (só `cd_municipio, sg_uf, prioridade, ativo`), a query sempre retornava error (nunca checado), caía sempre no fallback "Maricá" pra QUALQUER campanha. (Diagnóstico anterior sobre RLS de `municipios_correspondencia` sem policies era real mas não era a causa raiz deste bug específico — a 059 abriu a leitura mesmo assim, e agora é usada de verdade pela correção.) Reescrito pra resolver `nm_municipio` via `municipios_correspondencia.cd_municipio_tse`, com `checkError` em ambas as queries. Testado ao vivo pro Beny: **"NITERÓI" resolvido corretamente, 10 notícias classificadas e salvas, 0 erros**, e reexecução não duplicou (upsert com índice único corrigido pela 062).
+
+### Modulo Gemini canonico (17/07/2026)
+
+`app/supabase/functions/_shared/gemini.ts` (callGemini + stripJsonFences) e `_shared/db.ts` (mustData/checkError) sao a FONTE UNICA para chamadas Gemini e tratamento de erro de query em edge functions. 11 funcoes redeployadas importando o modulo (gerar-narrativa v16, analisar-crise v15, varrer-noticias v21, gerar-briefing v19, monitor-reputation v14, classify-risk v14, generate-narrative v14, gerar-estrategia-midia v17, explain-recommendation v14, inteligencia-superior v8, situacao-diaria v3 — verify_jwt false preservado). Regras: nunca ler so parts[0]; fallback gemini-3.5-flash → gemini-flash-latest → gemini-2.5-flash; nenhuma query supabase-js pode ignorar res.error. Repo sincronizado com o bundle deployado em 17/07 (hash conferido). Qualquer agente que alterar esses modulos deve redeployar TODAS as funcoes que importam.

@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
-import { consumeUsage } from "../_shared/usage.ts";
-import { checkError } from "../_shared/db.ts";
+import { corsHeaders } from "@shared/cors.ts";
+import { consumeUsage } from "@shared/usage.ts";
+import { checkError } from "@shared/db.ts";
 
 // ============================================
 // EDGE FUNCTION: calcular-scores

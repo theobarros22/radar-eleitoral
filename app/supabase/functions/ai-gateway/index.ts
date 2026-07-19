@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
-import { callGeminiDetailed, parseStrictJson } from "../_shared/gemini.ts";
-import { consumeUsage } from "../_shared/usage.ts";
+import { corsHeaders } from "@shared/cors.ts";
+import { callGeminiDetailed, parseStrictJson } from "@shared/gemini.ts";
+import { consumeUsage } from "@shared/usage.ts";
 
 // Proxy Gemini autenticado: JWT + campanha + quota. Nunca proxy aberto.
 const MAX_PROMPT_CHARS = 80_000;

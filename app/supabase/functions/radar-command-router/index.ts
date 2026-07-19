@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
-import { consumeUsage } from "../_shared/usage.ts";
-import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
+import { corsHeaders } from "@shared/cors.ts";
+import { consumeUsage } from "@shared/usage.ts";
+import { callGemini, parseStrictJson } from "@shared/gemini.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;

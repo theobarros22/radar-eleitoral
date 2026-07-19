@@ -34,6 +34,13 @@ function mapPaymentStatus(event: string, status?: string) {
   return "created";
 }
 
+function isUniqueViolation(err: { code?: string; message?: string } | null): boolean {
+  if (!err) return false;
+  if (err.code === "23505") return true;
+  const msg = (err.message ?? "").toLowerCase();
+  return msg.includes("duplicate key") || msg.includes("unique constraint");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Metodo nao permitido" }, 405);
@@ -44,7 +51,7 @@ Deno.serve(async (req) => {
     req.headers.get("x-asaas-token") ??
     req.headers.get("x-webhook-secret");
 
-  // Fail-closed: sem secret configurado no ambiente, nenhum webhook e aceito.
+  // Fail-closed: sem secret configurado, nenhum webhook é aceito.
   if (!webhookSecret || receivedSecret !== webhookSecret) {
     return json({ error: "Webhook nao autorizado" }, 401);
   }
@@ -62,43 +69,67 @@ Deno.serve(async (req) => {
     const providerPaymentId = payment.id ?? null;
     const providerSubscriptionId = payment.subscription ?? null;
     const status = mapPaymentStatus(eventType, payment.status);
+    const providerEventId = payload.id != null ? String(payload.id) : null;
 
-    // Replay: o mesmo provider_event_id ja processado nao gera novo processamento.
-    if (payload.id) {
-      const { data: duplicate } = await admin
+    // Replay rápido se já processado (melhor esforço; corrida coberta pelo UNIQUE 078)
+    if (providerEventId) {
+      const { data: duplicate, error: dupErr } = await admin
         .from("payment_webhook_events")
-        .select("id")
+        .select("id, processed")
         .eq("provider", "asaas")
-        .eq("provider_event_id", payload.id)
-        .eq("processed", true)
+        .eq("provider_event_id", providerEventId)
         .maybeSingle();
-      if (duplicate) return json({ ok: true, already_processed: true });
+      if (dupErr) throw dupErr;
+      if (duplicate?.processed) return json({ ok: true, already_processed: true });
+      if (duplicate && !duplicate.processed) {
+        // Evento existe mas falhou antes — reprocessa usando o mesmo id
+        eventId = duplicate.id;
+      }
     }
 
-    const { data: event, error: eventError } = await admin
-      .from("payment_webhook_events")
-      .insert({
-        provider: "asaas",
-        event_type: eventType,
-        provider_event_id: payload.id ?? null,
-        provider_payment_id: providerPaymentId,
-        provider_subscription_id: providerSubscriptionId,
-        payload,
-      })
-      .select("id")
-      .single();
-    if (eventError) throw eventError;
-    eventId = event.id;
+    if (!eventId) {
+      const { data: event, error: eventError } = await admin
+        .from("payment_webhook_events")
+        .insert({
+          provider: "asaas",
+          event_type: eventType,
+          provider_event_id: providerEventId,
+          provider_payment_id: providerPaymentId,
+          provider_subscription_id: providerSubscriptionId,
+          payload,
+        })
+        .select("id")
+        .single();
+
+      if (eventError) {
+        // Corrida: outro worker inseriu o mesmo evento
+        if (isUniqueViolation(eventError) && providerEventId) {
+          const { data: raced } = await admin
+            .from("payment_webhook_events")
+            .select("id, processed")
+            .eq("provider", "asaas")
+            .eq("provider_event_id", providerEventId)
+            .maybeSingle();
+          if (raced?.processed) return json({ ok: true, already_processed: true });
+          if (raced) eventId = raced.id;
+          else throw eventError;
+        } else {
+          throw eventError;
+        }
+      } else {
+        eventId = event.id;
+      }
+    }
 
     if (!providerPaymentId) throw new Error("Evento sem payment.id");
 
-    const { data: order } = await admin
+    const { data: order, error: orderErr } = await admin
       .from("payment_orders")
       .select("*")
       .eq("provider", "asaas")
       .eq("provider_payment_id", providerPaymentId)
       .maybeSingle();
-
+    if (orderErr) throw orderErr;
     if (!order) throw new Error(`Pedido nao encontrado para pagamento ${providerPaymentId}`);
 
     const paid = status === "confirmed" || status === "received";
@@ -110,21 +141,26 @@ Deno.serve(async (req) => {
     };
     if (paid) update.paid_at = new Date().toISOString();
 
-    await admin.from("payment_orders").update(update).eq("id", order.id);
+    const { error: orderUpdErr } = await admin
+      .from("payment_orders")
+      .update(update)
+      .eq("id", order.id);
+    if (orderUpdErr) throw orderUpdErr;
 
     if (paid) {
-      const { data: existingEntitlement } = await admin
+      const { data: existingEntitlement, error: entSelErr } = await admin
         .from("payment_entitlements")
         .select("id")
         .eq("order_id", order.id)
-        .eq("status", "active")
         .maybeSingle();
+      if (entSelErr) throw entSelErr;
 
       if (existingEntitlement) {
-        await admin
+        const { error: markErr } = await admin
           .from("payment_webhook_events")
-          .update({ processed: true, processed_at: new Date().toISOString() })
+          .update({ processed: true, processed_at: new Date().toISOString(), processing_error: null })
           .eq("id", eventId);
+        if (markErr) throw markErr;
         return json({ ok: true, already_processed: true });
       }
 
@@ -148,7 +184,7 @@ Deno.serve(async (req) => {
         .single();
       if (keyError) throw keyError;
 
-      await admin.from("payment_entitlements").insert({
+      const { error: entInsErr } = await admin.from("payment_entitlements").insert({
         order_id: order.id,
         email: order.email,
         product: "radar_eleitoral",
@@ -160,6 +196,19 @@ Deno.serve(async (req) => {
         limits: order.plan_snapshot?.limits ?? {},
       });
 
+      if (entInsErr) {
+        // Corrida: outro worker criou entitlement — não marca processed sem saber estado
+        if (isUniqueViolation(entInsErr)) {
+          const { error: markRace } = await admin
+            .from("payment_webhook_events")
+            .update({ processed: true, processed_at: new Date().toISOString(), processing_error: null })
+            .eq("id", eventId);
+          if (markRace) throw markRace;
+          return json({ ok: true, already_processed: true });
+        }
+        throw entInsErr;
+      }
+
       const emailResult = await sendPaymentAccessEmail({
         accessKey,
         checkoutUrl: order.checkout_url,
@@ -168,7 +217,7 @@ Deno.serve(async (req) => {
         planName: order.plan_snapshot?.name ?? order.plan_code,
       });
 
-      await admin.from("audit_logs").insert({
+      const { error: auditErr } = await admin.from("audit_logs").insert({
         acao: "payment:approved_access_key_generated",
         tabela: "payment_orders",
         registro_id: order.id,
@@ -183,17 +232,25 @@ Deno.serve(async (req) => {
           access_key_email_reason: emailResult.ok ? null : emailResult.reason ?? null,
         },
       });
+      if (auditErr) {
+        console.error("[payment-webhook] audit_logs insert:", auditErr.message);
+      }
+
+      // Não marca processed=true se e-mail foi skipped por config ausente?
+      // Mantém processed=true (entitlement criado) — e-mail skip é pendência operacional (Resend).
+      // Motivo: reprocessar geraria UNIQUE no entitlement. Outbox/reenvio é G futuro.
     }
 
-    await admin
+    const { error: finalMarkErr } = await admin
       .from("payment_webhook_events")
-      .update({ processed: true, processed_at: new Date().toISOString() })
+      .update({ processed: true, processed_at: new Date().toISOString(), processing_error: null })
       .eq("id", eventId);
+    if (finalMarkErr) throw finalMarkErr;
 
     return json({ ok: true });
   } catch (error) {
     if (eventId) {
-      await admin
+      const { error: failMarkErr } = await admin
         .from("payment_webhook_events")
         .update({
           processed: false,
@@ -201,6 +258,9 @@ Deno.serve(async (req) => {
           processed_at: new Date().toISOString(),
         })
         .eq("id", eventId);
+      if (failMarkErr) {
+        console.error("[payment-webhook] fail mark:", failMarkErr.message);
+      }
     }
     return json({ error: error instanceof Error ? error.message : "Falha no webhook" }, 500);
   }

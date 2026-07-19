@@ -215,6 +215,14 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
 | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
 | 20260717223000 | p0_security_invoker_views_territorio_lideranca_agenda (vw_eficiencia_agenda, vw_cobertura_lideranca, vw_territorio_abandonado — ALTER VIEW security_invoker=true + REVOKE de anon/public. Achado: views tinham SELECT liberado pra anon sem autenticacao nenhuma, owner postgres com rolbypassrls=true bypassava RLS de scores_territoriais/agendas/liderancas por completo. Confirmado ao vivo com `set role anon` antes/depois. Aplicada via psql direto — sessao sem Supabase MCP disponivel; registrada manualmente em supabase_migrations.schema_migrations pra nao sair da trilha formal) | Claude | aplicada |
+| 073 | fix_rls_cross_tenant_rpcs_p0 (fn_dossie + fn_decompor_meta; guarda service_role/JWT) | Claude/auditoria | aplicada 19/07 |
+| 074 | fix_security_invoker_views_p0 (3 views operacionais) | Claude/auditoria | aplicada 19/07 |
+| 075 | fix_scores_ano_comparecimento_real (G1: remove 80/20 sintético; eleitores por ano; comparecimento=votos_cargo; p_ano_eleicao; assinatura `p_sg_uf text`, anon revogado explicitamente) | Grok/Codex | aplicada 19/07 |
+| 076 | fix_rls_tabelas_campanha_id_p0 (G4: performance_redes_sociais opcional, ia_cache + scores_* + facebook_observer; patch service_role em fn_decompor_meta) | Grok/Codex | aplicada 19/07 |
+| 077 | fix_dossie_join_ibge_por_codigo (G3: IBGE via municipios_correspondencia; lacunas RJ=92; cobertura honesta) | Grok | aplicada 19/07 |
+| 078 | fix_payment_webhook_idempotency (G6: UNIQUE provider+event_id e order_id; anti-corrida Asaas) | Grok | **escrita, NÃO aplicada** |
+| 079 | tse_comparecimento_zona_real (C2 Codex: tabela presença oficial; SEM policy/grant — fecha na 080) | Codex | **pronta, apply Theo** |
+| 080 | scores_comparecimento_real_v2 (G1b: fn usa tse_comparecimento 2022/546/t1/sem trânsito; RLS tabela; 075 quarentena) | Grok | **escrita, NÃO aplicada — aguarda 079+import+aprovação delta** |
 
 ### Frente Claude concluída — P0-1 calcular-scores + P1 varrer-noticias (17-18/07/2026 madrugada)
 

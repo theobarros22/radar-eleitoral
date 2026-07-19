@@ -1,15 +1,14 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { callGeminiDetailed, parseStrictJson } from "../_shared/gemini.ts";
 
 // ============================================
 // EDGE FUNCTION: gerar-briefing
-// Gera briefing estratégico territorial via Gemini 2.5 Flash
+// Gera briefing estratégico territorial via Gemini (fallback de modelos)
 // Input: campanha_id + cd_municipio (ou nr_zona)
 // Output: texto estruturado com recomendações
 // ============================================
-
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -80,31 +79,20 @@ Deno.serve(async (req) => {
       perfil,
     });
 
-    // 5. Chamar Gemini
-    const geminiResponse = await fetch(`${GEMINI_URL}?key=${geminiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 2048,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
+    // 5. Chamar Gemini (fallback de modelos + concat de todos parts)
+    const { text: briefingText, model: geminiModel } = await callGeminiDetailed(
+      prompt,
+      geminiKey,
+      {
+        temperature: 0.3,
+        maxOutputTokens: 2048,
+        responseMimeType: "application/json",
+        label: "gerar-briefing",
+      },
+    );
 
-    const geminiData = await geminiResponse.json();
-    const briefingText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!briefingText) throw new Error("Gemini não retornou conteúdo");
-
-    let briefing;
-    try {
-      briefing = JSON.parse(briefingText);
-    } catch {
-      briefing = { texto: briefingText };
-    }
+    // G5: JSON estrito — não grava "texto solto" como se fosse briefing estruturado
+    const briefing = parseStrictJson(briefingText);
 
     // 6. Salvar relatório
     const { data: relatorio } = await adminClient
@@ -115,7 +103,7 @@ Deno.serve(async (req) => {
         titulo: `Briefing ${campanha?.nome_candidato ?? ""} — Município ${cd_municipio}`,
         conteudo: briefing,
         formato: "json",
-        gerado_por: "gemini-3.5-flash",
+        gerado_por: geminiModel,
       })
       .select()
       .single();

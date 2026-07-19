@@ -49,3 +49,4 @@ upload/
 supabase/.temp/
 _cmd_tmp*.py
 _vercelignore_bak
+.fuse_hidden*

@@ -1,13 +1,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_ROLE_KEY = (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!;
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 
 const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -226,21 +225,12 @@ Retorne SOMENTE JSON valido:
   "confidence": 0.0
 }`;
 
-    const response = await fetch(`${GEMINI_URL}?key=${GEMINI_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      }),
+    const raw = await callGemini(prompt, GEMINI_KEY, {
+      temperature: 0.1,
+      responseMimeType: "application/json",
+      label: "radar-command-router",
     });
-
-    const data = await response.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
-    const parsed = JSON.parse(raw);
+    const parsed = parseStrictJson(raw);
     return {
       primary_intent: parsed.primary_intent ?? fallback.primary_intent,
       secondary_intents: Array.isArray(parsed.secondary_intents) ? parsed.secondary_intents : fallback.secondary_intents,

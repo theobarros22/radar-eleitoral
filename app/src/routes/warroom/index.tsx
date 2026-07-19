@@ -188,7 +188,7 @@ function WarRoom() {
       }
       Seja muito direto, militar, tático e objetivo na voz de um coordenador de campanha de alta patente.`;
 
-      const responseText = await fetchGemini(prompt, undefined, "application/json");
+      const responseText = await fetchGemini(prompt, undefined, "application/json", campanha?.id);
       if (!responseText) throw new Error("A resposta da inteligência veio vazia.");
 
       const parsed = parseAiJson(responseText);

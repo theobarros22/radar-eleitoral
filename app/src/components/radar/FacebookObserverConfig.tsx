@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Facebook, Shield, CheckCircle, AlertTriangle, Eye, EyeOff, Loader2, Users } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { useCampanha } from "~/hooks/useCampanha";
 
 interface ObserverStatus {
@@ -49,7 +50,7 @@ export function FacebookObserverConfig() {
 
     try {
       // Chamar edge function para encriptar credenciais e criar observer
-      const { data, error } = await supabase.functions.invoke("registrar-observer-fb", {
+      const { data, error } = await invokeEdgeFunction("registrar-observer-fb", {
         body: {
           campanha_id: campanha.id,
           login,

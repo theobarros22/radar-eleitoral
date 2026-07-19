@@ -1,9 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 const CACHE_TTL_HOURS = 24;
 
 function hashPrompt(input: string) {
@@ -62,27 +61,13 @@ Deno.serve(async (req) => {
 
     await consumeUsage(supabase, campanha_id, "ai_requests");
 
-    const geminiResponse = await fetch(`${GEMINI_URL}?key=${geminiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-        },
-      }),
+    const text = await callGemini(prompt, geminiKey, {
+      temperature: 0.3,
+      maxOutputTokens: 8192,
+      responseMimeType: "application/json",
+      label: "gerar-estrategia-midia",
     });
-
-    const geminiData = await geminiResponse.json();
-    if (!geminiResponse.ok) {
-      throw new Error(geminiData?.error?.message ?? "Falha ao gerar estrategia");
-    }
-
-    const text = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
-    const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    const estrategia = JSON.parse(cleaned);
+    const estrategia = parseStrictJson(text);
 
     await supabase.from("ia_cache").upsert({
       cache_key: cacheKey,

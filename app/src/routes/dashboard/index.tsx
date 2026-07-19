@@ -17,6 +17,7 @@ import { RadarGeoPanel } from "~/components/radar/RadarGeoPanel";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 function DashboardPage() {
   const { campanha, loading: loadingCampanha } = useCampanha();
@@ -216,7 +217,7 @@ function DashboardPage() {
   useEffect(() => {
     if (!campanha?.id || loadingCampanha || loadingScores || autoScoreTried || hasRealScores) return;
     setAutoScoreTried(true);
-    void supabase.functions.invoke("calcular-scores", {
+    void invokeEdgeFunction("calcular-scores", {
       body: {
         campanha_id: campanha.id,
         sg_uf: campanha.sg_uf,

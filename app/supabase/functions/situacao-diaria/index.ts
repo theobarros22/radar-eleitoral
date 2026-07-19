@@ -4,8 +4,7 @@
 // Invocacao: service key (cron 06h ou manual). Nunca reescreve dia ja gerado.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
-
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
 const SYSTEM_PROMPT = `Você é o Estrategista-Chefe de Campanha. Recebe o dossiê do candidato e o delta determinístico do dia (fatos novos apurados por código, não por IA). Sua tarefa: produzir a situação diária da campanha.
 Regras:
@@ -114,22 +113,19 @@ Deno.serve(async (req) => {
           territorios_abandonados: abandonados.data ?? [],
         })}\n\nDOSSIÊ DO CANDIDATO (resumo):\n${JSON.stringify(dossie).slice(0, 14000)}`;
 
-        const gr = await fetch(`${GEMINI_URL}?key=${geminiKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 3072, responseMimeType: "application/json" },
-          }),
+        const rawText = await callGemini(prompt, geminiKey!, {
+          temperature: 0.2,
+          maxOutputTokens: 3072,
+          responseMimeType: "application/json",
+          systemPrompt: SYSTEM_PROMPT,
+          label: "situacao-diaria",
         });
-        const gd = await gr.json();
-        if (!gr.ok) throw new Error(gd?.error?.message ?? "Falha Gemini");
-        const rawText = gd?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
-        let parsed: any = {};
-        try { parsed = JSON.parse(rawText); } catch {
-          const m = rawText.match(/\{[\s\S]*\}/); if (m) parsed = JSON.parse(m[0]);
-        }
+        // Parse estrito: sem regex de recuperação (G5). Falha = não grava o dia.
+        const parsed = parseStrictJson<{
+          riscos?: unknown[];
+          oportunidades?: unknown[];
+          acoes_recomendadas?: unknown[];
+        }>(rawText);
 
         // ===== INSERT IMUTAVEL =====
         const { error: insErr } = await admin.from("situacao_diaria").insert({
@@ -137,9 +133,9 @@ Deno.serve(async (req) => {
           data: hoje,
           status_geral,
           mudancas,
-          riscos: parsed.riscos ?? [],
-          oportunidades: parsed.oportunidades ?? [],
-          acoes_recomendadas: parsed.acoes_recomendadas ?? [],
+          riscos: Array.isArray(parsed.riscos) ? parsed.riscos : [],
+          oportunidades: Array.isArray(parsed.oportunidades) ? parsed.oportunidades : [],
+          acoes_recomendadas: Array.isArray(parsed.acoes_recomendadas) ? parsed.acoes_recomendadas : [],
           dossie_hash: dossieHash,
         });
         if (insErr) throw insErr;

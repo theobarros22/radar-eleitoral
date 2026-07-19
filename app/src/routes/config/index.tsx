@@ -41,6 +41,7 @@ import { supabase } from "~/lib/supabase";
 import { fetchGemini } from "~/lib/aiConfig";
 import { parseAiJson } from "~/lib/parseAiJson";
 import { buildCandidatoPerfilPayload } from "~/lib/candidatoPerfilPayload";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCampaignContext } from "~/campaign/CampaignProvider";
@@ -134,10 +135,10 @@ function LiveClock() {
     const tick = () => {
       if (!spanRef.current) return;
       const now = new Date();
-      spanRef.current.innerText = now.toLocaleTimeString("pt-BR") + ":" + String(Math.floor(Math.random() * 99)).padStart(2, "0");
+      spanRef.current.innerText = now.toLocaleTimeString("pt-BR");
     };
     tick();
-    const id = setInterval(tick, 100);
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
   return <span ref={spanRef} className="font-mono text-primary"></span>;
@@ -344,7 +345,7 @@ function CadastroMestrePage() {
   const handleInvokeEdgeFunction = async (fnName: string) => {
     setInvokingFn(fnName);
     try {
-      const { data, error } = await supabase.functions.invoke(fnName, {
+      const { data, error } = await invokeEdgeFunction(fnName, {
         body: { ping: true },
       });
       setInvokeResult((prev) => ({
@@ -371,7 +372,7 @@ function CadastroMestrePage() {
     const nextResults: Record<string, any> = {};
 
     try {
-      const { data: scoreData, error: scoreError } = await supabase.functions.invoke("calcular-scores", {
+      const { data: scoreData, error: scoreError } = await invokeEdgeFunction("calcular-scores", {
         body: {
           campanha_id: campanha.id,
           sg_uf: campanha.sg_uf,
@@ -382,7 +383,7 @@ function CadastroMestrePage() {
         ? { error: scoreError.message, timestamp: new Date().toISOString() }
         : { ok: true, data: scoreData, timestamp: new Date().toISOString() };
 
-      const { data: newsData, error: newsError } = await supabase.functions.invoke("varrer-noticias", {
+      const { data: newsData, error: newsError } = await invokeEdgeFunction("varrer-noticias", {
         body: {
           campanha_id: campanha.id,
           municipio: campanha.nm_municipio,
@@ -736,7 +737,7 @@ function CadastroMestrePage() {
         "eixo_y_ideo": 3.2
       }`;
 
-      const aiResponseText = await fetchGemini(prompt, undefined, "application/json");
+      const aiResponseText = await fetchGemini(prompt, undefined, "application/json", cand.id);
       const parsed = parseAiJson<any>(aiResponseText);
       parsed.modelo_ia = "Gemini 3.5 Flash (Centralizado)";
 

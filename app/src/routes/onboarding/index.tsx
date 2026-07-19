@@ -16,6 +16,7 @@ import {
   Instagram,
 } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 interface SocialProfile {
   url: string;
@@ -143,7 +144,7 @@ function OnboardingPage() {
   };
 
   const invokeCriarCampanha = (token: string) =>
-    supabase.functions.invoke("criar-campanha", {
+    invokeEdgeFunction("criar-campanha", {
       body: {
         profile: {
           nome: data.nome,

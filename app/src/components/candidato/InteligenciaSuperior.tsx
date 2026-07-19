@@ -2,6 +2,8 @@ import { useState } from "react";
 import { BrainCircuit, Loader2, AlertTriangle, Send } from "lucide-react";
 import { supabase } from "~/lib/supabase";
 import { useSocioeconomico } from "~/hooks/useSocioeconomico";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
+import { ResultadoInteligencia, MetaEleitoral, Cenario } from "~/lib/inteligenciaContrato";
 
 export type ModoIa =
   | "diagnostico"
@@ -72,8 +74,9 @@ export function InteligenciaSuperior({
   const [modoAtivo, setModoAtivo] = useState<ModoIa>("diagnostico");
   const [pergunta, setPergunta] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resultado, setResultado] = useState<any>(null);
+  const [resultado, setResultado] = useState<ResultadoInteligencia | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [tarefasCriadas, setTarefasCriadas] = useState<Record<string, boolean>>({});
 
   const { data: socioData, loading: socioLoading } = useSocioeconomico(cdMunicipio, sgUf);
 
@@ -88,50 +91,26 @@ export function InteligenciaSuperior({
     setResultado(null);
     setModoAtivo(modo);
 
-    try {
-      const { data, error } = await supabase.functions.invoke(
-        "inteligencia-superior",
-        {
-          body: {
-            campanha_id: campanhaId,
-            modo,
-            pergunta: textoPergunta || "",
-          },
-        }
-      );
-
-      if (error) {
-        throw error;
+    const { data, error } = await invokeEdgeFunction<ResultadoInteligencia>(
+      "inteligencia-superior",
+      {
+        body: {
+          campanha_id: campanhaId,
+          modo,
+          pergunta: textoPergunta || "",
+        },
       }
+    );
 
+    if (error) {
+      setErro(error.message);
+    } else if (!data?.resposta || data.resposta.trim() === "") {
+      setErro("O motor não retornou análise válida - tente novamente.");
+    } else {
       setResultado(data);
-    } catch (err: any) {
-      // supabase-js v2: quando a edge function responde non-2xx, o "error" e' um
-      // FunctionsHttpError cuja .message e' so' "Edge Function returned a non-2xx
-      // status code" — a mensagem real ({error: "..."} que a funcao devolveu) fica
-      // em error.context (Response). Sem isso, todo erro vira essa frase generica.
-      let mensagemReal: string | undefined;
-      try {
-        if (err?.context?.json) {
-          const body = await err.context.json();
-          mensagemReal = body?.error;
-        }
-      } catch {
-        // context pode ja ter sido consumido ou nao ser JSON; ignora e cai no fallback
-      }
-      console.error(err, mensagemReal);
-
-      // Estado obrigatório: aviso claro se não configurado
-      if (mensagemReal?.includes("GEMINI_API_KEY")) {
-        setErro("MOTOR DE IA NÃO CONFIGURADO: Chave GEMINI_API_KEY ausente nas secrets.");
-      } else if (err.message?.includes("Function not found") || err.status === 404) {
-        setErro("MOTOR DE IA NÃO CONFIGURADO: A função edge 'inteligencia-superior' não foi deployada.");
-      } else {
-        setErro(mensagemReal || err.message || "Erro desconhecido ao consultar a Inteligência Superior.");
-      }
-    } finally {
-      setLoading(false);
     }
+    
+    setLoading(false);
   };
 
   const handlePerguntaLivre = (e: React.FormEvent) => {
@@ -139,6 +118,27 @@ export function InteligenciaSuperior({
     if (!pergunta.trim()) return;
     executarMotor("pergunta_livre", pergunta);
   };
+
+  let blocosParaNormalizar = resultado?.blocos_estruturados;
+  let metasNovas: MetaEleitoral | null = null;
+  let cenariosNovos: Cenario[] | null = null;
+
+  if (blocosParaNormalizar && !Array.isArray(blocosParaNormalizar) && typeof blocosParaNormalizar === 'object') {
+    const { metas, cenarios, ...resto } = blocosParaNormalizar;
+    if (metas && !Array.isArray(metas) && typeof metas === 'object') {
+      metasNovas = metas as MetaEleitoral;
+    } else if (metas && Array.isArray(metas)) {
+      resto.metas = metas;
+    }
+    
+    if (cenarios && Array.isArray(cenarios)) {
+      cenariosNovos = cenarios as Cenario[];
+    } else if (cenarios) {
+      resto.cenarios = cenarios;
+    }
+    
+    blocosParaNormalizar = resto;
+  }
 
   return (
     <div className="grid grid-cols-12 gap-4 h-full overflow-hidden p-4">
@@ -173,7 +173,7 @@ export function InteligenciaSuperior({
               value={pergunta}
               onChange={(e) => setPergunta(e.target.value)}
               disabled={loading}
-              placeholder="Pergunte ao Estrategista-Chefe..."
+              placeholder="Pergunte ao Analista Sênior de Inteligência Eleitoral..."
               className="flex-grow bg-[#050505] border border-surface-border px-3 py-2 text-sm font-mono text-on-surface focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
             />
             <button
@@ -201,41 +201,105 @@ export function InteligenciaSuperior({
             </div>
           ) : resultado ? (
             <div className="space-y-6 max-w-4xl mx-auto">
+              {resultado.degradado && (
+                <div className="p-2 border border-amber-500/50 bg-amber-500/10 text-amber-500 text-[10px] font-bold tracking-widest uppercase inline-block">
+                  ANÁLISE PARCIAL (FALLBACK)
+                </div>
+              )}
+              
               <div className="text-[13px] text-on-surface leading-relaxed whitespace-pre-wrap">
                 {resultado.resposta}
               </div>
+
+              {metasNovas && (
+                <div className="border border-surface-border bg-surface-low p-4 mt-6">
+                  <div className="text-primary font-bold mb-4 border-b border-surface-border pb-2 uppercase text-[11px] tracking-widest">
+                    Metas
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div className="p-3 bg-[#050505] border border-surface-border flex flex-col gap-1">
+                      <span className="text-[10px] text-outline uppercase tracking-widest">Sobrevivência</span>
+                      <span className="text-sm text-on-surface font-bold">{metasNovas.sobrevivencia ?? "Sem dado suficiente para faixa numérica"}</span>
+                    </div>
+                    <div className="p-3 bg-[#050505] border border-surface-border flex flex-col gap-1">
+                      <span className="text-[10px] text-outline uppercase tracking-widest">Provável</span>
+                      <span className="text-sm text-primary font-bold">{metasNovas.provavel ?? "Sem dado suficiente para faixa numérica"}</span>
+                    </div>
+                    <div className="p-3 bg-[#050505] border border-surface-border flex flex-col gap-1">
+                      <span className="text-[10px] text-outline uppercase tracking-widest">Segurança</span>
+                      <span className="text-sm text-on-surface font-bold">{metasNovas.seguranca ?? "Sem dado suficiente para faixa numérica"}</span>
+                    </div>
+                  </div>
+                  <div className="text-[12px] text-on-surface whitespace-pre-wrap">
+                    <span className="text-primary font-bold">Pressupostos: </span>
+                    {metasNovas.pressupostos}
+                  </div>
+                </div>
+              )}
+
+              {cenariosNovos && cenariosNovos.length > 0 && (
+                <div className="border border-surface-border bg-surface-low p-4 mt-6">
+                  <div className="text-primary font-bold mb-4 border-b border-surface-border pb-2 uppercase text-[11px] tracking-widest">
+                    Cenários
+                  </div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {cenariosNovos.map((c, i) => (
+                      <div key={i} className="p-3 bg-[#050505] border border-surface-border flex flex-col md:flex-row gap-4 items-start md:items-center">
+                        <div className="flex flex-col gap-1 min-w-[120px]">
+                          <span className="text-[10px] text-outline uppercase tracking-widest">{c.tipo}</span>
+                          <span className="text-sm text-primary font-bold">{c.votos_estimados ?? "Sem dado"}</span>
+                        </div>
+                        <div className="text-[12px] text-on-surface flex-grow border-t pt-2 md:border-t-0 md:pt-0 md:border-l border-surface-border md:pl-4">
+                          {c.pressuposto}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               
-              {normalizarBlocos(resultado.blocos_estruturados).length > 0 && (
+              {normalizarBlocos(blocosParaNormalizar).length > 0 && (
                 <div className="grid gap-4 mt-6">
-                  {normalizarBlocos(resultado.blocos_estruturados).map((bloco, idx) => (
+                  {normalizarBlocos(blocosParaNormalizar).map((bloco, idx) => (
                     <div key={idx} className="border border-surface-border bg-surface-low p-4">
                       <div className="text-primary font-bold mb-2 border-b border-surface-border pb-2 uppercase text-[11px] tracking-widest">
                         {bloco.titulo}
                       </div>
                       <ul className="text-[12px] space-y-1.5">
-                        {bloco.itens.map((item, i) => (
-                          <li key={i} className="flex gap-2 group">
-                            <span className="text-primary flex-shrink-0">▸</span>
-                            <span className="whitespace-pre-wrap flex-grow">{item}</span>
-                            <button 
-                              onClick={async () => {
-                                const { error } = await (supabase as any).from('tarefas').insert({
-                                  campanha_id: campanhaId,
-                                  titulo: item.length > 100 ? item.substring(0, 97) + '...' : item,
-                                  descricao: item,
-                                  origem: 'ia_recomendacao',
-                                  dossie_hash: resultado?.dossie_hash || null,
-                                  origem_ref: null,
-                                });
-                                if (error) console.error(error);
-                                else alert('Tarefa criada com sucesso na aba Operação!');
-                              }}
-                              className="opacity-0 group-hover:opacity-100 text-[9px] uppercase border border-primary/50 text-primary hover:bg-primary/10 px-2 py-0.5 whitespace-nowrap transition-all self-start"
-                            >
-                              → virar tarefa
-                            </button>
-                          </li>
-                        ))}
+                        {bloco.itens.map((item, i) => {
+                          const itemId = `${idx}-${i}`;
+                          return (
+                            <li key={i} className="flex gap-2 group">
+                              <span className="text-primary flex-shrink-0">▸</span>
+                              <span className="whitespace-pre-wrap flex-grow">{item}</span>
+                              <button 
+                                onClick={async () => {
+                                  const { error } = await (supabase as any).from('tarefas').insert({
+                                    campanha_id: campanhaId,
+                                    titulo: item.length > 100 ? item.substring(0, 97) + '...' : item,
+                                    descricao: item,
+                                    origem: 'ia_recomendacao',
+                                    dossie_hash: resultado?.dossie_hash || null,
+                                    origem_ref: null,
+                                  });
+                                  if (error) {
+                                    console.error(error);
+                                  } else {
+                                    setTarefasCriadas(prev => ({ ...prev, [itemId]: true }));
+                                  }
+                                }}
+                                disabled={tarefasCriadas[itemId]}
+                                className={`text-[9px] uppercase border px-2 py-0.5 whitespace-nowrap transition-all self-start ${
+                                  tarefasCriadas[itemId]
+                                    ? "opacity-100 border-primary text-[#050505] bg-primary"
+                                    : "opacity-0 group-hover:opacity-100 border-primary/50 text-primary hover:bg-primary/10"
+                                }`}
+                              >
+                                {tarefasCriadas[itemId] ? "✓ Criada" : "→ virar tarefa"}
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ))}

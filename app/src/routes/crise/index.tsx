@@ -16,6 +16,7 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { saveBibliotecaItem } from "~/lib/biblioteca";
 import { SinalVerdeModal } from "~/components/ui/SinalVerdeModal";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
@@ -47,6 +48,7 @@ interface AnaliseCrise {
     limites_tse: string;
     diretrizes_meta: string;
   };
+  degradado?: boolean;
 }
 
 const PERFIL_FALLBACK = {
@@ -269,34 +271,35 @@ function SalaDeCrisePage() {
     setBibliotecaSalvo(false);
     setUltimoParecer(null);
 
-    try {
-      const payload = {
-        campanha_id: campanha.id,
-        noticia_titulo: selectedNoticia.titulo,
-        noticia_resumo: selectedNoticia.resumo,
-        noticia_fonte: selectedNoticia.fonte,
-        noticia_bairro: selectedNoticia.bairro ?? "Geral",
-        noticia_municipio: campanha?.nm_municipio ?? "Maricá",
-        noticia_tema: selectedNoticia.tema,
-        noticia_urgencia: selectedNoticia.urgencia,
-        candidato_dna: {
-          ...candidatoDna,
-          tom_comunicacao: tomSelecionado // Sobrescreve tom
-        },
-      };
+    const payload = {
+      campanha_id: campanha.id,
+      noticia_titulo: selectedNoticia.titulo,
+      noticia_resumo: selectedNoticia.resumo,
+      noticia_fonte: selectedNoticia.fonte,
+      noticia_bairro: selectedNoticia.bairro ?? "Geral",
+      noticia_municipio: campanha?.nm_municipio ?? "Maricá",
+      noticia_tema: selectedNoticia.tema,
+      noticia_urgencia: selectedNoticia.urgencia,
+      candidato_dna: {
+        ...candidatoDna,
+        tom_comunicacao: tomSelecionado // Sobrescreve tom
+      },
+    };
 
-      const { data, error } = await supabase.functions.invoke("analisar-crise", {
-        body: payload,
-      });
+    const { data, error } = await invokeEdgeFunction<AnaliseCrise>("analisar-crise", {
+      body: payload,
+    });
 
-      if (error) throw error;
+    if (error) {
+      console.error(error);
+      setErro(error.message || "Erro na análise da crise.");
+    } else if (!data) {
+      setErro("O motor não retornou análise válida - tente novamente.");
+    } else {
       setAnalise(data);
-    } catch (err: any) {
-      console.error(err);
-      setErro(err.message ?? "Erro na análise da crise.");
-    } finally {
-      setAnalisando(false);
     }
+    
+    setAnalisando(false);
   };
 
   const handleSaveBiblioteca = (complianceResult?: any) => {
@@ -483,6 +486,11 @@ function SalaDeCrisePage() {
               </div>
             ) : analise ? (
               <div className="space-y-5">
+                {analise.degradado && (
+                  <div className="p-2 border border-amber-500/50 bg-amber-500/10 text-amber-500 text-[10px] font-bold tracking-widest uppercase inline-block">
+                    ANÁLISE PARCIAL (FALLBACK)
+                  </div>
+                )}
                 {/* Cabeçalho do Alerta Analisado */}
                 <div className="border border-critical bg-critical/5 p-4 space-y-3">
                   <div className="flex justify-between items-start border-b border-critical/20 pb-2">

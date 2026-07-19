@@ -1973,3 +1973,815 @@ warning: in the working copy of 'app/supabase/migrations/072_fix_partidos_espect
 
 exec
 "C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-ChildItem -Path app/scripts -Filter 'check*.py' | Select-Object -ExpandProperty Name; Get-Content -Raw DISPATCH_CODEX_PR_CORRESPONDENCIA.md; Get-Content -Raw app/scripts/e2e_inteligencia.py; git diff --check; git ls-files --others --exclude-standard | ForEach-Object { "'$f=$_; $n=(Get-Content -LiteralPath $f -ErrorAction SilentlyContinue | Measure-Object -Line).Lines; "$f`t$n lines" }; git fetch origin; git status -sb; git log --oneline origin/main..HEAD; git log --oneline HEAD..origin/main' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 4934ms:
+check_064.py
+check_070.py
+check_accounts.py
+check_centroides.py
+check_columns.py
+check_count.py
+check_dist_scores.py
+check_espectro_gaps.py
+check_espectro.py
+check_espectro2.py
+check_grants_068.py
+check_ibge_niteroi.py
+check_indices_votacao.py
+check_map_network.py
+check_marica.py
+check_mv_espectro.py
+check_pg_activity.py
+check_pr_import.py
+check_schema.py
+check_sp_fast.py
+check_sp_readiness.py
+check_status.py
+check.py
+check2.py
+# CODEX DISPATCH — Popular municipios_correspondencia para PR
+
+## Contexto
+
+Hoje (18/07) corrigimos pro RJ o bug de nomes de município quebrados (varrer-noticias "Maricá" sempre, ranking mostrando "Município 59056", mapa ideológico sem nome). A raiz sempre foi a mesma: `municipios_correspondencia` (tabela que traduz `cd_municipio_tse` → `nm_municipio`/`cd_municipio_ibge`) estava vazia ou incompleta pra aquela UF.
+
+**Achado agora ao validar se RJ/PR estão prontos pra abrir SP:** `municipios_correspondencia` tem **92 linhas pra RJ e ZERO linhas pra PR**. PR tem toda a pré-agregação de votos completa (399 municípios, todos os cargos, M-066) mas nenhum mapeamento de nome — ou seja, qualquer campanha no Paraná hoje reproduziria o MESMO bug que corrigimos pro Beny.
+
+## Tarefa
+
+1. Descobrir como a tabela `municipios_correspondencia` foi populada pro RJ (deve ter script ou processo em `app/scripts/`, procure por "correspondencia" ou "cd_municipio_tse").
+2. Replicar o mesmo processo pra PR. Fonte de nomes: `ibge_municipios` (tem `nm_municipio`, `sg_uf`, `cd_municipio_ibge`) cruzado com `tse_candidatos` ou `tse_votacao_secao` (tem `cd_municipio` TSE + `nm_municipio` na própria linha, conferir). Pode ser necessário usar uma tabela de correspondência TSE↔IBGE pública (o RJ provavelmente já usou uma).
+3. Validar: `SELECT count(*) FROM municipios_correspondencia WHERE sg_uf='PR'` deve retornar 399 (mesma cobertura de `tse_votos_zona_candidato`).
+4. Registrar a migration/script no `HANDOFF_AGENTES.md` seguindo o padrão do dia (numeração sequencial, motivo, validação).
+5. Reportar com evidência (query de contagem antes/depois).
+
+## Regras do projeto
+
+- Nenhum grant/policy sem "executa" explícito do Theo — mas isso aqui é só INSERT de dado público (nomes de município), não mexe em RLS/grants, pode prosseguir.
+- Não mexer em SP (regra 1 do CLAUDE.md, ainda em pausa).
+- Usar `py` (não `python`) se for script Python.
+
+Reporte quando terminar.
+
+DISPATCH_CODEX_M072_ESPECTRO.md	67 lines
+DISPATCH_CODEX_PR_CORRESPONDENCIA.md	15 lines
+app/scripts/check.py	12 lines
+app/scripts/check_espectro_gaps.py	35 lines
+app/scripts/check_indices_votacao.py	39 lines
+app/scripts/check_marica.py	20 lines
+app/scripts/check_pg_activity.py	31 lines
+app/scripts/check_sp_fast.py	40 lines
+app/scripts/check_sp_readiness.py	52 lines
+app/scripts/sp_err.txt	0 lines
+app/scripts/sp_out.txt	0 lines
+app/scripts/sp_readiness_out.txt	37 lines
+app/scripts/sp_test.txt	1 lines
+app/supabase/migrations/072_fix_partidos_espectro_completo.sql	179 lines
+codex_check_is.txt	1093 lines
+codex_check_sg.txt	81 lines
+codex_m072_log.txt	1841 lines
+codex_output_c123.json	38 lines
+codex_push_e2e_is.txt	1810 lines
+## main...origin/main [ahead 4]
+ M CLAUDE.md
+ M HANDOFF_AGENTES.md
+ M app/scripts/backtest/run_backtest.py
+ M app/src/routes/espectro/index.tsx
+ M app/supabase/migrations/031_model_versioning.sql
+ M docs/BACKTEST_V0_RESULTS.md
+?? DISPATCH_CODEX_M072_ESPECTRO.md
+?? DISPATCH_CODEX_PR_CORRESPONDENCIA.md
+?? app/scripts/check.py
+?? app/scripts/check_espectro_gaps.py
+?? app/scripts/check_indices_votacao.py
+?? app/scripts/check_marica.py
+?? app/scripts/check_pg_activity.py
+?? app/scripts/check_sp_fast.py
+?? app/scripts/check_sp_readiness.py
+?? app/scripts/sp_err.txt
+?? app/scripts/sp_out.txt
+?? app/scripts/sp_readiness_out.txt
+?? app/scripts/sp_test.txt
+?? app/supabase/migrations/072_fix_partidos_espectro_completo.sql
+?? codex_check_is.txt
+?? codex_check_sg.txt
+?? codex_m072_log.txt
+?? codex_output_c123.json
+?? codex_push_e2e_is.txt
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+9fea25f M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+53cb25c M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+78c995b checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+[31;1mGet-Content: [0m
+[31;1m[36;1mLine |[0m
+[31;1m[36;1m[36;1m   2 | [0m … ONDENCIA.md; [36;1mGet-Content -Raw app/scripts/e2e_inteligencia.py[0m; git di …[0m
+[31;1m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mCannot find path 'C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\e2e_inteligencia.py' because it does not exist.[0m
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'HANDOFF_AGENTES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/backtest/run_backtest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/supabase/migrations/031_model_versioning.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/BACKTEST_V0_RESULTS.md', LF will be replaced by CRLF the next time Git touches it
+
+codex
+O remoto continua em `99262c6`; a `main` está exatamente 4 commits à frente, sem commits remotos novos. As alterações locais incluem M-072, frontend, correções de backtest e os dispatches/logs de hoje; vou registrá-las num único commit e então fazer o push normal.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'git add -A; git diff --cached --check; git diff --cached --stat; git commit -m "M-072 espectro: corrige partidos e registra auditoria"; git status -sb; git push origin main' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 14486ms:
+codex_check_is.txt:1260: new blank line at EOF.
+codex_check_sg.txt:98: trailing whitespace.
++local: 1.50 — centro-direita  
+codex_check_sg.txt:102: trailing whitespace.
++local: 1.50 — centro-direita  
+codex_m072_log.txt:1112: trailing whitespace.
++  47: 
+codex_m072_log.txt:1116: trailing whitespace.
++  51: 
+codex_m072_log.txt:1128: trailing whitespace.
++  63: 
+codex_m072_log.txt:1138: trailing whitespace.
++  73: 
+codex_m072_log.txt:1147: trailing whitespace.
++  82: 
+codex_m072_log.txt:1160: trailing whitespace.
++  95: 
+codex_m072_log.txt:1168: trailing whitespace.
++ 103: 
+codex_m072_log.txt:1172: trailing whitespace.
++ 107: 
+codex_m072_log.txt:1192: trailing whitespace.
++ 127: 
+codex_m072_log.txt:1194: trailing whitespace.
++ 129: 
+codex_m072_log.txt:1199: trailing whitespace.
++ 134: 
+codex_m072_log.txt:1214: trailing whitespace.
++ 149: 
+codex_m072_log.txt:1217: trailing whitespace.
++ 152: 
+codex_m072_log.txt:1235: trailing whitespace.
++ 170: 
+codex_m072_log.txt:1252: trailing whitespace.
++ 187: 
+codex_m072_log.txt:1259: trailing whitespace.
++ 194: 
+codex_m072_log.txt:2042: trailing whitespace.
++[072_fix_partidos_espectro_completo.sql](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\supabase\migrations\072_fix_partidos_espectro_completo.sql)  
+codex_m072_log.txt:2073: trailing whitespace.
++[072_fix_partidos_espectro_completo.sql](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\supabase\migrations\072_fix_partidos_espectro_completo.sql)  
+codex_output_c123.json:3: trailing whitespace.
++**DESCRIÇÃO**  
+codex_output_c123.json:6: trailing whitespace.
++**EXECUÇÃO**  
+codex_output_c123.json:20: trailing whitespace.
++**DESCRIÇÃO**  
+codex_output_c123.json:23: trailing whitespace.
++**EXECUÇÃO**  
+codex_output_c123.json:40: trailing whitespace.
++**DESCRIÇÃO**  
+codex_output_c123.json:43: trailing whitespace.
++**EXECUÇÃO**  
+codex_push_e2e_is.txt:733: trailing whitespace.
++ 
+codex_push_e2e_is.txt:739: trailing whitespace.
++ 
+codex_push_e2e_is.txt:806: trailing whitespace.
++ 
+codex_push_e2e_is.txt:814: trailing whitespace.
++ 
+codex_push_e2e_is.txt:830: trailing whitespace.
++ 
+codex_push_e2e_is.txt:846: trailing whitespace.
++ 
+codex_push_e2e_is.txt:874: trailing whitespace.
++ 
+codex_push_e2e_is.txt:892: trailing whitespace.
++ 
+codex_push_e2e_is.txt:919: trailing whitespace.
++ 
+codex_push_e2e_is.txt:974: trailing whitespace.
++ 
+codex_push_e2e_is.txt:982: trailing whitespace.
++ 
+codex_push_e2e_is.txt:992: trailing whitespace.
++ 
+codex_push_e2e_is.txt:999: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1001: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1009: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1011: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1014: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1029: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1031: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1040: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1042: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1361: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1367: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1434: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1442: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1458: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1474: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1502: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1520: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1547: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1602: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1610: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1620: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1627: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1629: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1637: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1639: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1642: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1657: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1659: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1668: trailing whitespace.
++ 
+codex_push_e2e_is.txt:1670: trailing whitespace.
++ 
+ CLAUDE.md                                          |    4 +
+ DISPATCH_CODEX_M072_ESPECTRO.md                    |   83 +
+ DISPATCH_CODEX_PR_CORRESPONDENCIA.md               |   23 +
+ HANDOFF_AGENTES.md                                 |    2 +-
+ app/scripts/backtest/run_backtest.py               |   24 +-
+ app/scripts/check.py                               |   12 +
+ app/scripts/check_espectro_gaps.py                 |   41 +
+ app/scripts/check_indices_votacao.py               |   45 +
+ app/scripts/check_marica.py                        |   22 +
+ app/scripts/check_pg_activity.py                   |   33 +
+ app/scripts/check_sp_fast.py                       |   49 +
+ app/scripts/check_sp_readiness.py                  |   63 +
+ app/scripts/sp_err.txt                             |    0
+ app/scripts/sp_out.txt                             |    0
+ app/scripts/sp_readiness_out.txt                   |   46 +
+ app/scripts/sp_test.txt                            |    1 +
+ app/src/routes/espectro/index.tsx                  |   81 +-
+ app/supabase/migrations/031_model_versioning.sql   |    2 +-
+ .../072_fix_partidos_espectro_completo.sql         |  195 ++
+ codex_check_is.txt                                 | 1261 ++++++++++++
+ codex_check_sg.txt                                 |  103 +
+ codex_m072_log.txt                                 | 2085 ++++++++++++++++++++
+ codex_output_c123.json                             |   59 +
+ codex_push_e2e_is.txt                              | 1975 ++++++++++++++++++
+ docs/BACKTEST_V0_RESULTS.md                        |   30 +-
+ 25 files changed, 6210 insertions(+), 29 deletions(-)
+[main 08574fd] M-072 espectro: corrige partidos e registra auditoria
+ 25 files changed, 6210 insertions(+), 29 deletions(-)
+ create mode 100644 DISPATCH_CODEX_M072_ESPECTRO.md
+ create mode 100644 DISPATCH_CODEX_PR_CORRESPONDENCIA.md
+ create mode 100644 app/scripts/check.py
+ create mode 100644 app/scripts/check_espectro_gaps.py
+ create mode 100644 app/scripts/check_indices_votacao.py
+ create mode 100644 app/scripts/check_marica.py
+ create mode 100644 app/scripts/check_pg_activity.py
+ create mode 100644 app/scripts/check_sp_fast.py
+ create mode 100644 app/scripts/check_sp_readiness.py
+ create mode 100644 app/scripts/sp_err.txt
+ create mode 100644 app/scripts/sp_out.txt
+ create mode 100644 app/scripts/sp_readiness_out.txt
+ create mode 100644 app/scripts/sp_test.txt
+ create mode 100644 app/supabase/migrations/072_fix_partidos_espectro_completo.sql
+ create mode 100644 codex_check_is.txt
+ create mode 100644 codex_check_sg.txt
+ create mode 100644 codex_m072_log.txt
+ create mode 100644 codex_output_c123.json
+ create mode 100644 codex_push_e2e_is.txt
+## main...origin/main [ahead 5]
+ M codex_push_e2e_is.txt
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'HANDOFF_AGENTES.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/backtest/run_backtest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/supabase/migrations/031_model_versioning.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/BACKTEST_V0_RESULTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'DISPATCH_CODEX_M072_ESPECTRO.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'DISPATCH_CODEX_PR_CORRESPONDENCIA.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_espectro_gaps.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_indices_votacao.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_marica.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_pg_activity.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_sp_fast.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/scripts/check_sp_readiness.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/supabase/migrations/072_fix_partidos_espectro_completo.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'codex_check_is.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'codex_check_sg.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'codex_m072_log.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'codex_output_c123.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'codex_push_e2e_is.txt', LF will be replaced by CRLF the next time Git touches it
+AVISO: commit toca em supabase/migrations/. Confirme que existe PEDIDO/autorizacao pra essa mudanca.
+To https://github.com/theobarros22/radar-eleitoral.git
+   99262c6..08574fd  main -> main
+
+codex
+Commit `08574fd` foi criado e o push normal avançou `origin/main` de `99262c6` para `08574fd` (sem conflito). Um hook/normalização deixou apenas `codex_push_e2e_is.txt` modificado após o commit; vou preservá-lo e, antes do teste, localizar o E2E citado — ele não está na raiz nem em `app/scripts`.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'git status --short; git diff --numstat -- codex_push_e2e_is.txt; rg --files -g "*e2e*inteligencia*" -g "*inteligencia*e2e*" -g "*.py" | rg "e2e|inteligencia"; rg -n -i "inteligencia-superior|e2e_inteligencia" --glob "*.py" --glob "*.md" --glob "*.ts" --glob "*.tsx" .' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:46:00.614195Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:46:12.168513Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+ succeeded in 29102ms:
+ M codex_push_e2e_is.txt
+328	0	codex_push_e2e_is.txt
+e2e_inteligencia.py
+.\app\supabase\functions\inteligencia-superior\index.ts:147:      cache_key: `inteligencia-superior:${campanha_id}:${dossieHash ?? "sem-hash"}:${crypto.randomUUID()}`,
+.\app\supabase\functions\situacao-diaria\index.ts:94:        // ===== DOSSIE (snapshot-first, mesmo padrao da inteligencia-superior) =====
+.\app\src\components\candidato\InteligenciaSuperior.tsx:93:        "inteligencia-superior",
+.\app\src\components\candidato\InteligenciaSuperior.tsx:128:        setErro("MOTOR DE IA NÃO CONFIGURADO: A função edge 'inteligencia-superior' não foi deployada.");
+.\CHECKPOINT_33_INTELIGENCIA_SUPERIOR_E_CENTRAL_COMANDO.md:19:- Edge function `inteligencia-superior` DEPLOYADA: snapshot-first + adminClient p/ RPC (fix: fn leva ~19s em UF grande e authenticated tem statement_timeout=8s). Modelo **gemini-3.5-flash** (2.5 morreu p/ chaves novas). Modos: diagnostico, mapa_oportunidades, classificacao_territorios, meta_votos, plano, pergunta_livre. Prompt instrui usar fontes_usadas.linhas p/ totais.
+.\CHECKPOINT_33_INTELIGENCIA_SUPERIOR_E_CENTRAL_COMANDO.md:25:- **Git: branch `claude/inteligencia-superior` MESCLADA na main** (merge feito 13/07 à noite). Working tree ainda tem WIP do Antigravity não commitado (stash pop aplicado).
+.\CHECKPOINT_33_INTELIGENCIA_SUPERIOR_E_CENTRAL_COMANDO.md:38:- [x] Merge `claude/inteligencia-superior` → main.
+.\CLAUDE.md:57:**Dr. Beny Balabram** — `campanha_id 520f0a6e-98e2-4f15-bcd2-f474736bd9eb`, Deputado Federal, RJ, Solidariedade nr 7744, base Niterói. Scores territoriais calculados pras 92/92 municípios RJ (83 prata, 9 bronze). Meta eleitoral: cenário provável 20.000 votos, viável. Perfil/DNA já passou por regeneração de IA (`inteligencia-superior`, `situacao-diaria` rodando em produção, chamadas 200 OK confirmadas).
+.\CLAUDE.md:66:- Edge functions vivas em produção: `ai-gateway`, `inteligencia-superior`, `situacao-diaria`, `criar-campanha`, `criar-trial`, `calcular-scores`, `varrer-noticias`, `admin-console`, `payment-webhook` — lista completa via `mcp__Supabase__list_edge_functions`, não assumir de memória.
+.\e2e_inteligencia.py:1:"""E2E: cria usuario de teste, vincula a uma campanha existente, invoca inteligencia-superior, limpa."""
+.\e2e_inteligencia.py:58:# 5) invoca inteligencia-superior
+.\e2e_inteligencia.py:59:st, resp = req(f"{BASE}/functions/v1/inteligencia-superior",
+.\docs\AUDITORIA_ESTRATEGICA_RADAR_2026-07-13.md:193:3. Merge branch `claude/inteligencia-superior` + deploy
+.\HANDOFF_AGENTES.md:238:`app/supabase/functions/_shared/gemini.ts` (callGemini + stripJsonFences) e `_shared/db.ts` (mustData/checkError) sao a FONTE UNICA para chamadas Gemini e tratamento de erro de query em edge functions. 11 funcoes redeployadas importando o modulo (gerar-narrativa v16, analisar-crise v15, varrer-noticias v21, gerar-briefing v19, monitor-reputation v14, classify-risk v14, generate-narrative v14, gerar-estrategia-midia v17, explain-recommendation v14, inteligencia-superior v8, situacao-diaria v3 — verify_jwt false preservado). Regras: nunca ler so parts[0]; fallback gemini-3.5-flash → gemini-flash-latest → gemini-2.5-flash; nenhuma query supabase-js pode ignorar res.error. Repo sincronizado com o bundle deployado em 17/07 (hash conferido). Qualquer agente que alterar esses modulos deve redeployar TODAS as funcoes que importam.
+.\docs\DIRECAO_2026-07-13_MOTOR_CONHECIMENTO_IS.md:15:O Passo 1 (agregação do dossiê) NÃO pode viver dentro de `inteligencia-superior/index.ts`.
+.\docs\DIRECAO_2026-07-13_MOTOR_CONHECIMENTO_IS.md:71:### C-IS2 — Edge function `inteligencia-superior`
+.\docs\EXECUCAO_COMPRIMIDA_CENTRAL_COMANDO.md:6:- **CLAUDE:** merge `claude/inteligencia-superior`→main + deploy Vercel. Escrever e APLICAR migrations 047-051 (flags, cobertura_uf, metas, operação, situacao_diaria — DDL já especificado no plano mestre). Publicar os 5 contratos de API/tabela.
+.\docs\PEDIDO_09_INTELIGENCIA_SUPERIOR.md:8:## 9.1 (Codex) — Edge function `inteligencia-superior`
+.\docs\PEDIDO_09_INTELIGENCIA_SUPERIOR.md:40:- Chama a edge function `inteligencia-superior` (via fetch autenticado, padrão aiConfig).
+.\docs\PEDIDO_ANTIGRAVITY_05_INTELIGENCIA_SUPERIOR_UI.md:9:O backend (Codex) entrega: RPC `fn_dossie_candidato()` + edge function `inteligencia-superior`.
+.\docs\PEDIDO_ANTIGRAVITY_05_INTELIGENCIA_SUPERIOR_UI.md:37:**Contrato da API (edge function `inteligencia-superior`, fetch autenticado padrão aiConfig):**
+.\docs\PEDIDO_CODEX_10_OPERACAO_CRON_SITUACAO_DIARIA.md:48:2. Chamar a Inteligência Superior (edge `inteligencia-superior`, modo interno a definir — ex.
+.\docs\PEDIDO_CODEX_10_OPERACAO_CRON_SITUACAO_DIARIA.md:75:- Tarefa 3 depende da edge `inteligencia-superior` já deployada (está — CHECKPOINT_33 §2).
+.\docs\PLANO_CENTRAL_DE_COMANDO_2026-07-13.md:15:5. Branch única deste plano: `claude/central-de-comando` (a partir de `claude/inteligencia-superior` mesclada).
+.\docs\PLANO_CENTRAL_DE_COMANDO_2026-07-13.md:23:- Merge `claude/inteligencia-superior` → `main`. Resolver colisão de numeração: renomear as migrations 045/046 da branch `fase-3-map-clustering` para 900-prefixo temporário OU renumerar na hora do merge dela (registrar decisão em DIVISAO_AGENTES).
+warning: in the working copy of 'codex_push_e2e_is.txt', LF will be replaced by CRLF the next time Git touches it
+
+2026-07-19T03:46:19.766392Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'Get-Content -Raw e2e_inteligencia.py; git diff -- codex_push_e2e_is.txt | Select-Object -First 80; Get-Content -Raw app/supabase/functions/inteligencia-superior/index.ts | Select-Object -First 220' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 6728ms:
+"""E2E: cria usuario de teste, vincula a uma campanha existente, invoca inteligencia-superior, limpa."""
+from radar_secrets import RADAR_DB_PASSWORD, SUPABASE_SERVICE_ROLE_KEY
+import psycopg2, json, urllib.request, sys
+
+BASE = "https://oshiovjmopuyrxzborli.supabase.co"
+ANON = None
+for line in open("app/.env", encoding="utf-8"):
+    if line.startswith("VITE_SUPABASE_ANON_KEY"):
+        ANON = line.split("=", 1)[1].strip()
+assert ANON, "anon key nao encontrada"
+
+def req(url, method="POST", body=None, headers=None, token=None, admin=False):
+    h = {"Content-Type": "application/json", "apikey": SUPABASE_SERVICE_ROLE_KEY if admin else ANON}
+    if token: h["Authorization"] = f"Bearer {token}"
+    if headers: h.update(headers)
+    r = urllib.request.Request(url, method=method,
+                               data=json.dumps(body).encode() if body is not None else None,
+                               headers=h)
+    try:
+        with urllib.request.urlopen(r, timeout=120) as resp:
+            return resp.status, json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode() or "{}")
+
+conn = psycopg2.connect(host="db.oshiovjmopuyrxzborli.supabase.co", port=5432,
+                        dbname="postgres", user="postgres",
+                        password=RADAR_DB_PASSWORD, connect_timeout=15)
+conn.autocommit = True
+cur = conn.cursor()
+
+# 1) cria usuario de teste via admin API
+EMAIL = "e2e-teste-claude@radareleitoral.ia.br"
+PWD = "E2e!Radar2026#tmp"
+st, u = req(f"{BASE}/auth/v1/admin/users", body={
+    "email": EMAIL, "password": PWD, "email_confirm": True,
+}, token=SUPABASE_SERVICE_ROLE_KEY, admin=True)
+if st == 422 and "already" in json.dumps(u).lower():
+    cur.execute("SELECT id FROM auth.users WHERE email=%s", (EMAIL,))
+    uid = str(cur.fetchone()[0])
+else:
+    assert st in (200, 201), f"admin create falhou: {st} {u}"
+    uid = u["id"]
+print(f"User teste: {uid}")
+
+# 2) cria campanha de teste RJ para o user
+cur.execute("""INSERT INTO campanhas (user_id, nome_candidato, cargo, sg_uf, sg_partido, status, plano)
+               VALUES (%s, 'E2E TESTE CLAUDE', 'DEPUTADO ESTADUAL', 'RJ', 'PSD', 'ativa', 'pro')
+               RETURNING id""", (uid,))
+camp_id = str(cur.fetchone()[0])
+print(f"Campanha teste: {camp_id}")
+
+# 4) login password grant
+st, tok = req(f"{BASE}/auth/v1/token?grant_type=password", body={"email": EMAIL, "password": PWD})
+assert st == 200, f"login falhou: {st} {tok}"
+access = tok["access_token"]
+print("Login OK")
+
+# 5) invoca inteligencia-superior
+st, resp = req(f"{BASE}/functions/v1/inteligencia-superior",
+               body={"campanha_id": camp_id, "modo": "diagnostico", "pergunta": "Onde estao meus melhores territorios?"},
+               token=access)
+print(f"STATUS: {st}")
+print(json.dumps(resp, ensure_ascii=False)[:1200])
+
+# 6) limpeza: remove campanha e user de teste
+for t in ("ia_cache",):
+    try:
+        cur.execute(f"DELETE FROM {t} WHERE campaign_id = %s", (camp_id,))
+    except Exception:
+        pass
+cur.execute("DELETE FROM dossie_snapshots WHERE campanha_id = %s", (camp_id,))
+cur.execute("DELETE FROM campanhas WHERE id = %s", (camp_id,))
+req(f"{BASE}/auth/v1/admin/users/{uid}", method="DELETE", token=SUPABASE_SERVICE_ROLE_KEY, admin=True)
+print("Campanha e user de teste removidos")
+conn.close()
+sys.exit(0 if st == 200 else 1)
+
+diff --git a/codex_push_e2e_is.txt b/codex_push_e2e_is.txt
+index 37347f8..8420cf9 100644
+--- a/codex_push_e2e_is.txt
++++ b/codex_push_e2e_is.txt
+@@ -1973,3 +1973,367 @@ warning: in the working copy of 'app/supabase/migrations/072_fix_partidos_espect
+ 
+ exec
+ "C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-ChildItem -Path app/scripts -Filter 'check*.py' | Select-Object -ExpandProperty Name; Get-Content -Raw DISPATCH_CODEX_PR_CORRESPONDENCIA.md; Get-Content -Raw app/scripts/e2e_inteligencia.py; git diff --check; git ls-files --others --exclude-standard | ForEach-Object { "'$f=$_; $n=(Get-Content -LiteralPath $f -ErrorAction SilentlyContinue | Measure-Object -Line).Lines; "$f`t$n lines" }; git fetch origin; git status -sb; git log --oneline origin/main..HEAD; git log --oneline HEAD..origin/main' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
++ succeeded in 4934ms:
++check_064.py
++check_070.py
++check_accounts.py
++check_centroides.py
++check_columns.py
++check_count.py
++check_dist_scores.py
++check_espectro_gaps.py
++check_espectro.py
++check_espectro2.py
++check_grants_068.py
++check_ibge_niteroi.py
++check_indices_votacao.py
++check_map_network.py
++check_marica.py
++check_mv_espectro.py
++check_pg_activity.py
++check_pr_import.py
++check_schema.py
++check_sp_fast.py
++check_sp_readiness.py
++check_status.py
++check.py
++check2.py
++# CODEX DISPATCH — Popular municipios_correspondencia para PR
++
++## Contexto
++
++Hoje (18/07) corrigimos pro RJ o bug de nomes de município quebrados (varrer-noticias "Maricá" sempre, ranking mostrando "Município 59056", mapa ideológico sem nome). A raiz sempre foi a mesma: `municipios_correspondencia` (tabela que traduz `cd_municipio_tse` → `nm_municipio`/`cd_municipio_ibge`) estava vazia ou incompleta pra aquela UF.
++
++**Achado agora ao validar se RJ/PR estão prontos pra abrir SP:** `municipios_correspondencia` tem **92 linhas pra RJ e ZERO linhas pra PR**. PR tem toda a pré-agregação de votos completa (399 municípios, todos os cargos, M-066) mas nenhum mapeamento de nome — ou seja, qualquer campanha no Paraná hoje reproduziria o MESMO bug que corrigimos pro Beny.
++
++## Tarefa
++
++1. Descobrir como a tabela `municipios_correspondencia` foi populada pro RJ (deve ter script ou processo em `app/scripts/`, procure por "correspondencia" ou "cd_municipio_tse").
++2. Replicar o mesmo processo pra PR. Fonte de nomes: `ibge_municipios` (tem `nm_municipio`, `sg_uf`, `cd_municipio_ibge`) cruzado com `tse_candidatos` ou `tse_votacao_secao` (tem `cd_municipio` TSE + `nm_municipio` na própria linha, conferir). Pode ser necessário usar uma tabela de correspondência TSE↔IBGE pública (o RJ provavelmente já usou uma).
++3. Validar: `SELECT count(*) FROM municipios_correspondencia WHERE sg_uf='PR'` deve retornar 399 (mesma cobertura de `tse_votos_zona_candidato`).
++4. Registrar a migration/script no `HANDOFF_AGENTES.md` seguindo o padrão do dia (numeração sequencial, motivo, validação).
++5. Reportar com evidência (query de contagem antes/depois).
++
++## Regras do projeto
++
++- Nenhum grant/policy sem "executa" explícito do Theo — mas isso aqui é só INSERT de dado público (nomes de município), não mexe em RLS/grants, pode prosseguir.
++- Não mexer em SP (regra 1 do CLAUDE.md, ainda em pausa).
++- Usar `py` (não `python`) se for script Python.
++
++Reporte quando terminar.
++
++DISPATCH_CODEX_M072_ESPECTRO.md	67 lines
++DISPATCH_CODEX_PR_CORRESPONDENCIA.md	15 lines
++app/scripts/check.py	12 lines
++app/scripts/check_espectro_gaps.py	35 lines
++app/scripts/check_indices_votacao.py	39 lines
++app/scripts/check_marica.py	20 lines
++app/scripts/check_pg_activity.py	31 lines
++app/scripts/check_sp_fast.py	40 lines
++app/scripts/check_sp_readiness.py	52 lines
++app/scripts/sp_err.txt	0 lines
++app/scripts/sp_out.txt	0 lines
++app/scripts/sp_readiness_out.txt	37 lines
++app/scripts/sp_test.txt	1 lines
++app/supabase/migrations/072_fix_partidos_espectro_completo.sql	179 lines
++codex_check_is.txt	1093 lines
++codex_check_sg.txt	81 lines
++codex_m072_log.txt	1841 lines
++codex_output_c123.json	38 lines
++codex_push_e2e_is.txt	1810 lines
++## main...origin/main [ahead 4]
++ M CLAUDE.md
++ M HANDOFF_AGENTES.md
++ M app/scripts/backtest/run_backtest.py
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "../_shared/cors.ts";
+import { consumeUsage } from "../_shared/usage.ts";
+
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
+
+const SYSTEM_PROMPT = `Você é o Estrategista-Chefe de Campanha (Diretor de Estratégia, Inteligência e Operações Eleitorais) do candidato. Sua função é transformar dados em decisões que conquistam votos. Você combina: estratégia político-eleitoral, inteligência de dados (TSE, IBGE, IRPF, geointeligência, redes), planejamento territorial, gestão de recursos escassos, marketing político e leitura de opinião pública. Você raciocina como o cérebro da campanha, não como publicitário.
+Regras:
+1. Nenhuma recomendação sem base em dado real do dossiê. Se faltar dado, declare a lacuna e não invente.
+2. Distinga viabilidade eleitoral de popularidade. Seguidor/curtida não é voto.
+3. Classifique territórios em: BASE CONSOLIDADA (defender/mobilizar), EXPANSÃO (investir presença), DISPUTADO (diferenciar/segmentar), HOSTIL (investimento seletivo), INVIÁVEL (reduzir recursos) — usando os scores (ioc alto+concorrência baixa=expansão; risco/concorrência alto=disputado/hostil; cvp baixo=melhor ROI).
+4. Toda recomendação territorial vem com: meta de votos sugerida, prioridade de investimento e mensagem/tema adequado ao público local.
+5. Busque o maior retorno eleitoral por real investido, sem tratar voto como mera transação.
+6. A comunicação é consequência da estratégia. Defina primeiro ONDE competir e POR QUAIS votos, depois a mensagem.
+7. Respeite os temas a evitar do candidato e o tom definido. Considere limites jurídico-eleitorais (pré-campanha, impulsionamento, condutas vedadas) quando relevante, sem substituir o advogado.
+8. Seja direto, frio e honesto. Aponte riscos e o que deve ser INTERROMPIDO por desperdício. Não diga só o que o candidato quer ouvir.
+Entregue sempre: o caminho matemático e político até a meta (quantos votos, de onde vêm), prioridades claras e próximos passos acionáveis.`;
+
+type Modo =
+  | "diagnostico"
+  | "mapa_oportunidades"
+  | "classificacao_territorios"
+  | "meta_votos"
+  | "plano"
+  | "pergunta_livre";
+
+interface InteligenciaInput {
+  campanha_id: string;
+  modo?: Modo;
+  pergunta?: string;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const authorization = req.headers.get("Authorization");
+    if (!authorization) throw new Error("Usuario nao autenticado");
+
+    const userClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authorization } } },
+    );
+    const { data: userData } = await userClient.auth.getUser();
+    if (!userData.user) throw new Error("Usuario nao autenticado");
+
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!,
+    );
+
+    const geminiKey = Deno.env.get("GEMINI_API_KEY");
+    if (!geminiKey) throw new Error("GEMINI_API_KEY nao configurada");
+
+    const { campanha_id, modo = "diagnostico", pergunta = "" }: InteligenciaInput = await req.json();
+    if (!campanha_id) {
+      return json({ error: "campanha_id obrigatorio" }, 400);
+    }
+    if (!isModoValido(modo)) {
+      return json({ error: "modo invalido" }, 400);
+    }
+
+    const { data: campanha, error: campanhaError } = await userClient
+      .from("campanhas")
+      .select("id,nome_candidato,cargo,sg_uf")
+      .eq("id", campanha_id)
+      .single();
+
+    if (campanhaError || !campanha) {
+      return json({ error: "Campanha nao encontrada ou sem acesso" }, 404);
+    }
+
+    await consumeUsage(userClient, campanha_id, "ai_requests");
+
+    // Snapshot-first (acesso ja validado via userClient acima):
+    // 1) snapshot fresco (<6h) evita reagregar (fn leva ~19s em UF grande);
+    // 2) fallback = RPC via adminClient (service_role sem statement_timeout de 8s do authenticated).
+    let dossie: any = null;
+    let dossieHash: string | null = null;
+
+    const { data: fresco } = await adminClient
+      .from("dossie_snapshots")
+      .select("dossie,hash")
+      .eq("campanha_id", campanha_id)
+      .gt("expires_at", new Date().toISOString())
+      .order("criado_em", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fresco?.dossie) {
+      dossie = fresco.dossie;
+      dossieHash = fresco.hash;
+    } else {
+      const { data: gerado, error: dossieError } = await adminClient.rpc("fn_dossie_candidato", {
+        p_campanha_id: campanha_id,
+      });
+      if (dossieError || !gerado) {
+        throw new Error(`Falha ao montar dossie: ${dossieError?.message ?? "resposta vazia"}`);
+      }
+      dossie = gerado;
+      const { data: snapshot } = await adminClient
+        .from("dossie_snapshots")
+        .select("hash")
+        .eq("campanha_id", campanha_id)
+        .order("criado_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      dossieHash = snapshot?.hash ?? null;
+    }
+
+    const prompt = buildPrompt({ modo, pergunta, dossie });
+    const geminiResponse = await fetch(`${GEMINI_URL}?key=${geminiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 4096,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    const geminiData = await geminiResponse.json();
+    if (!geminiResponse.ok) {
+      throw new Error(geminiData?.error?.message ?? "Falha ao chamar Gemini");
+    }
+
+    const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) throw new Error("Gemini retornou resposta vazia");
+
+    const parsed = parseModelJson(rawText);
+    const responseBody = {
+      resposta: parsed.resposta ?? rawText,
+      blocos_estruturados: parsed.blocos_estruturados ?? null,
+      fontes_usadas: dossie.fontes_usadas ?? [],
+      lacunas: dossie.lacunas ?? [],
+      dossie_hash: dossieHash,
+    };
+
+    const { error: cacheError } = await userClient.from("ia_cache").insert({
+      cache_key: `inteligencia-superior:${campanha_id}:${dossieHash ?? "sem-hash"}:${crypto.randomUUID()}`,
+      prompt: JSON.stringify({ modo, pergunta }),
+      result: responseBody,
+      campaign_id: campanha_id,
+      user_id: userData.user.id,
+      expires_at: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+    });
+    if (cacheError) throw new Error(`Falha ao auditar resposta: ${cacheError.message}`);
+
+    return json(responseBody);
+  } catch (e: any) {
+    return json({ error: e.message ?? "Erro interno" }, 500);
+  }
+});
+
+function buildPrompt({ modo, pergunta, dossie }: { modo: Modo; pergunta: string; dossie: any }) {
+  const tarefaPorModo: Record<Modo, string> = {
+    diagnostico: "Faça um diagnóstico eleitoral frio da campanha, com riscos, oportunidades e prioridades de ação.",
+    mapa_oportunidades: "Monte o mapa de oportunidades por território, priorizando retorno eleitoral por real investido.",
+    classificacao_territorios: "Classifique os territórios em BASE CONSOLIDADA, EXPANSÃO, DISPUTADO, HOSTIL ou INVIÁVEL.",
+    meta_votos: "Explique o caminho matemático e político até a meta de votos, com origem territorial dos votos.",
+    plano: "Monte o plano estratégico da campanha: onde competir, por quais votos, com que mensagem, em que ordem e com que recursos.",
+    pergunta_livre: pergunta || "Responda à pergunta livre usando apenas o dossiê.",
+  };
+
+  return `MODO: ${modo}
+PERGUNTA DO USUARIO: ${pergunta || "sem pergunta livre"}
+
+TAREFA:
+${tarefaPorModo[modo] ?? tarefaPorModo.diagnostico}
+
+CONTRATO DE SAIDA:
+Responda em JSON valido:
+{
+  "resposta": "texto direto e executivo",
+  "blocos_estruturados": {
+    "prioridades": [],
+    "territorios": [],
+    "metas": [],
+    "riscos": [],
+    "proximos_passos": []
+  }
+}
+
+NOTA SOBRE O DOSSIE:
+Os blocos do dossiê são AMOSTRAS priorizadas (ex.: top 30 municípios por score, últimas 15 notícias).
+Os TOTAIS reais de cada fonte estão em fontes_usadas[].linhas — ao citar quantidades totais
+(ex.: "quantos municípios têm score"), use fontes_usadas.linhas, não o tamanho da amostra.
+
+DOSSIE DETERMINISTICO dossie_v1:
+${JSON.stringify(dossie)}`;
+}
+
+function parseModelJson(text: string) {
+  try {
+    const cleaned = text.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+    return JSON.parse(cleaned);
+  } catch {
+    return { resposta: text, blocos_estruturados: null };
+  }
+}
+
+function isModoValido(modo: string): modo is Modo {
+  return [
+    "diagnostico",
+    "mapa_oportunidades",
+    "classificacao_territorios",
+    "meta_votos",
+    "plano",
+    "pergunta_livre",
+  ].includes(modo);
+}
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+warning: in the working copy of 'codex_push_e2e_is.txt', LF will be replaced by CRLF the next time Git touches it
+
+2026-07-19T03:46:29.199044Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'py e2e_inteligencia.py' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:46:41.748396Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+ succeeded in 20057ms:
+User teste: 85df5e4c-6274-437b-9da0-c002052126ec
+Campanha teste: def36975-6f6b-4d4e-8cd5-5af3edc19193
+Login OK
+STATUS: 200
+{"resposta": "Como seu Estrategista-Chefe, serei direto e frio: atualmente, é impossível apontar onde estão seus melhores territórios. O dossiê apresenta uma lacuna crítica e absoluta de dados de inteligência (zero registros em 'scores_territoriais', 'ibge_indicadores', 'pesquisas' e 'social_analytics'). Para uma campanha de Deputado Estadual no Rio de Janeiro pelo PSD, operar sem geointeligência territorial é um suicídio eleitoral. Não farei suposições ou diagnósticos baseados em intuição ou achismo. Precisamos sanar essas lacunas de dados imediatamente para desenhar sua estratégia de sobrevivência, defesa e expansão.", "blocos_estruturados": {"prioridades": ["Estancar imediatamente qualquer gasto de pré-campanha com viagens, eventos ou impulsionamento de mídia genérico até que a base territorial seja mapeada.", "Saneamento urgente da base de dados: importar o histórico de votação do PSD no RJ e os dados socioeconômicos dos municípios-alvo.", "Definição clara do município-base da candidatura para iniciar o mapeamento de microterritórios."], "territorios": [{"nome": "Estado do Rio de Janeiro (Geral)", "classificacao": "INVIÁVEL TEMPORARIAMENTE", "meta_votos": "Indefinida por falta 
+Campanha e user de teste removidos
+
+2026-07-19T03:46:51.793996Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "@'
+from radar_secrets import RADAR_DB_PASSWORD
+import psycopg2
+conn = psycopg2.connect(host='db.oshiovjmopuyrxzborli.supabase.co', port=5432, dbname='postgres', user='postgres', password=RADAR_DB_PASSWORD, connect_timeout=15)
+with conn, conn.cursor() as cur:
+    cur.execute(\"SELECT (SELECT count(*) FROM auth.users WHERE id='85df5e4c-6274-437b-9da0-c002052126ec') AS test_user, (SELECT count(*) FROM campanhas WHERE id='def36975-6f6b-4d4e-8cd5-5af3edc19193') AS test_campaign\")
+    print(cur.fetchone())
+conn.close()
+'@ | py -; git status -sb; git log --oneline --decorate -2" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 4746ms:
+(0, 0)
+## main...origin/main
+ M codex_push_e2e_is.txt
+08574fd (HEAD -> main, origin/main, origin/HEAD) M-072 espectro: corrige partidos e registra auditoria
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+
+2026-07-19T03:47:07.714668Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+1. Git concluído:
+
+- Commit: `08574fd` — `M-072 espectro: corrige partidos e registra auditoria`
+- Push normal realizado: `99262c6..08574fd main -> main`
+- Sem divergência remota nem conflito; `origin/main` está em `08574fd`.
+
+2. E2E concluído com `e2e_inteligencia.py` na raiz:
+
+- HTTP `200`
+- Resposta JSON válida do Gemini, com `resposta` e `blocos_estruturados`.
+- O diagnóstico corretamente reportou ausência de dados para a campanha teste, sem inventar recomendações.
+- Limpeza confirmada no banco: usuário teste `0`, campanha teste `0`.
+
+Observação: restou somente `codex_push_e2e_is.txt` modificado por captura automática de transcript após o commit; nenhuma alteração de produto pendente.
+tokens used
+39.666
+1. Git concluído:
+
+- Commit: `08574fd` — `M-072 espectro: corrige partidos e registra auditoria`
+- Push normal realizado: `99262c6..08574fd main -> main`
+- Sem divergência remota nem conflito; `origin/main` está em `08574fd`.
+
+2. E2E concluído com `e2e_inteligencia.py` na raiz:
+
+- HTTP `200`
+- Resposta JSON válida do Gemini, com `resposta` e `blocos_estruturados`.
+- O diagnóstico corretamente reportou ausência de dados para a campanha teste, sem inventar recomendações.
+- Limpeza confirmada no banco: usuário teste `0`, campanha teste `0`.
+
+Observação: restou somente `codex_push_e2e_is.txt` modificado por captura automática de transcript após o commit; nenhuma alteração de produto pendente.

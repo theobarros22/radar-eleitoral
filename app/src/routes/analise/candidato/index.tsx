@@ -50,11 +50,10 @@ function LiveClock() {
     const tick = () => {
       if (!spanRef.current) return;
       const now = new Date();
-      const randomMs = String(Math.floor(Math.random() * 99)).padStart(2, "0");
-      spanRef.current.innerText = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}:${randomMs}`;
+      spanRef.current.innerText = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
     };
     tick();
-    const id = setInterval(tick, 100);
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
   return <span ref={spanRef} className="font-mono text-primary"></span>;

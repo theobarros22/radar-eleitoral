@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useSocialAnalytics } from "~/hooks/useSocialAnalytics";
 import { getTema, SENTIMENTO_CORES } from "~/lib/temas";
@@ -227,7 +228,7 @@ REGRAS:
 - Alertas sobre riscos eleitorais ou legais relevantes`;
 
     try {
-      const { data, error } = await supabase.functions.invoke("gerar-estrategia-midia", {
+      const { data, error } = await invokeEdgeFunction("gerar-estrategia-midia", {
         body: { campanha_id: campanha.id, prompt },
       });
 

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useCampanha } from "~/hooks/useCampanha";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { SinalVerdeModal } from "~/components/ui/SinalVerdeModal";
 import { FacebookObserverConfig } from "~/components/radar/FacebookObserverConfig";
 import { FeedNoticias } from "~/components/radar/FeedNoticias";
@@ -151,7 +152,7 @@ function ReputationMonitorPage() {
     setVarreduraResult(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke("monitor-reputation", {
+      const { data, error } = await invokeEdgeFunction("monitor-reputation", {
         body: { campaign_id: campanha.id },
       });
 

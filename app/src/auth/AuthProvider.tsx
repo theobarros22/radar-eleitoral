@@ -1,6 +1,7 @@
 import type { Session, User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
@@ -69,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user: session?.user ?? null,
       loading,
       signOut: async () => {
-        await supabase.functions.invoke("registrar-auth-event", { body: { acao: "logout" } });
+        await invokeEdgeFunction("registrar-auth-event", { body: { acao: "logout" } });
         await supabase.auth.signOut();
       },
     }),

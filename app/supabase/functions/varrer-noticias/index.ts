@@ -10,12 +10,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
 import { checkError } from "../_shared/db.ts";
+import { callGeminiDetailed, parseStrictJson } from "../_shared/gemini.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_KEY = (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!;
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY")!;
 
 const adminClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/** Modelo efetivo da última chamada Gemini (fallback pode mudar). */
+let lastGeminiModelUsed = "gemini-fallback-chain";
 
 const TEMAS_VALIDOS = [
   "educacao", "saude", "seguranca", "saneamento", "transporte",
@@ -125,63 +129,27 @@ Retorne APENAS um array JSON válido. Se nenhuma notícia for relevante, retorne
 NOTÍCIAS:
 ${batch.map((n, i) => `[${i + 1}] ${n.titulo}\nFonte: ${n.fonte}\nURL: ${n.url}`).join("\n\n")}`;
 
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 8192,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+  // Sem engolir erro: truncado/vazio/JSON inválido propaga (G5 — tolerância zero).
+  const { text, model } = await callGeminiDetailed(prompt, GEMINI_KEY, {
+    temperature: 0.2,
+    maxOutputTokens: 8192,
+    responseMimeType: "application/json",
+    label: "varrer-noticias",
+  });
+  lastGeminiModelUsed = model;
 
-    const data = await res.json();
-
-    if (data.error) {
-      console.error("[GEMINI] Erro:", data.error.message);
-      return [];
-    }
-
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]";
-    const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-
-    let parsed: any[];
-    try {
-      parsed = JSON.parse(cleaned);
-    } catch {
-      // Recuperar JSON truncado
-      console.log("[GEMINI] JSON truncado, tentando recuperar...");
-      const lastBracket = cleaned.lastIndexOf("}");
-      if (lastBracket > 0) {
-        try {
-          parsed = JSON.parse(cleaned.substring(0, lastBracket + 1) + "]");
-        } catch {
-          console.error("[GEMINI] Recuperação falhou");
-          return [];
-        }
-      } else {
-        return [];
-      }
-    }
-
-    return parsed.map((item: any) => ({
-      ...item,
-      tema: TEMAS_VALIDOS.includes(item.tema) ? item.tema : "politica",
-      sentimento: ["positivo", "negativo", "neutro"].includes(item.sentimento) ? item.sentimento : "neutro",
-      urgencia: Math.min(10, Math.max(1, Number(item.urgencia) || 5)),
-      confianca: Math.min(1, Math.max(0, Number(item.confianca) || 0.5)),
-    }));
-  } catch (e) {
-    console.error("[GEMINI] Erro:", e);
-    return [];
+  const parsed = parseStrictJson<any[]>(text);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Gemini retornou JSON que não é array de notícias");
   }
+
+  return parsed.map((item: any) => ({
+    ...item,
+    tema: TEMAS_VALIDOS.includes(item.tema) ? item.tema : "politica",
+    sentimento: ["positivo", "negativo", "neutro"].includes(item.sentimento) ? item.sentimento : "neutro",
+    urgencia: Math.min(10, Math.max(1, Number(item.urgencia) || 5)),
+    confianca: Math.min(1, Math.max(0, Number(item.confianca) || 0.5)),
+  }));
 }
 
 // ── Handler principal ────────────────────────────────────────
@@ -314,7 +282,7 @@ serve(async (req) => {
         longitude: item.longitude,
         palavras_chave: item.palavras_chave,
         confianca: item.confianca,
-        processado_por: "gemini-3.5-flash",
+        processado_por: lastGeminiModelUsed,
         ativo: true,
       };
 

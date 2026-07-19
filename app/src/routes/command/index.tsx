@@ -9,6 +9,7 @@ import { useAuth } from "~/auth/AuthProvider";
 import { Logo } from "~/components/Logo";
 import { usePlatformAdmin } from "~/hooks/usePlatformAdmin";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 type Tab = "campanhas" | "geral" | "projetos" | "clientes" | "acessos" | "assinaturas" | "relatorios" | "auditoria";
 const ROLES = ["admin", "coordenador", "juridico", "marketing", "trafego", "equipe_rua", "leitura", "partido"];
@@ -55,7 +56,7 @@ function ConsoleMasterPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: result, error } = await supabase.functions.invoke("admin-console", { body: { action: "overview" } });
+    const { data: result, error } = await invokeEdgeFunction("admin-console", { body: { action: "overview" } });
     setMessage(error ? error.message : "");
     setData(result ?? null);
     setLoading(false);
@@ -68,7 +69,7 @@ function ConsoleMasterPage() {
 
   async function action(body: Record<string, unknown>) {
     setMessage("Executando comando administrativo...");
-    const { error } = await supabase.functions.invoke("admin-console", { body });
+    const { error } = await invokeEdgeFunction("admin-console", { body });
     if (error) setMessage(`Erro: ${error.message}`);
     else {
       setMessage("Comando executado com sucesso.");

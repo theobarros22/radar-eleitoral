@@ -59,3 +59,10 @@ verify_jwt = true
 
 [functions.inteligencia-superior]
 verify_jwt = true
+
+[functions.situacao-diaria]
+verify_jwt = true
+
+# verify_jwt=false só nestas duas (compensações):
+# - ativar-acesso: rate limit IP (último hop + CF) + e-mail fail-closed
+# - payment-webhook: ASAAS_WEBHOOK_SECRET fail-closed + UNIQUE idempotência (078)

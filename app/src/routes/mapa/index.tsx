@@ -19,6 +19,7 @@ import { useLocaisVotacao, type LocalVotacaoEnriquecido } from "~/hooks/useLocai
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
 import { usePois, type POI } from "~/hooks/usePois";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import L from "~/lib/leaflet-global";
 // NÃO importar "leaflet.markercluster" estaticamente: o plugin espera o global
 // `L` no momento em que seu módulo é avaliado. Como o routeTree importa as rotas
@@ -160,7 +161,7 @@ function MapaPage() {
         throw new Error("Nao ha noticia territorial real proxima a este local.");
       }
       // 1. Chamar a Edge Function gerar-narrativa via cliente Supabase (sem expor a chave de API no frontend)
-      const { data: edgeData, error: edgeError } = await supabase.functions.invoke("gerar-narrativa", {
+      const { data: edgeData, error: edgeError } = await invokeEdgeFunction("gerar-narrativa", {
         body: {
           campanha_id: campanha?.id || "",
           bairro: local.bairro,
@@ -230,7 +231,7 @@ function MapaPage() {
     if (!campanha?.id) return;
     setVarrendo(true);
     try {
-      const { data, error } = await supabase.functions.invoke("varrer-noticias", {
+      const { data, error } = await invokeEdgeFunction("varrer-noticias", {
         body: { campanha_id: campanha.id },
       });
       if (!error) {

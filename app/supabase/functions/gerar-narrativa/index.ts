@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
 interface TemaPrincipal {
   sigla: string;
@@ -170,47 +171,13 @@ Deno.serve(async (req) => {
     
     Retorne APENAS o JSON estruturado acima. Não inclua nenhuma formatação markdown (como \`\`\`json ou \`\`\`), explicações adicionais ou cabeçalhos.`;
 
-    const fetchGeminiWithFallback = async (promptText: string) => {
-      const models = ["gemini-3.5-flash"];
-      let lastError = null;
-
-      for (const model of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`;
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: {
-                temperature: 0.6,
-                maxOutputTokens: 2048,
-                responseMimeType: "application/json",
-              },
-            }),
-          });
-
-          if (!response.ok) {
-            const errText = await response.text();
-            throw new Error(`Model ${model} status ${response.status}: ${errText}`);
-          }
-
-          const data = await response.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error(`Model ${model} returned empty response`);
-          return text;
-        } catch (err: any) {
-          console.warn(`Failed with model ${model}:`, err.message);
-          lastError = err;
-        }
-      }
-      throw lastError || new Error("All models failed");
-    };
-
-    const text = await fetchGeminiWithFallback(prompt);
-    
-    const cleaned = text.replace(/\`\`\`json\n?/g, "").replace(/\`\`\`\n?/g, "").trim();
-    const parsed = JSON.parse(cleaned);
+    const text = await callGemini(prompt, GEMINI_KEY, {
+      temperature: 0.6,
+      maxOutputTokens: 2048,
+      responseMimeType: "application/json",
+      label: "gerar-narrativa",
+    });
+    const parsed = parseStrictJson(text);
 
     return new Response(
       JSON.stringify(parsed),

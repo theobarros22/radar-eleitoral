@@ -3,6 +3,7 @@ import { ArrowRight, BrainCircuit, Check, Copy, KeyRound, Loader2, Map as MapIco
 import { useState } from "react";
 import { Logo } from "~/components/Logo";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -222,7 +223,7 @@ function CheckoutModal({ planCode, onClose }: { planCode: PlanCode; onClose: () 
     setSubmitting(true);
     setError(null);
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke("create-checkout", {
+      const { data, error: invokeError } = await invokeEdgeFunction("create-checkout", {
         body: { plan_code: planCode, name: name.trim(), email: email.trim(), phone: phone.trim() },
       });
       const checkoutUrl = (data as { checkout_url?: string; error?: string } | null)?.checkout_url;

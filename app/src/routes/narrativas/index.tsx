@@ -18,6 +18,7 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { useInteligencia } from "~/hooks/useInteligencia";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { saveBibliotecaItem, getBibliotecaItems } from "~/lib/biblioteca";
 import { SinalVerdeModal } from "~/components/ui/SinalVerdeModal";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
@@ -45,6 +46,7 @@ interface GenerativaNarrativa {
     slide5: string;
   };
   cta_geral: string;
+  degradado?: boolean;
 }
 
 const PERFIL_VAZIO = {
@@ -172,26 +174,28 @@ function NarrativasPage() {
     setComplianceSalvo(false);
     setUltimoParecer(null);
 
-    try {
-      const payload = {
-        campanha_id: campanha.id,
-        bairro: customBairro,
-        dor: customTema,
-        candidato_dna: candidatoDna,
-      };
+    const payload = {
+      campanha_id: campanha.id,
+      bairro: customBairro,
+      dor: customTema,
+      candidato_dna: candidatoDna,
+    };
 
-      const { data, error } = await supabase.functions.invoke("gerar-narrativa", {
-        body: payload,
-      });
+    const { data, error } = await invokeEdgeFunction<GenerativaNarrativa>("gerar-narrativa", {
+      body: payload,
+    });
 
-      if (error) throw error;
-      setNarrativaGerada(data);
-    } catch (err: any) {
-      setErro(`Falha ao gerar narrativa real: ${err?.message ?? "servico indisponivel"}`);
+    if (error) {
+      setErro(`Falha ao gerar narrativa: ${error.message}`);
       setNarrativaGerada(null);
-    } finally {
-      setGerando(false);
+    } else if (!data) {
+      setErro("O motor não retornou narrativa válida - tente novamente.");
+      setNarrativaGerada(null);
+    } else {
+      setNarrativaGerada(data);
     }
+    
+    setGerando(false);
   };
 
   // Salva no LocalStorage / Biblioteca
@@ -456,6 +460,11 @@ function NarrativasPage() {
             </div>
           ) : narrativaGerada ? (
             <div className="space-y-4">
+              {narrativaGerada.degradado && (
+                <div className="p-2 border border-amber-500/50 bg-amber-500/10 text-amber-500 text-[10px] font-bold tracking-widest uppercase inline-block">
+                  ANÁLISE PARCIAL (FALLBACK)
+                </div>
+              )}
               {/* CONTROLES DE RISCO */}
               {riscos && (
                 <div className="grid grid-cols-3 gap-3 border border-surface-border p-3.5 bg-surface-subtle">

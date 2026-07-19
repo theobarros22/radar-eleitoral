@@ -14,6 +14,7 @@ import {
 import { useAuth } from "~/auth/AuthProvider";
 import { Logo } from "~/components/Logo";
 import { supabase, supabaseUrl } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 import { cleanEnvValue } from "~/lib/env";
 
 const SUPABASE_URL = supabaseUrl;
@@ -108,7 +109,7 @@ function LoginPage() {
     if (!STRONG_PASSWORD.test(password)) {
       throw new Error("Use senha com 12 caracteres, maiuscula, minuscula, numero e simbolo.");
     }
-    const { error: activationError } = await supabase.functions.invoke("ativar-acesso", {
+    const { error: activationError } = await invokeEdgeFunction("ativar-acesso", {
       body: { email: email.trim(), password, accessKey: accessKey.trim() },
     });
     if (activationError) throw new Error("Chave inválida, expirada ou já utilizada.");

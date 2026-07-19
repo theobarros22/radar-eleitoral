@@ -37,7 +37,8 @@ export function useSocioeconomico(nmMunicipio: string | null, sgUf?: string | nu
         const { data: correspondencia, error: corrErr } = await query.limit(1).maybeSingle();
 
         if (corrErr || !correspondencia?.cd_municipio_ibge) {
-          throw new Error("Município IBGE não encontrado");
+          console.warn(`Município IBGE não encontrado para: ${nmMunicipio}`);
+          return;
         }
 
         const cdIbge = correspondencia.cd_municipio_ibge;

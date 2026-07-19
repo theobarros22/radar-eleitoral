@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { consumeUsage } from "../_shared/usage.ts";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_KEY = (Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!;
@@ -115,25 +116,12 @@ REGRAS DE SEGURANÇA E LIMITES DA IA:
 Retorne apenas o JSON limpo.`;
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
-
-    const data = await res.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
-    const cleanText = rawText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
-    const result = JSON.parse(cleanText);
+    const rawText = await callGemini(prompt, GEMINI_KEY, {
+      temperature: 0.1,
+      responseMimeType: "application/json",
+      label: "monitor-reputation",
+    });
+    const result = parseStrictJson<any>(rawText);
 
     return {
       sentiment: result.sentiment ?? "neutro",
@@ -148,19 +136,9 @@ Retorne apenas o JSON limpo.`;
       recommended_tone: result.recommended_tone ?? "preventivo",
     };
   } catch (err) {
+    // G5: não engolir truncado/vazio/JSON inválido com default "neutro" (falso sucesso)
     console.error("[GEMINI ERROR] Classificação falhou:", err);
-    return {
-      sentiment: "neutro",
-      reputational_risk: 0,
-      political_risk: 0,
-      communication_risk: 0,
-      legal_attention_level: 0,
-      urgency_score: 0,
-      ai_summary: mention.title,
-      ai_recommendation: "Erro ao classificar menção.",
-      recommended_action: "monitorar",
-      recommended_tone: "preventivo",
-    };
+    throw err instanceof Error ? err : new Error(String(err));
   }
 }
 

@@ -18,6 +18,7 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
 import { useTerritoriosReais } from "~/hooks/useTerritoriosReais";
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 interface Relatorio {
   id: string;
@@ -303,7 +304,7 @@ function RelatoriosPage() {
         candidato_dna: finalDna,
       };
 
-      const { data, error } = await supabase.functions.invoke("gerar-briefing", {
+      const { data, error } = await invokeEdgeFunction("gerar-briefing", {
         body: payload,
       });
 

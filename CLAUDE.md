@@ -39,6 +39,16 @@ Backend: Supabase Postgres + PostGIS. Frontend: TanStack Start + React 19 + TS +
 
 - Tesouro Transparente — transferências obrigatórias da União por município (CKAN, https://www.tesourotransparente.gov.br/ckan/dataset/transferencias-obrigatorias-da-uniao-por-municipio). Uso: proxy de dependência fiscal federal por município, cruzável com o bloco `estadual_federal` do espectro ideológico (M-072) pra narrativa de campanha ("prefeito de oposição recebe menos repasse"). Sugerido pelo Theo em 19/07. Quando for puxar: escopar só RJ primeiro, testar schema real do CKAN antes de desenhar tabela — não importar Brasil inteiro de cara.
 
+## Aprendizado pós-eleição (memória de erros/acertos do motor) — NÃO iniciar antes do resultado do 2º turno 2026
+
+Pedido do Theo (19/07): o motor `inteligencia-superior` deve aprender com erros e acertos de cada campanha pra ficar mais assertivo na campanha seguinte (ex.: próxima de vereador). Decisão registrada: fica em 2 partes.
+
+- **Parte 1 (captura estruturada, pode ser feita antes, é só instrumentação — sem "aprendizado" real ainda)**: criar tabela `historico_recomendacoes` (campanha_id, timestamp, modo, metas emitidas pelo Gemini, cenário, hash do dossiê que gerou aquela resposta). É o "diário de bordo" que vai alimentar a Parte 2. Ainda não implementada — perguntar ao Theo antes de começar, não presumir que "pode implementar depois" já autoriza a Parte 1.
+- **Parte 2 (calibração real — comparar meta prevista x voto real por território, ajustar prompt/pesos de score com base no erro)**: só depois que houver resultado eleitoral definitivo, incluindo 2º turno onde houver. **Correção (19/07, apontada pelo Theo): 2026 é eleição federal/estadual (Presidente, Senador, Governador, Dep. Federal, Dep. Estadual) — NÃO é municipal.** Municipal (prefeito/vereador) foi 2024, volta em 2028. Bate com o piloto do projeto: Beny é Dep. Federal RJ 2026. 2º turno existe pra Presidente e Governador; Senador e Deputados (federal/estadual) são eleitos em turno único. Antes do resultado definitivo não há sinal real pra aprender, só ruído — calibrar em cima disso seria o motor ficar mais confiante sem ficar mais certo.
+
+**Why:** um analista sênior (persona do motor, ver SYSTEM_PROMPT em `inteligencia-superior/index.ts`) não confunde precisão aparente com acerto real — aprendizado prematuro é o oposto da disciplina que acabamos de reforçar na persona (19/07).
+**How to apply:** não implementar Parte 2 antes da apuração final 2026. Parte 1 pode ser proposta antes, mas só com autorização explícita — registrar decisão do Theo quando ele confirmar.
+
 ## Pendências vivas (17/07/2026, verificado ao vivo — não confiar em checkpoint sem redatar)
 
 - **Resend SMTP não configurado** (`RESEND_API_KEY` ausente) — e-mail de trial/recovery falha silenciosamente. `sendPaymentAccessEmail` em `supabase/functions/_shared/payment-email.ts` já trata a ausência sem quebrar o fluxo, só não envia.

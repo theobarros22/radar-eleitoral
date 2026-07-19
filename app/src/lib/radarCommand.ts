@@ -1,4 +1,5 @@
 import { supabase } from "~/lib/supabase";
+import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
 interface ConversationMessage {
   role: "user" | "model";
@@ -63,7 +64,7 @@ export async function invokeRadarCommand({
   message,
   conversation,
 }: InvokeRadarCommandArgs): Promise<string> {
-  const { data, error } = await supabase.functions.invoke("radar-command-router", {
+  const { data, error } = await invokeEdgeFunction("radar-command-router", {
     body: {
       campaign_id: campaignId,
       message,

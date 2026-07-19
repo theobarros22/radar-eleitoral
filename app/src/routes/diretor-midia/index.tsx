@@ -283,7 +283,7 @@ function DiretorMidiaPage() {
       }
       Garanta que a soma das porcentagens em distribuicao_orcamento seja exatamente 100.`;
 
-      const aiResponseText = await fetchGemini(prompt, undefined, "application/json");
+      const aiResponseText = await fetchGemini(prompt, undefined, "application/json", campanha?.id);
       const parsed = parseAiJson<PlanoMidiaIA>(aiResponseText);
       setPlano(parsed);
     } catch (err: any) {

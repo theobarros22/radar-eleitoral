@@ -79,7 +79,7 @@ from public.fn_zonas_com_votacao('RJ', 'DEPUTADO FEDERAL', '7744', 2022);
 select
   count(*) as zonas_score,
   count(distinct cd_municipio) as municipios,
-  count(*) filter (where modelo_versao = 'territorial_v2_comparecimento_real') as v2,
+  count(*) filter (where modelo_versao = 'territorial_v2_real') as v2,
   count(*) filter (
     where explicacao->>'comparecimento_fonte' = 'tse_comparecimento_zona'
   ) as fonte_oficial,
@@ -132,7 +132,7 @@ depois as (
   from public.scores_territoriais
   where campanha_id = '520f0a6e-98e2-4f15-bcd2-f474736bd9eb'
     and sg_uf = 'RJ'
-    and modelo_versao = 'territorial_v2_comparecimento_real'
+    and modelo_versao = 'territorial_v2_real'
   group by cd_municipio
 ),
 nomes as (

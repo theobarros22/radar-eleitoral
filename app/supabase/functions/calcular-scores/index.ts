@@ -10,7 +10,8 @@ import { checkError } from "../_shared/db.ts";
 // Proibido: 80/20, subtração perfil−votos, inventar presença.
 // ============================================
 
-const MODELO_VERSAO = "territorial_v2_comparecimento_real";
+// max 20 chars: scores_territoriais.modelo_versao e varchar(20)
+const MODELO_VERSAO = "territorial_v2_real";
 /** SHA-256 do ZIP detalhe_votacao_munzona_2022 (C2_INVENTARIO). */
 const TSE_COMPARECIMENTO_SHA256 =
   "FA31D4C652E78265D2CB5378D828B7079DFEB54CCF6D027C0968E0BC2725A85A";

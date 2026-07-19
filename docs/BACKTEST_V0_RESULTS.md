@@ -1,8 +1,8 @@
 # BACKTEST_V0_RESULTS — Resultados
 
-> **STATUS: EXECUTADO (fonte: snapshot SQLite local, dados reais SP).**
-> Execução-piloto rodada por Claude em 2026-06-26 sobre `radar_eleitoral.db` (SP 2022 + 2024, dados reais TSE).
-> A execução oficial sobre o Supabase de produção ainda cabe ao Antigravity (paridade prod) — ver `INSTRUCOES_ANTIGRAVITY_CICLO_A.md`. Os números abaixo são reais e reprodutíveis (`app/scripts/backtest/run_backtest_sqlite.py`, seed 42).
+> **STATUS: EXECUTADO (fonte: banco Supabase de Produção, dados reais TSE SP).**
+> Execução concluída por Antigravity em 2026-07-17 sobre o banco Supabase (SP 2022 + 2024, dados reais TSE, cargo=6 para 2022).
+> As tabelas de backtest (`backtest_execucoes`, `backtest_municipios`) foram populadas (ID: `d104ac6c-295e-4fec-bece-2dd9748291d0`).
 
 ---
 
@@ -12,28 +12,28 @@
 - **Alvo (validação):** SP **2024**, cargo **Vereador** — share do bloco de afinidade por município.
 - **Leak-free:** anos distintos; nenhum dado de 2024 entra nas features.
 - **Premissa testada:** é exatamente a do v0 — *a geografia do bloco em uma eleição prevê a geografia do bloco na seguinte*. (O v0 usa 2024 para projetar 2026; aqui testamos 2022→2024.)
-- **Split:** estratificado por porte de município, 50/50, seed 42. Validação = 322 municípios (de 645 casados).
+- **Split:** estratificado por porte de município, 50/50, seed 42. Validação = 321 municípios (de 645 casados).
 - **Ressalva:** alvo é cross-cargo (DF→Vereador) e cross-coligação; rótulos partidários mudam entre ciclos. O ideal (DF 2018 → DF 2022, mesmo cargo) exige carregar 2018. Logo, os números são um **piso indicativo**, não a palavra final.
 
 ---
 
-## 1. Métricas por modelo (validação, 322 municípios)
+## 1. Métricas por modelo (validação, 321 municípios, Supabase)
 
-| Modelo | Spearman ρ | Kendall τ | P@10 | P@20 | P@50 | NDCG@50 | MAE_n |
-|---|---|---|---|---|---|---|---|
-| B1 eleitorado | **−0.266** | −0.182 | 0.00 | 0.00 | 0.00 | 0.651 | 0.583 |
-| B2 votos válidos | **−0.262** | −0.179 | 0.00 | 0.00 | 0.00 | 0.651 | 0.584 |
-| B3 votação do bloco (volume) | **−0.195** | −0.134 | 0.00 | 0.00 | 0.00 | 0.653 | 0.582 |
-| B4 afinidade (**share**) | **+0.333** | +0.226 | 0.10 | 0.15 | 0.26 | 0.829 | 0.176 |
-| **M0 territorial_v0** (≈ volume do bloco) | **−0.195** | −0.134 | 0.00 | 0.00 | 0.00 | 0.653 | 0.582 |
+| Modelo | Spearman ρ | P@20 | NDCG@50 | MAE_n |
+|---|---|---|---|---|
+| B1 eleitorado | **−0.399** | 0.00 | 0.557 | 0.583 |
+| B2 votos válidos | **−0.396** | 0.00 | 0.557 | 0.583 |
+| B3 votação do bloco (volume) | **−0.339** | 0.00 | 0.560 | 0.582 |
+| B4 afinidade (**share**) | **+0.260** | 0.25 | 0.794 | 0.189 |
+| **M0 territorial_v0** (≈ volume do bloco) | **−0.339** | 0.00 | 0.560 | 0.582 |
 
 ## 2. Ganho do v0 sobre baselines
 
 | Comparação | Δ Spearman | Δ P@20 | Veredito |
 |---|---|---|---|
-| v0 − B1 eleitorado | +0.071 | 0.00 | empate (ambos ruins) |
-| v0 − B2 votos válidos | +0.067 | 0.00 | empate (ambos ruins) |
-| v0 − **B4 afinidade (share)** | **−0.528** | **−0.150** | **v0 PERDE** |
+| v0 − B1 eleitorado | +0.060 | 0.00 | empate (ambos ruins) |
+| v0 − B2 votos válidos | +0.056 | 0.00 | empate (ambos ruins) |
+| v0 − **B4 afinidade (share)** | **−0.599** | **−0.250** | **v0 PERDE ABSURDAMENTE** |
 
 ---
 

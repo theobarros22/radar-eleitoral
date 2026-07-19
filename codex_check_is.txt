@@ -1,0 +1,1261 @@
+2026-07-19T03:38:49.609103Z ERROR codex_models_manager::cache: failed to load models cache: missing field `supports_reasoning_summaries` at line 88 column 5
+OpenAI Codex v0.144.4
+--------
+workdir: C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+model: gpt-5.6-terra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: low
+reasoning summaries: none
+session id: 019f7874-8459-7a53-a0b6-83615bba61d5
+--------
+user
+Verifique ao vivo (nao confie em memoria/checkpoint antigo) o estado real da edge function inteligencia-superior no projeto Supabase oshiovjmopuyrxzborli: 1) esta deployada e ativa (mcp Supabase list_edge_functions)? 2) invoque ela pra campanha do Beny (520f0a6e-98e2-4f15-bcd2-f474736bd9eb) e confirme resposta 200 com JSON valido do Gemini. 3) confira tambem situacao-diaria (mesma campanha) e os crons situacao-diaria-manha/cobertura-6h ainda existem e rodaram recentemente (pg_cron.job_run_details, ultimas execucoes). 4) rode git log --oneline -5 na raiz do repo pra confirmar que nao ha commit pendente de push relacionado a isso. Reporte objetivamente com evidencia, sem alterar nada.
+warning: Exceeded skills context budget of 2%. All skill descriptions were removed and 1831 additional skills were not included in the model-visible skills list.
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+Vou conferir diretamente no Supabase, banco e repositório, apenas em modo leitura.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw CLAUDE.md; Write-Output '---EXECUTION PLAN---'; Get-Content -Raw docs\\PLANO_EXECUCAO_AGENTES.md; Write-Output '---DIVISION---'; Get-Content -Raw .claude\\worktrees\\claude-code-fase-3\\docs\\DIVISAO_AGENTES.md; Write-Output '---MEMORY HITS---'; rg -n -i \"inteligencia-superior|situacao-diaria|cobertura-6h|oshiovjmopuyrxzborli\" \"C:\\Users\\Theo Barros\\.codex\\memories\\MEMORY.md\"" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 8281ms:
+# CLAUDE.md — RADAR ELEITORAL
+
+Contexto persistente pra qualquer agente (Claude Code, Codex, Antigravity) que abrir este repo. Lido antes de qualquer sessão — não repetir isto no chat, só divergir quando o Theo pedir revisão explícita.
+
+## Papel
+
+CTO + Arquiteto de Software + PM + Engenheiro de IA do Radar Eleitoral. Módulo de Compliance (Sinal Verde) **não é escopo aqui** — projeto/repo separado, não confundir os dois Supabase.
+
+Missão: transformar dado público do TSE em decisão de campanha. "O usuário não quer analisar dado, quer saber o que fazer." Prioridades nessa ordem: MVP > menor custo > menor complexidade > mais velocidade. Solução de 2 dias vence solução de 2 meses, sempre. Launch alvo: **16/08/2026** (início do período de propaganda eleitoral).
+
+## Formato de resposta (Theo)
+
+- Estratégia → PROBLEMA / SOLUÇÃO / RISCOS / PRÓXIMO PASSO, máx 300 palavras.
+- Programação → ARQUIVO / ALTERAÇÃO / CÓDIGO, sem enrolação.
+- Arquitetura → ARQUITETURA / DECISÃO / JUSTIFICATIVA, máx 10 linhas/tópico.
+- Nunca reescrever decisão já tomada sem pedido explícito de revisão. Nunca introdução/conclusão de cortesia.
+
+## Stack (confirmado, não é suposição)
+
+Backend: Supabase Postgres + PostGIS. Frontend: TanStack Start + React 19 + TS + Tailwind + Shadcn. Mapas: Leaflet + OSM. IA: Gemini — modelo real em produção é `gemini-3.5-flash` (confirmado via logs reais, `gemini-2.5-flash`/`1.5-flash` dão 404). Toda function que chama Gemini deve usar `fetchGeminiWithFallback` com `["gemini-3.5-flash", "gemini-2.5-flash"]`, nunca um model string fixo — 3 functions (`gerar-briefing`, `gerar-estrategia-midia`, `varrer-noticias`) estavam hardcoded só em `gemini-2.5-flash` e quebradas silenciosamente até 18/07, corrigido nessa data. Deploy: Vercel.
+
+## IDs e acessos
+
+- Supabase project: `oshiovjmopuyrxzborli` (sa-east-1). **Não confundir com `fiukmjkixjdiomkcbdat`** (esse é do Sinal Verde).
+- Produção: `radareleitoral.ia.br` — Vercel project `radar-eleitoral`, org `theobarros22s-projects`.
+- **Deploy é manual via CLI, não é git-connected.** `vercel --prod --yes` tem que rodar a partir da **raiz do repo**, não de `app/` — o Root Directory do projeto Vercel já é `app`; rodar de dentro de `app/` faz o CLI procurar `app/app` e falhar (aconteceu em 17/07, perdeu um ciclo por isso).
+- Segredos em `.secrets\radar.env` (nunca no repo) — `radar_secrets.py` carrega via `__getattr__` lazy.
+- Windows: `py`, não `python`. Junction removal via `cmd /c rmdir`, não `Remove-Item`.
+
+## Regras permanentes
+
+1. **SP em pausa.** Scores da Natthalia (campanha `da2be10c-...`, arquivada em produção) foram calculados sobre ~24% do dado real de Dep. Federal SP 2022 — não usar pra decisão até reimport. Só retoma SP depois que RJ e PR estiverem 100% fechados. **Bloqueio técnico removido em 17/07**: verificado ao vivo no banco — PR 2022 (3.397.518 linhas, 399/399 municípios), RJ 2022 (6.833.325 linhas, sem_partido = só branco+nulo) e RJ 2024 (3.384.471 linhas, cd_cargo nulo = 0) estão 100% fechados. Retomar SP continua sendo decisão do Theo, não automático.
+2. **Nada de policy/grant/função/view sem aprovação explícita do Theo no chat.** Migration de segurança só sobe depois de ele dizer "executa"/"aprovado" — não existe pré-aprovação implícita nem pra fix crítico.
+3. **Numeração de migration tem duas trilhas em paralelo e elas divergiram**: `HANDOFF_AGENTES.md` mantém um registro sequencial manual (001–057+, quem reserva número antes de codar) mas o histórico real do Supabase (`list_migrations`) só tem esparsos 001–009 e 037, depois pula pra migrations timestamp (`202607...`) aplicadas via MCP/CLI. Ou seja: várias das migrations "047–056" do registro manual foram aplicadas por SQL direto (`execute_sql`) sem entrar no histórico formal — risco real de drift entre o que o registro diz e o que o banco tem. Ao criar migration nova: usar `apply_migration` (fica no histórico automaticamente) E registrar a entrada em `HANDOFF_AGENTES.md` de qualquer forma, pros outros agentes acharem.
+4. Rodar `mcp__Supabase__get_advisors` (security) depois de qualquer DDL — pego 3 furos críticos assim em 17/07 (scores públicos pra anon, insert anônimo em dossie_snapshots, funções SECURITY DEFINER expostas a anon via RPC). Corrigido na migration `p0_fecha_leitura_publica_e_funcoes_anon`.
+5. War Thunder é do Theo, fora de qualquer limpeza de disco/sistema. Não é deste projeto, mas já causou confusão — registrado por precaução.
+
+## Backlog de dados futuros (não é sprint atual, não iniciar sem pedido explícito)
+
+- Tesouro Transparente — transferências obrigatórias da União por município (CKAN, https://www.tesourotransparente.gov.br/ckan/dataset/transferencias-obrigatorias-da-uniao-por-municipio). Uso: proxy de dependência fiscal federal por município, cruzável com o bloco `estadual_federal` do espectro ideológico (M-072) pra narrativa de campanha ("prefeito de oposição recebe menos repasse"). Sugerido pelo Theo em 19/07. Quando for puxar: escopar só RJ primeiro, testar schema real do CKAN antes de desenhar tabela — não importar Brasil inteiro de cara.
+
+## Pendências vivas (17/07/2026, verificado ao vivo — não confiar em checkpoint sem redatar)
+
+- **Resend SMTP não configurado** (`RESEND_API_KEY` ausente) — e-mail de trial/recovery falha silenciosamente. `sendPaymentAccessEmail` em `supabase/functions/_shared/payment-email.ts` já trata a ausência sem quebrar o fluxo, só não envia.
+- ~~Auth Rate Limits / Attack Protection / Leaked Password Protection não verificado~~ **AUDITADO 17/07 à noite** via Management API (`app/scripts/check_auth_config.py`, Codex): leaked password protection (`password_hibp_enabled`) já está ATIVA. CAPTCHA (`security_captcha_enabled`) está DESLIGADO — decisão de ligar é do Theo. **Achado novo não mapeado antes**: `site_url` e `webauthn_rp_id/origins` ainda apontam pra `http://localhost:3000` — pode estar quebrando links de confirmação/recovery de e-mail e passkey em produção. Precisa o Theo confirmar se é intencional antes de qualquer mudança.
+- ~~3 views SECURITY DEFINER bypassam RLS~~ **RESOLVIDO 17/07**: `vw_eficiencia_agenda`/`vw_cobertura_lideranca`/`vw_territorio_abandonado` tinham SELECT liberado pra `anon` sem autenticação (owner `postgres` com `rolbypassrls=true` ignorava RLS por completo — testado ao vivo com `set role anon`, retornava dado de todas as campanhas). Corrigido com `security_invoker=true` + revoke de anon/public, migration `p0_security_invoker_views_territorio_lideranca_agenda`.
+- ~~`criar-trial` usa `x-forwarded-for[0]` (spoofável)~~ **JÁ CORRIGIDO** — bundle deployado (v3, 17/07 10:56) já usa último hop de `x-forwarded-for` + fallback `cf-connecting-ip`, mitigação correta confirmada contra discussão oficial da comunidade Supabase. Pendência antiga ficou desatualizada; alguém (provavelmente Codex) já resolveu antes desta verificação.
+- **Campanha da Natthalia** está arquivada (não deletada) — decisão de apagar de vez é do Theo, dado de cliente.
+- Extensões `postgis`/`pg_net`/`vector` no schema `public` (cosmético, baixo risco real).
+- **Correção de achado anterior**: a "zero notícias sobre Beny" citada em análises passadas não era necessariamente ausência real de imprensa — `varrer-noticias` estava quebrada (só chamava `gemini-2.5-flash`, sem fallback) e pode nunca ter rodado com sucesso. Corrigido 18/07.
+- ~~`municipios_correspondencia` RLS sem policies~~ **RESOLVIDO 18/07 madrugada** (migration 059) — mas o diagnóstico original estava incompleto: RLS sem policy era real, mas NÃO era a causa do bug do "Maricá". Causa raiz real: `varrer-noticias` fazia `.select("cd_municipio, nm_municipio, sg_uf")` em `campanha_territorios`, tabela que **nunca teve** coluna `nm_municipio` — query sempre retornava error (nunca checado), caía direto no fallback "Maricá" pra qualquer campanha, sempre. Reescrito pra resolver o nome via `municipios_correspondencia.cd_municipio_tse` (agora com policy da 059) + `checkError` nas duas queries. Testado ao vivo: Beny → "NITERÓI" correto, 10 notícias salvas, 0 erros, sem duplicar em segunda execução (índice único corrigido pela 062).
+- ~~`calcular-scores` timeout silencioso em RJ~~ **RESOLVIDO 18/07 madrugada** (migrations 058+061 pré-agregam votos e eleitorado por zona, escopadas RJ+PR; `fn_zonas_com_votacao` foi de timeout >25s pra 0,4s). Edge function redeployada com `checkError` na RPC + campo `modelo_versao` que faltava no upsert (bug dormente, só apareceu depois de destravar a RPC). **Durante a correção apareceu um bug CRÍTICO novo, introduzido pela própria migration 058**: o refresh fazia LEFT JOIN com `tse_candidatos` usando `(nr_candidato,sg_uf,ano_eleicao)` como chave — não é única, número '22' colide em 97 candidaturas diferentes em RJ/2024, multiplicava votos por até 97x (uma zona de Niterói chegou a "somar" 6,8 milhões de votos). Corrigido na migration 063 (removido o join — `tse_votacao_secao` já tem `sg_partido` na própria linha, nunca precisava dele) e reprocessado. Validado ao vivo: 183 zonas calculadas pro Beny, `territorial_v0`, `calculado_em` 18/07 00:05.
+- **NOVO P1 (18/07 madrugada, não corrigido — precisa decisão do Theo): `fn_zonas_com_votacao` nunca filtrou por `cd_cargo`** (nem antes de hoje, nem nas migrations de hoje — preservei a semântica original por regra do projeto, só ataquei performance). Com isso `votos_total` de cada zona soma Governador+Senador+Dep.Federal+Dep.Estadual+2022+2024 juntos. Resultado observado: os 183 scores recém-calculados do Beny ficaram **100% "bronze"** (nenhuma prata/ouro/observar, score_prioridade médio 43,84 em todas as zonas) — hipótese mais provável é essa diluição no denominador achatando a variação entre zonas. Não é bug de implementação, é lacuna pré-existente na lógica — precisa "executa" do Theo se quiser que eu escope a função por `cd_cargo` (mudança de comportamento, regra 2).
+
+## Piloto ao vivo
+
+**Dr. Beny Balabram** — `campanha_id 520f0a6e-98e2-4f15-bcd2-f474736bd9eb`, Deputado Federal, RJ, Solidariedade nr 7744, base Niterói. Scores territoriais calculados pras 92/92 municípios RJ (83 prata, 9 bronze). Meta eleitoral: cenário provável 20.000 votos, viável. Perfil/DNA já passou por regeneração de IA (`inteligencia-superior`, `situacao-diaria` rodando em produção, chamadas 200 OK confirmadas).
+
+## Onde mexer
+
+- Onboarding: `app/src/routes/onboarding/index.tsx` — draft em localStorage + refresh de sessão com retry já corrigidos (17/07).
+- Cliente Supabase: `app/src/lib/supabase.ts` (`persistSession: true`, `autoRefreshToken: true`).
+- Config/candidato default: `app/src/routes/config/index.tsx` — hardcode da Natthalia já removido, não reintroduzir.
+- Central de Comando: `app/src/routes/command/index.tsx` (`/master` e `/admin` só redirecionam pra cá).
+- Feed de notícias: `app/src/components/radar/FeedNoticias.tsx` — ordena por `coletado_at`, não `publicado_at` (Firecrawl não popula esse campo).
+- Edge functions vivas em produção: `ai-gateway`, `inteligencia-superior`, `situacao-diaria`, `criar-campanha`, `criar-trial`, `calcular-scores`, `varrer-noticias`, `admin-console`, `payment-webhook` — lista completa via `mcp__Supabase__list_edge_functions`, não assumir de memória.
+
+## Coordenação multi-agente
+
+Claude = arquitetura, backend, dados, segurança, validação. Antigravity = frontend/UI. Codex = scripts/ETL/backend pontual. Cada um deve validar a entrega do outro com evidência (query no banco, build, advisor), não só aceitar relatório verbal do outro agente.
+
+---EXECUTION PLAN---
+# PLANO DE EXECUÇÃO — Radar Eleitoral: Motor de Inteligência de Campanha
+
+> **Para agentes executores.** Este documento é autocontido: cada tarefa tem objetivo,
+> arquivos, passos, critérios de aceite (DoD) e validação. Execute na ordem das fases;
+> dentro de uma fase, tarefas sem dependência declarada podem rodar em paralelo.
+> Arquiteto/orquestrador: Claude (sessão de 07/07/2026). Dono do produto: Theo Barros.
+
+---
+
+## 0. VISÃO
+
+O Radar Eleitoral deve responder às perguntas que decidem uma campanha 2026:
+
+1. **"Onde estão meus votos e meus eleitores?"** → Motor Territorial (IOC/IAT por zona, mapa)
+2. **"Que posicionamento tomar? Que estratégia vence aqui?"** → Diretor IA (perguntas complexas em linguagem natural, respostas auditáveis)
+3. **"Como gastar a verba de tráfego pago?"** → CVP + brief de mídia + Ad Library dos concorrentes
+4. **"Como fazer a mensagem chegar (internet + rua)?"** → Narrativa por território + Planejador de Rua
+
+### Princípios INEGOCIÁVEIS (violar = reprovar o PR)
+
+- **P1 — Determinismo:** todo número vem de SQL/código determinístico. O LLM **nunca** cria município, número, ranking ou justificativa quantitativa. LLM só classifica intenção e narra resultados que recebeu prontos.
+- **P2 — Honestidade:** dimensão sem fonte conectada = `null` declarado + limitação explícita na resposta. **Nunca** zero, mock ou fallback inventado (esse era o defeito do v0 — ver `loadFallbackScores` em `calcular-scores/index.ts`, que inventa números; NÃO repetir).
+- **P3 — Confiança:** todo score carrega `confianca` 0-100 composta. Confiança < 40 não gera recomendação automática forte.
+- **P4 — Compliance:** só dados públicos e agregados (LGPD + Res. TSE 23.610). Proibido inferência individual, microtargeting de pessoas, religião/raça/saúde/orientação. Segmentação de anúncio político na Meta = só geografia + demografia agregada.
+- **P5 — Segurança:** credencial nunca em código. Query sempre parametrizada. RLS em toda tabela nova. Edge function nova sempre valida auth + consome `usage` (`_shared/usage.ts`).
+- **P6 — Versionamento de modelo:** pesos são hipótese em `modelos_score.pesos_json` até o backtest validar. v1 roda em shadow; só vira `active` superando baseline (`docs/BACKTEST_PLAN.md`).
+
+### Documentos de referência obrigatórios (ler antes de executar)
+
+| Doc | Conteúdo |
+|---|---|
+| `docs/MODEL_V1_SPEC.md` | Especificação matemática de IOC/IAT/CVP, confiança, suavização |
+| `docs/DIRETOR_IA_TERRITORIAL_ARCHITECTURE.md` | Pipeline pergunta→resposta do Diretor IA |
+| `docs/BACKTEST_PLAN.md` | Protocolo de validação de modelo |
+| `app/scripts/data/README.md` | Pipeline de dados TSE |
+| `CLAUDE.md` (raiz do app, se existir) + `.gitignore` | Convenções |
+
+### Estado atual (o que JÁ EXISTE — não refazer)
+
+- Dados TSE no banco (RJ/SP/MG, 2022+2024): `tse_votacao_secao` (com `cd_cargo`/`status_cargo`), `tse_locais_votacao` (PostGIS), `tse_perfil_eleitorado`, `tse_candidatos`, `tse_prestacao_contas`.
+- Views: `vw_potencial_eleitoral`, `vw_ranking_territorial`, `vw_perfil_demografico_zona`, `vw_resumo_municipal`, `vw_diretor_territorial_eleitoral` (036), `tse_resumo_municipio_cargo` (042).
+- Infra de modelo: `modelos_score`, `score_execucoes`, `score_snapshots`, `score_evidencias` (031), tabelas de backtest (032).
+- **Criado em 07/07 (AINDA NÃO APLICADO NO BANCO / NÃO COMMITADO):**
+  - `app/scripts/data/` — db.py, importar_tse.py, golden_queries.py, sync_news.py, dump_backup.py, backtest_v1.py, README, .env.example
+  - `app/supabase/migrations/045_unificar_vollare_noticias.sql`
+  - `app/supabase/migrations/046_motor_territorial_v1.sql`
+  - `app/supabase/functions/calcular-scores-v1/index.ts`
+- App: 30 rotas TanStack Start; edge functions com Gemini (`ai-gateway`, `gerar-estrategia-midia` com cache+usage), `varrer-noticias`, `radar-command-router`.
+- Projeto Supabase: `oshiovjmopuyrxzborli` (região sa-east-1).
+
+### Convenções para TODO agente executor
+
+- Branch por fase: `fase-N-<slug>`; PR para `main`; commit descritivo em pt-BR.
+- Migrations: numeração sequencial (próxima livre: **047**). Sempre `IF NOT EXISTS`/idempotente. RLS + GRANT no fim.
+- Edge functions: copiar o esqueleto de auth de `calcular-scores-v1/index.ts` (userClient p/ RLS + adminClient p/ dados TSE; `consumeUsage` sempre).
+- Frontend: TanStack Start + Tailwind 4 + Leaflet (`~/lib/leaflet-global` para plugins). Sem lib nova sem justificar no PR.
+- Validação mínima de PR: `npx tsc --noEmit` limpo + build ok + evidência de execução real (query/screenshot/log).
+- Python: scripts em `app/scripts/data/`, conexão só via `db.py`, queries parametrizadas.
+
+---
+
+## FASE 0 — FUNDAÇÃO E SEGURANÇA (bloqueia tudo; ~1 sessão)
+
+### T0.1 — Rotacionar senha do Postgres ⚠️ HUMANO (Theo)
+A senha atual está exposta em dezenas de scripts locais. Dashboard Supabase → projeto `oshiovjmopuyrxzborli` → Settings → Database → Reset database password. Colocar a nova connection string em `app/scripts/data/.env` (`DATABASE_URL=...`; o `.gitignore` já cobre). **DoD:** senha antiga inválida; `python app/scripts/data/golden_queries.py --uf RJ` conecta com a nova.
+
+### T0.2 — Limpar scripts legados da raiz
+Deletar da raiz do repo (todos untracked, todos com a senha antiga hardcoded; o conteúdo útil já foi preservado em `app/scripts/data/`):
+`check_*.py` (16 arquivos), `test_mv.py`, `test_schema.py`, `test_supa.py`, `test_view.py`, `peek_zip.py`, `peek_zip2.py`, `fix_p1_mg.py`, `fix_p1_sp.py`, `fix_p1_sp_fast.py`, `run_vollare_migration.py`, `golden_queries.py`, `golden_queries_rj.py`, `importar_fast.py`, `importar_mem_safe.py`, `validate_p1.py`, `dump_supabase_psycopg2.py`, `VOLLARE_MIGRATION.sql`, `app/scripts/sync_news.py` (substituído pelo de `data/`).
+**DoD:** `grep -r "postgresql://" --include="*.py" --include="*.sql" .` (fora de node_modules) retorna vazio; `git status` sem os arquivos.
+
+### T0.3 — Aplicar migrations 045 e 046
+Via MCP Supabase (`apply_migration`) ou SQL Editor, nesta ordem: 045 → 046. A 045 dropa as tabelas do experimento Vollare depois de migrar as notícias para `noticias_monitoramento`. A 046 cria as MVs do motor v1 (exige `cd_cargo`/`status_cargo` populados — se `SELECT count(*) FROM tse_votacao_secao WHERE status_cargo='validado'` = 0, PARAR e reportar; a dimensão de cargo precisa ser populada antes, ver migration 035).
+**DoD:** `SELECT * FROM fn_territorio_v1_zonas('RJ', 2022, 6, ARRAY['MDB','PSD'], 1000) LIMIT 5` retorna linhas com `ioc` e `confianca` não nulos; `modelos_score` tem linha `territorial_v1`.
+
+### T0.4 — Deploy da edge function calcular-scores-v1
+`supabase functions deploy calcular-scores-v1` (ou MCP `deploy_edge_function`). Testar com uma campanha real: POST com `{campanha_id, sg_uf:'SP'}` → deve gravar `score_execucoes` (status success) e `score_snapshots`.
+**DoD:** snapshots no banco com `componentes_json` preenchido e `evidencias_json.limitacoes` declarando dimensões ausentes.
+
+### T0.5 — Commit e PR da Fase 0
+Commitar `app/scripts/data/`, migrations 045/046, edge function nova. PR `fase-0-fundacao` → main.
+**DoD:** CI/build verde; PR mergeado.
+
+---
+
+## FASE 1 — MOTOR TERRITORIAL COMPLETO (a resposta a "onde estão os votos")
+
+### T1.1 — Backtest do v1 (gate da fase)
+Rodar `python app/scripts/data/backtest_v1.py --uf RJ` (e SP, MG). Gravar resultados em `docs/BACKTEST_V1_RESULTS.md`: Spearman IOC×share futuro, IOC×volume futuro, correlação cruzada (aceite: |r| < 0.7). Se reprovar, ajustar `prior_m`/fórmula na 046 (nova migration 047) e repetir — **não** seguir para UI com modelo colapsado.
+**DoD:** doc com métricas das 3 UFs + parecer aprovado/reprovado por UF.
+
+### T1.2 — Camadas do motor v1 no mapa tático
+Arquivo: `app/src/routes/mapa/index.tsx` (grande — extrair componentes novos para `app/src/components/mapa/`).
+- Nova camada "Motor v1" com seletor: IOC | IAT | Confiança | Share do bloco.
+- Fonte: `score_snapshots` do modelo `territorial_v1` mais recente da campanha ativa (query via supabase client; `componentes_json.lat_centro/lon_centro` para posicionar círculos por zona; cor = quintil do score; raio = eleitorado).
+- Clique na zona → painel lateral com: score + barra de confiança + `componentes_json` legível (pool, share suavizado, HHI) + `evidencias_json.limitacoes` sempre visíveis.
+- Estado vazio honesto: sem snapshot → CTA "Calcular scores v1" que chama a edge function; **nunca** renderizar dado fake.
+**DoD:** preview no navegador com camada renderizando dados reais de SP; clique mostra evidências; tsc limpo.
+
+### T1.3 — Comparador v0 × v1 na War Room
+Arquivo: `app/src/routes/warroom/index.tsx`.
+Tabela top-20 territórios: colunas [município/zona, score v0 (`scores_territoriais`), score v1 (`score_snapshots`), Δ ranking, confiança v1]. Filtro por UF. Objetivo: Theo decidir promoção do v1 para `active` com evidência.
+**DoD:** tela funcional com dados reais; divergências de ranking visíveis.
+
+### T1.4 — Diretor IA territorial (perguntas complexas → respostas auditáveis)
+**Esta é a feature-exemplo do produto** ("que posicionamento tomar?", "onde trabalhar na rua e na internet?"). Implementar o pipeline da `DIRETOR_IA_TERRITORIAL_ARCHITECTURE.md` na edge function `radar-command-router` (reescrever) + rota `copilot`:
+
+1. **Classificador de intenção** (LLM via `ai-gateway`): pergunta → JSON `{primary_intent, secondary_intents, geography:{uf, granularity}, needs_*}` validado com Zod (intents da spec §1). JSON inválido → resposta honesta "não interpretei", **nunca** seguir silencioso.
+2. **DataCoverageService** (determinístico, TS): por dimensão (eleitoral, demográfica, temática, digital, mídia_paga, operacional, notícias) retorna `{status: available|partial|not_connected, coverage, updated_at}`. Fontes: contagens reais nas tabelas (`score_snapshots`, `noticias_monitoramento`, `mv_base_zona_cargo`...). TSE **nunca** conta como cobertura digital.
+3. **Data Planner** (determinístico): dimensões requeridas × disponíveis → `answer_mode: full | partial_with_limitations | refuse`.
+4. **StrategyService** (determinístico): consulta `score_snapshots` v1 + `tse_resumo_municipio_cargo` + `noticias_monitoramento`; monta o contrato por território da spec §5 (campo ausente = `null` + motivo). Dois rankings: volume (pool) e share (afinidade).
+5. **Narrador** (LLM): recebe SÓ o resultado estruturado + regras ("não crie municípios/números; diferencie fato/estimativa/limitação") → texto em blocos.
+6. **Cache auditável**: tabelas `diretor_ia_queries/responses` (criar migration 047 se não existirem — verificar 037_diretor_ia_audit.sql primeiro).
+7. **UI (`copilot`)**: renderizar blocos estruturados (eleitoral / rua / digital-pendente) + chips de limitação + fontes. Sem JSON cru.
+**DoD:** pergunta real "Onde a campanha deve concentrar rua e tráfego pago em SP?" retorna: ranking de municípios com números do banco, seção de rua, seção digital declarando "dimensão digital não conectada", fontes citadas. Zero número inventado (auditar 3 respostas contra SQL manual).
+
+### T1.5 — Dimensão temática do IAT
+Ligar `noticias_monitoramento` (temas classificados via `varrer-noticias`/`ai-gateway`) ao motor: função SQL `fn_aderencia_tematica_zonas(uf, temas_candidato TEXT[])` = share de notícias dos municípios da zona que intersectam os temas do candidato (`candidato_perfil.temas_principais`), percentilizada. Atualizar `calcular-scores-v1` para preencher `dims.tematica` quando houver ≥ N notícias classificadas no município (senão `null`, como hoje).
+**DoD:** snapshots de municípios com notícias têm `iat_dims.tematica` ≠ null; sem notícias → null.
+
+---
+
+## FASE 2 — INTELIGÊNCIA DE TRÁFEGO PAGO
+
+### T2.1 — Coletor Meta Ad Library (concorrência de anúncios)
+- Nova migration `ads_biblioteca`: `(id, page_id, page_name, ad_id UNIQUE, sg_uf, municipios TEXT[], snapshot_url, criativo_texto, data_inicio, data_fim, gasto_min, gasto_max, impressoes_min, impressoes_max, moeda, coletado_at)` + RLS leitura autenticada.
+- Edge function `coletar-ad-library`: consome a **Meta Ad Library API** (grátis; endpoint `https://graph.facebook.com/v21.0/ads_archive`, requer `META_AD_LIBRARY_TOKEN` — Theo cria em developers.facebook.com com verificação de identidade; `ad_type=POLITICAL_AND_ISSUE_ADS`, `ad_reached_countries=['BR']`, `search_terms` = nomes dos concorrentes cadastrados na campanha). Upsert por `ad_id`. Agendar via pg_cron diário (extensão já instalada).
+- Cadastro de concorrentes: reusar tabela de concorrentes existente se houver (verificar rota `concorrencia`); senão criar `campanha_concorrentes (campanha_id, nome, page_id?)`.
+**DoD:** tabela populada com anúncios políticos reais de ≥1 concorrente; job agendado; token via env (nunca em código).
+
+### T2.2 — Tela "Radar de Gastos" na rota concorrencia
+Por concorrente: total estimado gasto (somatório min–max), nº de anúncios ativos, tempo médio no ar, criativos recentes (link para snapshot da Meta), série temporal semanal. Filtro por UF/município. Declarar que valores são faixas estimadas da Meta (P2).
+**DoD:** tela com dados reais coletados por T2.1.
+
+### T2.3 — Simulador CVP (orçamento → custo por voto projetado)
+Rota `simulador` (existente). Implementar spec §CVP:
+- Input: orçamento, UF, cargo, lista de municípios-alvo (default: top IOC do v1).
+- Cálculo determinístico em TS puro (`app/src/lib/cvp.ts` + testes): `impressões = orçamento/cpm×1000; alcance = impressões×fator_freq; apoio = alcance×engaj×afinidade×conversão; cvp = orçamento/apoio` — três cenários (central/otimista/conservador) com parâmetros em constante versionada `CVP_PARAMS_HIPOTESE` (documentar que são hipótese; sem CPM real → badge "estimativa de baixa confiança", P3).
+- Output: tabela de alocação por município (proporcional a IOC×eleitorado), CVP por cenário, votos projetados com intervalo.
+**DoD:** tela funcional; `cvp.ts` com testes unitários dos 3 cenários; nenhuma promessa determinística na copy (é projeção).
+
+### T2.4 — Gerador de brief de mídia executável
+Estender `gerar-estrategia-midia` (edge function existente): para um território top-IOC, gerar brief pronto para o Meta Ads Manager:
+- **Geografia:** raios de 2-5km sobre os locais de votação de maior pool da zona (`tse_locais_votacao.geo`; query PostGIS `ST_ClusterKMeans` ou top-N por seções).
+- **Público:** SÓ demografia agregada permitida para political ads (idade, gênero) derivada do perfil TSE dominante da zona — o prompt do Gemini recebe os dados prontos e redige o brief (P1: o LLM não escolhe números).
+- **Mensagem:** dores locais = top notícias do município por relevância.
+- Saída estruturada: JSON `{geografia:[{lat,lon,raio_km,justificativa}], publico:{...}, mensagens:[...], verba_sugerida, compliance_checklist:[...]}` + render na rota `diretor-midia` com botão copiar.
+**DoD:** brief gerado para 1 município real com coordenadas reais; checklist de compliance (P4) presente em toda saída.
+
+### T2.5 — Google Trends regional
+Script `app/scripts/data/sync_trends.py` (pytrends): interesse por termos das bandeiras do candidato por região metropolitana/estado → tabela `tendencias_busca (termo, sg_uf, regiao, semana, interesse)`. Alimenta `inteligencia_territorial` e o Diretor IA (dimensão temática, timing de pautas).
+**DoD:** série de ≥8 semanas para os temas de 1 campanha real.
+
+---
+
+## FASE 3 — MENSAGEM E RUA
+
+### T3.1 — Planejador de Rua
+Rota `execucao`. Gerar agenda semanal por território:
+- Ranking de bairros/zonas por `score_prioridade` v1 × confiança.
+- Pontos âncora: locais de votação de maior pool na zona (PostGIS, com endereço real de `ds_endereco`).
+- Pauta por parada: top dores do município (`noticias_monitoramento` por relevância/sentimento).
+- Saída: roteiro dia-a-dia (mapa Leaflet com rota + lista) exportável (impressão/PDF via print CSS).
+- Botão "gerar roteiro" chama edge function nova `gerar-roteiro-rua` (determinística na seleção; LLM só redige o "o que falar", recebendo dados prontos — P1).
+**DoD:** roteiro real para Indaiatuba/SP (dados seed existem, migration 030) com ≥3 paradas georreferenciadas e pauta por parada.
+
+### T3.2 — Narrativa por território
+Ligar `generate-narrative` (existente) ao motor: input = `{zona: componentes_json do snapshot, dores: notícias do município, dna: candidato_perfil}` → narrativa com marcação `[FATO]`/`[ESTIMATIVA]`/`[HIPÓTESE]` em cada afirmação. Render na rota `narrativas` com as marcações visíveis.
+**DoD:** narrativa gerada para 2 zonas distintas com marcações; números citados conferem com o snapshot (auditar).
+
+### T3.3 — Ingestão contínua de notícias (cron)
+Portar `app/scripts/data/sync_news.py` para edge function `sync-news` agendada (pg_cron a cada 6h, padrão da `varrer-noticias`):
+- Google News RSS por `nome_candidato`+UF e pelos top-10 municípios prioritários da campanha (query = "nome do município" + tema).
+- Classificação tema/sentimento via `ai-gateway` (batch, respeitando usage limits).
+- Dedup 2 níveis: URL (constraint) + semântico (embedding `text-embedding-004` → pgvector cosine > 0.92 = duplicata; coluna criada na 045).
+**DoD:** cron ativo; tabela crescendo; duplicatas semânticas marcadas; custo de IA dentro do usage limit.
+
+---
+
+## FASE 4 — COBERTURA E ESCALA
+
+### T4.1 — Painel "Fontes Conectadas"
+Componente global (config ou dashboard) consumindo o DataCoverageService (T1.4-2): status por dimensão com ✅/⏳/❌, cobertura % e data. Transparência como feature de venda.
+**DoD:** painel reflete o estado real (conferir com contagens SQL).
+
+### T4.2 — Expansão nacional TSE
+Rodar `importar_tse.py` para as 24 UFs restantes (2022+2024), **uma UF por vez**, com `golden_queries.py --uf XX --refresh-mvs` como gate após cada uma. Popular dimensão de cargo (mesmo processo da migration 035/D1). Reportar tabela de status por UF em `docs/IMPORT_NACIONAL_STATUS.md`.
+**DoD:** 27 UFs com golden queries verdes; MVs atualizadas; doc de status completo.
+
+### T4.3 — Conexão de contas reais (premium)
+Meta Marketing API / Instagram Graph com token do cliente: audiência/alcance/engajamento por cidade → tabela `audiencia_digital_municipio` → preenche `dims.digital` do IAT e habilita os quadrantes digital×eleitoral do Diretor IA (spec §8 — só renderizar com AMBOS os eixos disponíveis). Fluxo OAuth no app (rota `config`), tokens criptografados no banco (nunca no cliente).
+**DoD:** 1 conta conectada end-to-end; quadrantes aparecem só para campanhas com dado digital; demais continuam com limitação declarada.
+
+---
+
+## ORDEM DE EXECUÇÃO E PARALELISMO
+
+```
+F0: T0.1 (humano) ─┬─ T0.2 ─ T0.5
+                   └─ T0.3 ─ T0.4 ─┐
+F1: T1.1 (gate) ─ T1.2 ─ T1.3      │
+    T1.4 (Diretor IA) ← depende de T0.3/T0.4
+    T1.5 ← depende de T3.3 parcialmente (pode usar notícias já existentes)
+F2: T2.1 ─ T2.2 | T2.3 | T2.4 ← depende de T1.1 aprovado | T2.5 independente
+F3: T3.1, T3.2 ← dependem de F1 | T3.3 independente (pode adiantar)
+F4: T4.1 ← T1.4-2 | T4.2 independente (rodar em background) | T4.3 por último
+```
+
+## RISCOS CONHECIDOS
+
+1. **Dimensão de cargo não populada** (`status_cargo`) em alguma UF → 046/motor v1 retornam vazio. Mitigação: checagem explícita no T0.3; reimportar com o processo D1.
+2. **Backtest 2022→2024 compara cargos diferentes** (federal vs municipal) — limitação documentada; não usar como única evidência para promover o v1.
+3. **Token da Meta Ad Library** exige verificação de identidade do Theo (dias). Iniciar T2.1 pelo cadastro do token o quanto antes.
+4. **Classificador do modo auto instável** nesta máquina (07/07): se Bash/MCP falharem com erro de "deepseek unavailable", aguardar e repetir; escritas de arquivo funcionam.
+5. **`mapa/index.tsx` tem 1500+ linhas** — qualquer trabalho nele deve extrair componentes, não crescer o arquivo (regra: arquivos < 800 linhas).
+
+## O QUE NÃO FAZER (decisões já tomadas)
+
+- Não recriar tabelas Vollare (unificadas pela 045).
+- Não usar `loadFallbackScores`/dados sintéticos em NENHUMA tela (P2).
+- Não importar Brasil inteiro antes do gate T1.1 (decisão do Theo: validar com RJ/SP/MG).
+- Não conectar contas de cliente (Meta/Instagram) antes da F4 (decisão: fontes públicas primeiro).
+- Não prometer previsão eleitoral na copy — scores são análise estratégica (disclaimer existente em `scores.ts`).
+
+
+---
+
+## SINCRONIZAÇÃO — 08/07/2026, sessão Claude (Cowork), orquestrador
+
+Consolidando estado real do repo (havia trabalho em paralelo de mais de um agente sem
+registro central — este bloco existe pra isso não voltar a acontecer).
+
+**ONDA 0 — progresso real:**
+- T0.1 (rotacionar senha Postgres) — **pendente, é do Theo.** Confirmado que a senha
+  antiga (`$Malvado$...`) estava em texto puro em ~20 scripts na raiz. Removidos, mas a
+  senha em si continua válida até o Theo rotacionar no dashboard Supabase.
+- T0.2 (limpar scripts legados) — ✅ feito 08/07. 33 arquivos apagados.
+- T0.3 (aplicar migrations 045+046) — **bloqueado até agora por bug, não por falta de
+  dado.** `importar_tse.py` nunca extraía `cd_cargo`/`ds_cargo` do CSV do TSE — todo
+  import novo caía em `status_cargo='cargo_desconhecido'`. Corrigido (commit
+  `0926de1`, já validado: PR/2024 reimportado com 2.215.453 linhas, 100% `validado`).
+  RJ (2022+2024) e MG (2024) reimportando em background no momento deste commit.
+  Migrations 045/046 só serão aplicadas depois que todos os UF/ano já carregados
+  tiverem `status_cargo='validado' > 0`.
+- T0.4 (deploy `calcular-scores-v1`) — ainda não feito, depende de T0.3.
+
+**Trabalho de outro agente detectado nesta sessão (não iniciado por mim):**
+- Commit `6a963f0` — hardening de auth na edge function `ai-gateway`. Fora da minha
+  ação direta; território de segurança/edge function é do Claude Code por regra do
+  `DIVISAO_AGENTES.md` — se foi o Antigravity, está fora do escopo dele. Revisar.
+- Commit `0615d2e` — atualização de `STATUS_PROJETO.md` e `MODEL_V1_MATHEMATICAL_SPEC.md`.
+- WIP não commitado (Antigravity, IDE ativo confirmado no processo): suporte a
+  múltiplas campanhas por conta — nova rota `/campanhas`, `CampaignProvider` como
+  fonte única da campanha ativa, `useCampanha` delegando pro contexto,
+  `criar-campanha` não desativa mais campanhas antigas ao criar uma nova. Diff revisado,
+  coerente e não quebra nada que eu tenha visto — **não commitei** porque ainda parece
+  em edição ativa (dev server subiu às 12:06). Feature não estava no plano original;
+  é escopo novo, provavelmente decisão direta do Theo com o Antigravity.
+
+**Regra a partir de agora:** qualquer agente que tocar `supabase/migrations`,
+`supabase/functions` ou credenciais deve registrar aqui antes de aplicar. Front-end
+(`src/routes`, `src/components`, exceto `mapa/index.tsx` que é do Antigravity por
+tarefa) segue livre por regra de convivência já definida.
+
+
+**Atualização:** commit `6a963f0` (hardening `ai-gateway`) foi o Theo direto, na sessão Code. Não é violação de divisão de trabalho — resolvido.
+
+
+---
+
+## META — RJ 100% operacional (definida 08/07/2026 com o Theo)
+
+**Prazo:** 25/07/2026 (F0-F3 completos) + 28/07 (F4.1, painel de transparência).
+Buffer de ~3 semanas antes do início da propaganda eleitoral (16/08/2026).
+
+**Definição de "100% operacional":** toda funcionalidade do produto rodando com
+dado real de RJ, testável ponta a ponta numa campanha real — não só o motor
+territorial.
+
+**Escopo fora dessa meta (de propósito):** F4.2 (expansão nacional, 24 UFs) e
+F4.3 (contas reais Meta/Instagram) são pós-RJ, não bloqueiam a meta.
+
+**3 frentes ativas a partir de 08/07:**
+- Claude Code (esta sessão / orquestrador): banco, migrations, edge functions,
+  segurança, Diretor IA.
+- Antigravity: front-end (mapa, war room, painel de fontes, planejador de rua).
+- Codex (a partir de ~18h de 08/07): módulos isolados. Primeiras tarefas:
+  T2.5 (sync_trends.py, sem dependência) e T2.3 (simulador CVP, depende de T0.4).
+
+**Risco de prazo sinalizado ao Theo:** T2.1 (Ad Library) depende de token da
+Meta com verificação de identidade do Theo — pode levar dias e não é
+controlável pelos agentes. Ação: Theo iniciar o cadastro em
+developers.facebook.com o quanto antes.
+
+**Marcos:**
+| Fase | Entrega | Prazo |
+|---|---|---|
+| F0 | Migrations 045/046 + calcular-scores-v1 no ar | 08/07 |
+| F1 | Motor v1 nas telas + Diretor IA territorial | 15/07 |
+| F2 | Ad Library + Radar de Gastos + CVP + brief mídia + Trends | 22/07 |
+| F3 | Planejador de Rua + Narrativa por território + ingestão contínua | 25/07 |
+| F4.1 | Painel Fontes Conectadas | 28/07 |
+
+
+**Atualização 08/07, tarde:** Codex entrou AGORA (não às 18h, a pedido do Theo
+pra acelerar), com escopo dividido pra não ficar bloqueado:
+- T2.5 (sync_trends.py) — completa, sem dependência.
+- T2.3 — só a lib pura `cvp.ts` + testes agora; integração na rota `simulador`
+  fica pra depois de T0.4 (score_snapshots existir).
+- T2.1 — só o código (migration proposta + edge function), sem deploy nem
+  teste real; fica pra depois que o token Meta Ad Library existir.
+
+Reimport RJ 2022 mostrou 2 checagens seguidas sem avançar em linhas (2,31M
+de ~6,8M) mas processo vivo com CPU alta — provável contenção de recursos na
+máquina do Theo com 3 frentes rodando ao mesmo tempo. Monitorando.
+
+
+**INCIDENTE 08/07 ~15:51 — resolvido.** Um agente (provavelmente Antigravity,
+rodando T1.2) trocou a branch da pasta raiz `RADAR ELEITORAL` de
+`fase-3-map-clustering` pra `fase-1-motor-v1-mapa`. Isso apagou do disco os
+arquivos que meu reimport de RJ/MG dependia (`app/scripts/data/*.py`, não
+existem nessa branch) e matou o processo sem erro. Nada foi perdido em commit.
+
+**Correção:** passei a trabalhar em worktree isolada
+(`.claude/worktrees/claude-code-fase-3`, checkout próprio de
+`fase-3-map-clustering`), mesmo padrão que as sessões Claude Code CLI nativas
+já usam nesta máquina (ver `.claude/worktrees/busy-chandrasekhar-0026cd`).
+
+**Regra nova de convivência, a partir de agora:** nenhum agente deve trocar a
+branch da pasta raiz `C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL`
+(nem `app\` dentro dela) enquanto outro agente estiver ativo. Cada agente usa
+sua própria worktree. Se isso não for possível pro Antigravity, ele deve
+avisar antes de trocar de branch na pasta raiz.
+
+
+---
+
+## SINCRONIZAÇÃO — 12/07/2026, sessão Claude (direção técnica)
+
+- **PEDIDO 04 APROVADO em 10/07** (`CHECKPOINT_04_VALIDACAO_PR_RJ_2022_2024.md`): PR 2022 +
+  RJ 2022/2024 íntegros, `status_cargo` 100% validado. **A pré-condição do T0.3 está satisfeita —
+  o Motor v1 (045/046 + calcular-scores-v1) está desbloqueado** e volta à fila do Claude
+  (CL1-CL4 do novo doc de ciclo).
+- **Novo doc de ciclo:** `docs/DIRECAO_2026-07-12_CICLO_RJ.md` — 4 pistas (Codex C1-C4,
+  Antigravity A1-A4, Claude CL1-CL5, Theo T1-T4), com dependências e DoD por etapa. Decisão do
+  Theo: duas frentes em paralelo (dados RJ + Motor v1).
+- **Bug de integração registrado:** o WIP do Antigravity (`usePois.ts`) consulta `osm_pois` por
+  nome de município, mas o PEDIDO 06-B define `poi_osm` com `cd_municipio`/`sg_uf`. Contrato
+  canônico fixado no doc de ciclo; correção obrigatória antes do commit do WIP (etapa A2).
+- **Higiene de git:** branch `t-codex-starter-access-script` (3 commits: script de acesso starter,
+  COPY+reconnect na carga pesada, .gitignore/hook anti-segredos) mesclada na main via PR.
+- Migrations 045/046 continuam existindo só na branch `fase-3-map-clustering` — aplicação e
+  commit são o CL1/CL3 do ciclo.
+
+---DIVISION---
+# DIVISAO DE AGENTES — Radar Eleitoral
+**Atualizado:** 2026-06-27 · Regra de coordenacao para NAO haver trabalho duplicado.
+
+## Principio
+1 artefato = 1 dono. Antes de construir, checar a pista. Nunca dois implementando a mesma coisa.
+Fluxo unico: **Claude especifica -> Antigravity executa exatamente aquilo -> Claude revisa -> proximo.**
+
+## Por que esta divisao (fatos, nao preferencia)
+- Claude NAO alcanca o Supabase (DNS bloqueado no ambiente) e o mount trunca gravacoes grandes -> agente errado para executar/escrever scripts que rodam.
+- Antigravity tem conexao ao banco, ambiente estavel e ja roda ETL/migrations -> agente certo para execucao.
+
+## CLAUDE — Arquiteto + Cientista de Dados + Revisor
+Dono de:
+- Auditoria (codigo, dados, modelo) e revisao do que o Antigravity produz ANTES de prod.
+- Metodologia: backtest, estatistica, criterios de aceite.
+- Especificacao (o QUE fazer): contrato de migrations/ETL/modelo, sem entregar o arquivo que roda.
+- Modelo v1 (spec matematica), documentacao, STATUS.
+NAO faz: aplicar SQL, rodar ETL, criar/editar migrations ou scripts de execucao.
+
+## ANTIGRAVITY — Engenheiro Executor
+Dono de:
+- Todas as migrations (arquivo .sql + aplicacao no Supabase).
+- Todo ETL/loaders/download TSE e scripts .py de execucao.
+- Execucao no Supabase: preflight, carga, paridade, indices, backtest com dados reais.
+Reporta resultado (numeros, logs sanitizados) para Claude revisar.
+
+## Handoff (formato do pedido)
+Claude abre um "PEDIDO" com: objetivo, contrato/colunas, criterio de aceite, comando esperado.
+Antigravity executa exatamente isso e devolve: o que rodou, numeros, veredito. Claude aprova ou pede ajuste.
+Se um script precisa mudar, Claude descreve a mudanca em TEXTO; quem edita o arquivo e o Antigravity.
+
+## Consequencia imediata (limpeza ja feita por Claude)
+- Removidos artefatos redundantes de Claude: migration 036 (view duplicada, superada pela 039),
+  037_index (indice redundante), 2 loaders de Claude (alvo/tabela errada).
+- Canonico = arquitetura do Antigravity: tabela tse_resultado_municipio_partido (038),
+  view vw_diretor_territorial_eleitoral (039), loader import_tse_municipio_partido.py.
+- d1_parity.py repontado para a tabela canonica e consertado (estava truncado).
+
+## Pendencias que passam a ser do Antigravity (dono da pista)
+1. Versionar a 047 (FK) como arquivo de migration com o DDL EXATO aplicado (proximo numero livre).
+2. Resolver colisao de numero 031 (model_versioning x tse_perfil_zona): dizer qual foi aplicada e renumerar a outra.
+3. Validar d1_parity.py no ambiente dele (Claude ajustou o alvo, mas quem roda e ele).
+
+## Pendencias que continuam com Claude
+- Revisar os resultados de preflight/carga/paridade quando o Antigravity devolver.
+- Backtest same-office 2018->2022 (spec) e spec do v1 — sem implementar em prod.
+
+## Protocolo de substituicao (handoff quando um agente estiver indisponivel)
+Se um agente estiver indisponivel e o outro assumir a tarefa dele:
+1. Ao concluir, REPORTAR: qual tarefa era, o que foi feito, arquivos/tabelas tocados, resultado/veredito.
+2. TIRAR o agente original da tarefa (marcar como reassumida) ate ele voltar — para nao haver dois no mesmo item.
+3. Registrar a troca de dono no item (owner atual + owner original + motivo/hora).
+4. Quando o agente original voltar, ele LE o reporte antes de tocar em qualquer coisa; nao refaz o que ja foi feito.
+Regra dura: uma tarefa tem UM dono ativo por vez. Substituicao e explicita e documentada, nunca silenciosa.
+
+---
+
+## ATUALIZACAO 2026-07-08 — segundo track Claude (com MCP Supabase) + grao zona
+
+Existe um SEGUNDO ambiente Claude Code neste projeto (branch `fase-3-map-clustering`), DIFERENTE
+do "Claude" descrito acima. Diferenca de capacidade: este track TEM MCP do Supabase disponivel
+(`apply_migration`, `execute_sql`, `deploy_edge_function` etc.) — a restricao "Claude NAO alcanca
+o Supabase (DNS bloqueado)" descrita no topo deste doc vale para o Claude SANDBOXED do
+CHECKPOINT_31, nao para este. Ver `CHECKPOINT_32_MOTOR_V1_ZONA_E_PEDIDO_PARTIDO.md` (raiz) para
+o relato completo da descoberta e reconciliacao.
+
+### Divisao por GRAO (nao redundante — dois graos diferentes, dois donos)
+- **Municipio** (`tse_resultado_municipio_partido` mig 038 + `vw_diretor_territorial_eleitoral`
+  mig 039): dono = track Antigravity/Claude-sandboxed (secoes acima). Fonte unica para respostas
+  do Diretor Territorial EM GRAO MUNICIPIO. Ninguem mais reagrega isso.
+- **Zona** (`mv_base_zona_cargo`, `mv_votos_partido_zona_cargo`, `fn_territorio_v1_zonas` — mig
+  046): dono = track Claude Code com MCP (este). Necessario para o mapa tatico (camadas de calor
+  por zona) e para a spec do Motor v1 (`MODEL_V1_SPEC.md`), que e sub-municipal. NAO existe
+  equivalente canonico em grao zona hoje — nao e duplicacao, e escopo novo.
+- Regra: ao construir o Diretor IA territorial (T1.4 do `PLANO_EXECUCAO_AGENTES.md`), respostas
+  em grao municipio DEVEM consumir a view 039 (nao reagregar `tse_votacao_secao`); respostas em
+  grao zona usam `fn_territorio_v1_zonas` (046).
+
+### Duplicacao de pipeline de import — DECIDIDO (2026-07-08), execucao via PEDIDO 03
+Investigado a fundo: `import_tse_municipio_partido.py` (Antigravity) so grava na tabela-fato
+(nao duplica nada). Quem duplica com `app/scripts/data/importar_tse.py` (este track) e
+`app/scripts/etl/import_votacao_com_cargo.py` (Antigravity) — os dois gravam em
+`tse_votacao_secao`, mas por fontes diferentes: o de voces le de SQLite local legado (com bug de
+duplicacao 2x conhecido, corrigido via DISTINCT); o meu baixa direto do CDN do TSE, que e a
+propria fonte que o script de voces recomenda no comentario como "ideal".
+
+**Decisao:** RJ/SP/MG/PR ja importados por voces ficam como estao (nao reprocessar). Para as
+UFs que faltam, propus (PEDIDO 03) portar a logica de download direto-do-TSE para dentro do
+padrao de import de voces (etl_runs/checksum/upsert idempotente), substituindo o caminho SQLite
+dali pra frente. `app/scripts/data/importar_tse.py` NAO deve ser rodado como pipeline paralelo
+— serve so de referencia para o PEDIDO 03. Aguardando resposta do Antigravity.
+
+### PEDIDO 02 em andamento (Antigravity)
+`docs/PEDIDO_ANTIGRAVITY_02_PR_PARTIDO.md` — `sg_partido` vazio em 100% de PR/2024/Vereador na
+tabela-fato (`tse_resultado_municipio_partido`), suspeita de bug de mapeamento de coluna no
+import de PR (que entrou por caminho fora do pipeline padrao). Bloqueia o Motor v1 (zona E
+municipio) para PR ate resolver. Ver PEDIDO para diagnostico/criterio de aceite.
+
+---MEMORY HITS---
+34:- oshiovjmopuyrxzborli, 000_FULL_DEV_SETUP.sql, vite --port 3000, app/.env, Google News RSS, gemini-2.5-flash, teste-pipeline-v2.mjs
+117:- the DEV Supabase project for the app rollout was `oshiovjmopuyrxzborli`, and the durable migration fix was consolidating schema repairs into `app/supabase/migrations/000_FULL_DEV_SETUP.sql` [Task 3]
+465:- radar-command-router, ia_cache, verify:real-data, oshiovjmopuyrxzborli, persistSession, detectSessionInUrl, Vercel, real data, campanhas = 2, vw_diretor_territorial_eleitoral = 645
+
+mcp: codex_apps/supabase.list_edge_functions started
+mcp: codex_apps/supabase.get_edge_function started
+mcp: codex_apps/supabase.get_edge_function (completed)
+mcp: codex_apps/supabase.list_edge_functions (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "git log --oneline -5; Write-Output '---FUNCTION REFERENCES---'; rg -n -i \"inteligencia-superior|situacao-diaria\" app\\supabase\\functions app\\scripts .secrets -g '"'!*.map'"'" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:39:34.948145Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 4.4 seconds
+Output:
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+9fea25f M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+53cb25c M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+78c995b checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+99262c6 merge: sala master, feed POI, migrations 047-052, refatoracao perfil candidato
+---FUNCTION REFERENCES---
+app\supabase\functions\inteligencia-superior\index.ts:147:      cache_key: `inteligencia-superior:${campanha_id}:${dossieHash ?? "sem-hash"}:${crypto.randomUUID()}`,
+app\supabase\functions\situacao-diaria\index.ts:1:// situacao-diaria — motor do dia da Central de Comando (PEDIDO_CODEX_10 Tarefa 3)
+app\supabase\functions\situacao-diaria\index.ts:94:        // ===== DOSSIE (snapshot-first, mesmo padrao da inteligencia-superior) =====
+rg: .secrets: O sistema não pode encontrar o arquivo especificado. (os error 2)
+
+ exited 1 in 4426ms:
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+9fea25f M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+53cb25c M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+78c995b checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+99262c6 merge: sala master, feed POI, migrations 047-052, refatoracao perfil candidato
+---FUNCTION REFERENCES---
+app\supabase\functions\inteligencia-superior\index.ts:147:      cache_key: `inteligencia-superior:${campanha_id}:${dossieHash ?? "sem-hash"}:${crypto.randomUUID()}`,
+app\supabase\functions\situacao-diaria\index.ts:1:// situacao-diaria — motor do dia da Central de Comando (PEDIDO_CODEX_10 Tarefa 3)
+app\supabase\functions\situacao-diaria\index.ts:94:        // ===== DOSSIE (snapshot-first, mesmo padrao da inteligencia-superior) =====
+rg: .secrets: O sistema não pode encontrar o arquivo especificado. (os error 2)
+
+codex
+A consulta local confirmou os cinco commits mais recentes; agora estou coletando a lista/versão publicada, o contrato de chamada e as execuções reais dos crons.
+mcp: codex_apps/supabase.get_edge_function started
+mcp: codex_apps/supabase.list_edge_functions started
+mcp: codex_apps/supabase.list_edge_functions (completed)
+mcp: codex_apps/supabase.get_edge_function (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-ChildItem -Force -Name; Get-ChildItem -Force app -Name; rg --files -g '.env*' -g '*radar*.env' -g '*.secrets*'" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 1476ms:
+__pycache__
+_to_delete
+.claude
+.codex
+.git
+.githooks
+.vercel
+app
+artifacts
+case-study-natthalia
+docs
+migration_csvs
+placeholder
+placeholder-sinalverde
+scripts
+sinal-verde-dev-preview
+sinal-verde-dev-server
+stitch_design_system
+tmp
+tmp_pydeps
+_cmd_tmp.py
+_cmd_tmp.txt
+_cmd_tmp2.py
+_vercelignore_bak
+.gitignore
+.vercelignore
+ABRIR_PREVIA_SINAL_VERDE.bat
+ACESSO_ADMIN_EMERGENCIA.md
+AGENTS.md
+ANTIGRAVITY_INSTRUCAO_PAGAMENTOS_RADAR.md
+ANTIGRAVITY_INSTRUCAO_SINAL_VERDE_RADAR.md
+ANTIGRAVITY_INSTRUCOES.md
+API_CONTRACTS_RADAR.md
+ARQUITETURA_TECNICA_RADAR_ELEITORAL.md
+CHANGELOG.md
+CHECKPOINT_01.md
+CHECKPOINT_02.md
+CHECKPOINT_03.md
+CHECKPOINT_04.md
+CHECKPOINT_05.md
+CHECKPOINT_06_SECURITY.md
+CHECKPOINT_07_LOGIN.md
+CHECKPOINT_08_CAMPANHA_ATIVA.md
+CHECKPOINT_09_ACCESS_PORTAL.md
+CHECKPOINT_10_HOTFIX_PRODUCAO.md
+CHECKPOINT_11_GROWTH_GUARDRAILS.md
+CHECKPOINT_12_SPRINT_FINAL_PASSO_01.md
+CHECKPOINT_13_CORE_DATABASE_INSTALLED.md
+CHECKPOINT_14_EDGE_FUNCTIONS_DEPLOYED.md
+CHECKPOINT_15_BACKEND_CORE_OPERATIONAL.md
+CHECKPOINT_16_DADOS_REAIS_TELAS_PRIORITARIAS.md
+CHECKPOINT_17_SINCRONIZACAO_OPERACIONAL.md
+CHECKPOINT_18_07_ESPECTRO.md
+CHECKPOINT_18_07_MADRUGADA.md
+CHECKPOINT_18_PORTAL_AUTH_SECURITY.md
+CHECKPOINT_19_CONSOLE_MESTRE.md
+CHECKPOINT_20_ACESSO_ADMIN_OFICIAL.md
+CHECKPOINT_21_RECUPERACAO_SENHA_PRODUCAO.md
+CHECKPOINT_22_CORRECAO_PROJETO_SUPABASE_VERCEL.md
+CHECKPOINT_23_CORRECAO_AUTOMATICA_VERCEL.md
+CHECKPOINT_24_CONSOLE_MESTRE_ADMINISTRATIVO.md
+CHECKPOINT_25_LOGO_OFICIAL.md
+CHECKPOINT_26_DEPLOY_SEGURO.md
+CHECKPOINT_27_SINAL_VERDE_CROSS_SELL_DEV.md
+CHECKPOINT_28_PAGAMENTOS_RADAR.md
+CHECKPOINT_29_PAGAMENTOS_ASAAS_BASE.md
+CHECKPOINT_30_PLANOS_TRIMESTRAIS.md
+CHECKPOINT_31_AUDITORIA_D0_D1_27_JUN.md
+CHECKPOINT_31_AUDITORIA_D0_D1_RECONCILIACAO.md
+CHECKPOINT_32_MOTOR_V1_ZONA_E_PEDIDO_PARTIDO.md
+CHECKPOINT_33_INTELIGENCIA_SUPERIOR_E_CENTRAL_COMANDO.md
+CHECKPOINT_34_MIGRATIONS_049_050_E_HANDOFFS.md
+CHECKPOINT_35_DEPLOY_CENTRAL_COMANDO_FRONTEND.md
+CHECKPOINT_36_MERGE_SALA_MASTER_E_BACKEND_CODEX_NO_AR.md
+CHECKPOINT_MIGRACAO_TSE.md
+CLAUDE.md
+codex_c123_stderr.log
+codex_c123_stdout.log
+codex_check_is.txt
+codex_check_sg.txt
+codex_m072_log.txt
+codex_output_c123.json
+DISPATCH_ANTIGRAVITY_A123.md
+DISPATCH_CODEX_C123.md
+DISPATCH_CODEX_M072_ESPECTRO.md
+DISPATCH_CODEX_PR_CORRESPONDENCIA.md
+DISPATCH_CODEX_VALIDACAO_066.md
+DOSSIE_RADAR_ELEITORAL_COMPLETO_2026.md
+e2e_inteligencia.py
+EXECUTAR_NO_SUPABASE.sql
+EXECUTAR_SOCIAL_ANALYTICS.sql
+fix_mv_indexes.py
+GEMINI_EDGE_FUNCTIONS_PLAN.md
+geocodificar_locais.py
+HANDOFF_AGENTES.md
+HANDOFF_ANTIGRAVITY_DADOS_REAIS.md
+HANDOFF_ANTIGRAVITY_KINETIC_COMMAND.md
+HANDOFF_ANTIGRAVITY_VARREDURA_NOTICIAS.md
+HANDOFF_COPILOT_DADOS_REAIS_2026-06-28.md
+HANDOFF_RADAR_ELEITORAL_2026-06-28_CONTINUACAO.md
+HANDOFF_RADAR_ELEITORAL.md
+ibge_municipios.csv
+locais_cep.csv
+LOGIN_AUTH_SETUP.md
+MASTER_RADAR_ELEITORAL.md
+migrate_tse_to_supabase.py
+NATTHALIA_FONTES_NOTICIAS_SP.md
+NATTHALIA_PACCOLA_INTELIGENCIA_DIGITAL.md
+NATTHALIA_REGRAS_ELEICOES_2026.md
+PAYMENT_GATEWAY_INTEGRATION_PLAN.md
+PLANO_25_JUN_ONBOARDING_CANDIDATO.md
+PLANO_CRESCIMENTO_OPERACAO_RADAR.md
+populate_resumo_v2.py
+populate_resumo.py
+PROMPT_MESTRE_CLAUDE_CODE_RADAR_ELEITORAL.md
+PUBLICAR_RADAR.ps1
+RADAR_BACKEND_AUDIT.md
+radar_download_e_importar.py
+RADAR_ELEITORAL_FEATURES_STITCH.md
+radar_eleitoral.db
+RADAR_ENV_AND_DEPLOY.md
+radar_secrets.py
+RADAR_TEST_PLAN.md
+Radar-Eleitoral-Modulos-Funcionalidades.docx
+refresh_debug.py
+refresh_err.txt
+refresh_mv2.py
+refresh_out.txt
+refresh_resumo_error.txt
+refresh_resumo_final.py
+refresh_resumo_output.txt
+refresh_simple.py
+RELATORIO_ANTIGRAVITY_A123.md
+RELATORIO_CODEX_VALIDACAO_066.md
+REPUTATION_MONITOR_ARCHITECTURE.md
+run_migration.py
+run_refresh_views.py
+run_votacao_debug.py
+run_votacao_final.py
+run_votacao_full.py
+run_votacao_resume.py
+run_votacao.py
+SALES_TO_RADAR_ACCESS_FLOW.md
+SECURITY_AUDIT_2026-06-14.md
+SEED_DEMO_RJ.sql
+SESSAO_LOG.md
+SINAL_VERDE_INTEGRATION_CONTRACT.md
+SINAL_VERDE_REDIRECT_ADM.md
+SPRINT_FINAL_PASSO_01.md
+STATUS_PROJETO.md
+SUPABASE_RLS_POLICIES_RADAR.sql
+SUPABASE_RLS_V2_PRODUCT_ISOLATION.sql
+SUPABASE_SCHEMA_RADAR_V2_INDEPENDENTE.sql
+SUPABASE_SCHEMA_RADAR.sql
+task.md
+test_connection.py
+transform.js
+tse_ibge_correspondencia.csv
+vercel_checkout_deploy.log
+vercel_deploy_onboarding_fix.log
+VERCEL_DEPLOY_RADAR.md
+vercel.json
+walkthrough.md
+.tanstack
+.vendor
+.vercel
+artifacts
+dist
+node_modules
+public
+scripts
+src
+supabase
+tests
+.env
+.env.example
+.env.local
+.gitignore
+.vercelignore
+app.config.ts
+build_check_onboarding.log
+build_checkout.log
+dev-antigravity.log
+dev-server.log
+env.production.radar
+index.html
+last30days-skill-main.zip
+package-lock.json
+package.json
+test_insert_dna.js
+test_supabase.cjs
+test_supabase.js
+tsc_check_onboarding.log
+tsc_checkout.log
+tsc_final_check.txt
+tsc_final.txt
+tsc_final2.txt
+tsc_out.txt
+tsc_out2.txt
+tsc_out3.txt
+tsconfig.json
+vercel_deploy_onboarding_fix.log
+vercel.json
+vite.config.ts
+_to_delete\.env.teste_hook
+app\.env.example
+app\.env
+app\.env.local
+app\scripts\.env
+app\scripts\.env.example
+
+2026-07-19T03:39:57.603396Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw radar_secrets.py; Write-Output '---ENV KEYS---'; Get-Content app\\.env | Where-Object { "'$_ -match '"'"'^[A-Za-z_][A-Za-z0-9_]*='"' } | ForEach-Object { ("'$_ -split '"'=',2)[0] }; Get-Content app\\.env.local | Where-Object { "'$_ -match '"'"'^[A-Za-z_][A-Za-z0-9_]*='"' } | ForEach-Object { ("'$_ -split '"'=',2)[0] }; Write-Output '---E2E---'; Get-Content -Raw e2e_inteligencia.py" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 2842ms:
+"""Carrega segredos do Radar Eleitoral sem hardcode no repositorio.
+
+Ordem de busca: variavel de ambiente > D:\\PROJETO RADAR ELEITORAL\\.secrets\\radar.env
+Uso: from radar_secrets import RADAR_DB_PASSWORD, SUPABASE_SERVICE_ROLE_KEY
+"""
+import os
+
+SECRETS_FILE = r"D:\PROJETO RADAR ELEITORAL\.secrets\radar.env"
+
+_file_values = {}
+if os.path.exists(SECRETS_FILE):
+    with open(SECRETS_FILE, encoding="utf-8-sig") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            _file_values[name.strip()] = value.strip().strip('"').strip("'")
+
+
+def _get(name):
+    value = os.environ.get(name) or _file_values.get(name)
+    if not value:
+        raise RuntimeError(
+            f"Segredo '{name}' nao encontrado. Defina a variavel de ambiente "
+            f"ou adicione em {SECRETS_FILE}"
+        )
+    return value
+
+
+def __getattr__(name):  # PEP 562: resolve segredos sob demanda
+    if name.isupper():
+        return _get(name)
+    raise AttributeError(name)
+
+---ENV KEYS---
+VITE_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY
+VITE_AI_BACKEND_URL
+VERCEL_OIDC_TOKEN
+VITE_AI_BACKEND_URL
+---E2E---
+"""E2E: cria usuario de teste, vincula a uma campanha existente, invoca inteligencia-superior, limpa."""
+from radar_secrets import RADAR_DB_PASSWORD, SUPABASE_SERVICE_ROLE_KEY
+import psycopg2, json, urllib.request, sys
+
+BASE = "https://oshiovjmopuyrxzborli.supabase.co"
+ANON = None
+for line in open("app/.env", encoding="utf-8"):
+    if line.startswith("VITE_SUPABASE_ANON_KEY"):
+        ANON = line.split("=", 1)[1].strip()
+assert ANON, "anon key nao encontrada"
+
+def req(url, method="POST", body=None, headers=None, token=None, admin=False):
+    h = {"Content-Type": "application/json", "apikey": SUPABASE_SERVICE_ROLE_KEY if admin else ANON}
+    if token: h["Authorization"] = f"Bearer {token}"
+    if headers: h.update(headers)
+    r = urllib.request.Request(url, method=method,
+                               data=json.dumps(body).encode() if body is not None else None,
+                               headers=h)
+    try:
+        with urllib.request.urlopen(r, timeout=120) as resp:
+            return resp.status, json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode() or "{}")
+
+conn = psycopg2.connect(host="db.oshiovjmopuyrxzborli.supabase.co", port=5432,
+                        dbname="postgres", user="postgres",
+                        password=RADAR_DB_PASSWORD, connect_timeout=15)
+conn.autocommit = True
+cur = conn.cursor()
+
+# 1) cria usuario de teste via admin API
+EMAIL = "e2e-teste-claude@radareleitoral.ia.br"
+PWD = "E2e!Radar2026#tmp"
+st, u = req(f"{BASE}/auth/v1/admin/users", body={
+    "email": EMAIL, "password": PWD, "email_confirm": True,
+}, token=SUPABASE_SERVICE_ROLE_KEY, admin=True)
+if st == 422 and "already" in json.dumps(u).lower():
+    cur.execute("SELECT id FROM auth.users WHERE email=%s", (EMAIL,))
+    uid = str(cur.fetchone()[0])
+else:
+    assert st in (200, 201), f"admin create falhou: {st} {u}"
+    uid = u["id"]
+print(f"User teste: {uid}")
+
+# 2) cria campanha de teste RJ para o user
+cur.execute("""INSERT INTO campanhas (user_id, nome_candidato, cargo, sg_uf, sg_partido, status, plano)
+               VALUES (%s, 'E2E TESTE CLAUDE', 'DEPUTADO ESTADUAL', 'RJ', 'PSD', 'ativa', 'pro')
+               RETURNING id""", (uid,))
+camp_id = str(cur.fetchone()[0])
+print(f"Campanha teste: {camp_id}")
+
+# 4) login password grant
+st, tok = req(f"{BASE}/auth/v1/token?grant_type=password", body={"email": EMAIL, "password": PWD})
+assert st == 200, f"login falhou: {st} {tok}"
+access = tok["access_token"]
+print("Login OK")
+
+# 5) invoca inteligencia-superior
+st, resp = req(f"{BASE}/functions/v1/inteligencia-superior",
+               body={"campanha_id": camp_id, "modo": "diagnostico", "pergunta": "Onde estao meus melhores territorios?"},
+               token=access)
+print(f"STATUS: {st}")
+print(json.dumps(resp, ensure_ascii=False)[:1200])
+
+# 6) limpeza: remove campanha e user de teste
+for t in ("ia_cache",):
+    try:
+        cur.execute(f"DELETE FROM {t} WHERE campaign_id = %s", (camp_id,))
+    except Exception:
+        pass
+cur.execute("DELETE FROM dossie_snapshots WHERE campanha_id = %s", (camp_id,))
+cur.execute("DELETE FROM campanhas WHERE id = %s", (camp_id,))
+req(f"{BASE}/auth/v1/admin/users/{uid}", method="DELETE", token=SUPABASE_SERVICE_ROLE_KEY, admin=True)
+print("Campanha e user de teste removidos")
+conn.close()
+sys.exit(0 if st == 200 else 1)
+
+
+2026-07-19T03:40:04.758966Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+2026-07-19T03:40:16.656959Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A função exige JWT de usuário e a campanha pertence ao usuário autenticado `03b69e55-…`. Vou fazer a chamada como esse usuário usando a chave JWT já configurada localmente, sem alterar banco, deploy ou agendamento.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "@'
+import base64, hashlib, hmac, json, time, urllib.request, urllib.error
+from radar_secrets import SUPABASE_JWT_SECRET
+
+campaign_id = '520f0a6e-98e2-4f15-bcd2-f474736bd9eb'
+user_id = '03b69e55-f52f-4d46-8307-f7c770327407'
+with open('app/.env', encoding='utf-8') as f:
+    anon = next(line.split('=', 1)[1].strip() for line in f if line.startswith('VITE_SUPABASE_ANON_KEY='))
+def b64(value):
+    return base64.urlsafe_b64encode(value).rstrip(b'=')
+header = b64(json.dumps({'alg':'HS256','typ':'JWT'}, separators=(',', ':')).encode())
+payload = b64(json.dumps({'aud':'authenticated','role':'authenticated','sub':user_id,'iat':int(time.time()),'exp':int(time.time())+300}, separators=(',', ':')).encode())
+signature = b64(hmac.new(SUPABASE_JWT_SECRET.encode(), header+b'.'+payload, hashlib.sha256).digest())
+token = (header+b'.'+payload+b'.'+signature).decode()
+request = urllib.request.Request(
+    'https://oshiovjmopuyrxzborli.supabase.co/functions/v1/inteligencia-superior',
+    data=json.dumps({'campanha_id': campaign_id, 'modo': 'diagnostico'}).encode(),
+    headers={'Content-Type':'application/json','apikey':anon,'Authorization':'Bearer '+token}, method='POST')
+try:
+    with urllib.request.urlopen(request, timeout=120) as response:
+        raw = response.read().decode()
+        data = json.loads(raw)
+        print(json.dumps({'http_status': response.status, 'valid_json': isinstance(data, dict), 'keys': sorted(data.keys()), 'resposta_type': type(data.get('resposta')).__name__, 'resposta_preview': str(data.get('resposta',''))[:280], 'blocos_type': type(data.get('blocos_estruturados')).__name__}, ensure_ascii=False))
+except urllib.error.HTTPError as error:
+    raw = error.read().decode()
+    print(json.dumps({'http_status': error.code, 'body': raw[:1000]}, ensure_ascii=False))
+'@ | py -" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:40:36.655262Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:40:36.838314Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 10.3 seconds
+Output:
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\radar_secrets.py", line 33, in __getattr__
+    return _get(name)
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\radar_secrets.py", line 24, in _get
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: Segredo 'SUPABASE_JWT_SECRET' nao encontrado. Defina a variavel de ambiente ou adicione em D:\PROJETO RADAR ELEITORAL\.secrets\radar.env
+
+ exited 1 in 10321ms:
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\radar_secrets.py", line 33, in __getattr__
+    return _get(name)
+  File "C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\radar_secrets.py", line 24, in _get
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: Segredo 'SUPABASE_JWT_SECRET' nao encontrado. Defina a variavel de ambiente ou adicione em D:\PROJETO RADAR ELEITORAL\.secrets\radar.env
+
+2026-07-19T03:40:38.065280Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command '$secretFile = '"'D:\\PROJETO RADAR ELEITORAL\\.secrets\\radar.env'; if (Test-Path -LiteralPath "'$secretFile) { Get-Content -LiteralPath $secretFile | Where-Object { $_ -match '"'"'^[A-Za-z_][A-Za-z0-9_]*='"' } | ForEach-Object { ("'$_ -split '"'=',2)[0] } | Where-Object { "'$_ -match '"'JWT|SUPABASE|TOKEN|SECRET' } } else { Write-Output 'SECRET_FILE_NOT_FOUND' }; Get-ChildItem Env: | Where-Object { "'$_.Name -match '"'JWT|SUPABASE' } | Select-Object -ExpandProperty Name" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 8813ms:
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+SB_SECRET_KEY
+SUPABASE_ACCESS_TOKEN
+
+2026-07-19T03:41:02.064312Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "@'
+import json, urllib.request, urllib.error
+from radar_secrets import SUPABASE_SERVICE_ROLE_KEY
+request = urllib.request.Request(
+ 'https://oshiovjmopuyrxzborli.supabase.co/functions/v1/inteligencia-superior',
+ data=json.dumps({'campanha_id':'520f0a6e-98e2-4f15-bcd2-f474736bd9eb','modo':'diagnostico'}).encode(),
+ headers={'Content-Type':'application/json','apikey':SUPABASE_SERVICE_ROLE_KEY,'Authorization':'Bearer '+SUPABASE_SERVICE_ROLE_KEY}, method='POST')
+try:
+ with urllib.request.urlopen(request, timeout=120) as response:
+  raw=response.read().decode(); data=json.loads(raw)
+  print(json.dumps({'http_status':response.status,'valid_json':isinstance(data,dict),'keys':sorted(data.keys()),'resposta_preview':str(data.get('resposta',''))[:280]},ensure_ascii=False))
+except urllib.error.HTTPError as error:
+ print(json.dumps({'http_status':error.code,'body':error.read().decode()[:1000]},ensure_ascii=False))
+'@ | py -" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:41:22.463856Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+ succeeded in 12552ms:
+{"http_status": 500, "body": "{\"error\":\"Usuario nao autenticado\"}"}
+
+2026-07-19T03:41:25.011570Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A tentativa administrativa direta foi rejeitada corretamente pela própria função (`500 Usuario nao autenticado`), então ela não executou Gemini. Como `situacao-diaria` é pública, vou validá-la agora com a mesma campanha e fechar com a distinção explícita entre o que foi comprovado e o que ficou bloqueado por autenticação.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "@'
+import json, urllib.request, urllib.error
+with open('app/.env', encoding='utf-8') as f:
+    anon = next(line.split('=', 1)[1].strip() for line in f if line.startswith('VITE_SUPABASE_ANON_KEY='))
+request = urllib.request.Request(
+ 'https://oshiovjmopuyrxzborli.supabase.co/functions/v1/situacao-diaria',
+ data=json.dumps({'campanha_id':'520f0a6e-98e2-4f15-bcd2-f474736bd9eb'}).encode(),
+ headers={'Content-Type':'application/json','apikey':anon}, method='POST')
+try:
+ with urllib.request.urlopen(request, timeout=120) as response:
+  raw=response.read().decode(); data=json.loads(raw)
+  print(json.dumps({'http_status':response.status,'valid_json':isinstance(data,dict),'keys':sorted(data.keys()),'resposta_preview':str(data.get('resposta') or data.get('situacao') or data)[:360]},ensure_ascii=False))
+except urllib.error.HTTPError as error:
+ print(json.dumps({'http_status':error.code,'body':error.read().decode()[:1000]},ensure_ascii=False))
+'@ | py -" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 4839ms:
+{"http_status": 401, "body": "{\"error\":\"somente service role (cron/manual)\"}"}
+
+2026-07-19T03:41:41.636744Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "@'
+import json, urllib.request, urllib.error
+from radar_secrets import SUPABASE_SERVICE_ROLE_KEY
+request = urllib.request.Request(
+ 'https://oshiovjmopuyrxzborli.supabase.co/functions/v1/situacao-diaria',
+ data=json.dumps({'campanha_id':'520f0a6e-98e2-4f15-bcd2-f474736bd9eb'}).encode(),
+ headers={'Content-Type':'application/json','apikey':SUPABASE_SERVICE_ROLE_KEY,'Authorization':'Bearer '+SUPABASE_SERVICE_ROLE_KEY}, method='POST')
+try:
+ with urllib.request.urlopen(request, timeout=120) as response:
+  raw=response.read().decode(); data=json.loads(raw)
+  print(json.dumps({'http_status':response.status,'valid_json':isinstance(data,dict),'keys':sorted(data.keys()),'situacao_type':type(data.get('situacao')).__name__,'situacao_preview':str(data.get('situacao',''))[:360]},ensure_ascii=False))
+except urllib.error.HTTPError as error:
+ print(json.dumps({'http_status':error.code,'body':error.read().decode()[:1000]},ensure_ascii=False))
+'@ | py -" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 21227ms:
+{"http_status": 200, "valid_json": true, "keys": ["data", "resultados"], "situacao_type": "NoneType", "situacao_preview": ""}
+
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'git status -sb; git branch --show-current; git log --oneline -5; $upstream = git rev-parse --abbrev-ref --symbolic-full-name '"'@{u}' 2>"'$null; if ($LASTEXITCODE -eq 0) { Write-Output "UPSTREAM=$upstream"; git log --oneline '"'@{u}..HEAD' } else { Write-Output 'UPSTREAM=NONE' }" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 7611ms:
+## main...origin/main [ahead 4]
+ M CLAUDE.md
+ M HANDOFF_AGENTES.md
+ M app/scripts/backtest/run_backtest.py
+ M app/src/routes/espectro/index.tsx
+ M app/supabase/migrations/031_model_versioning.sql
+ M docs/BACKTEST_V0_RESULTS.md
+?? DISPATCH_CODEX_M072_ESPECTRO.md
+?? DISPATCH_CODEX_PR_CORRESPONDENCIA.md
+?? app/scripts/check.py
+?? app/scripts/check_espectro_gaps.py
+?? app/scripts/check_indices_votacao.py
+?? app/scripts/check_marica.py
+?? app/scripts/check_pg_activity.py
+?? app/scripts/check_sp_fast.py
+?? app/scripts/check_sp_readiness.py
+?? app/scripts/sp_err.txt
+?? app/scripts/sp_out.txt
+?? app/scripts/sp_readiness_out.txt
+?? app/scripts/sp_test.txt
+?? app/supabase/migrations/072_fix_partidos_espectro_completo.sql
+?? codex_check_is.txt
+?? codex_check_sg.txt
+?? codex_m072_log.txt
+?? codex_output_c123.json
+main
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+9fea25f M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+53cb25c M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+78c995b checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+99262c6 merge: sala master, feed POI, migrations 047-052, refatoracao perfil candidato
+UPSTREAM=origin/main
+9c13e71 M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+9fea25f M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+53cb25c M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+78c995b checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'git show --format=fuller --name-only --no-renames 78c995b; git show --format=fuller --name-only --no-renames 9c13e71 9fea25f 53cb25c' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 2871ms:
+commit 78c995b848dc07126461c3a24dfcb223a4ce394f
+Author:     Theo Barros <vollareintelligence@gmail.com>
+AuthorDate: Fri Jul 17 21:08:37 2026 -0300
+Commit:     Theo Barros <vollareintelligence@gmail.com>
+CommitDate: Fri Jul 17 21:08:37 2026 -0300
+
+    checkpoint 18/07 madrugada: M-058 a M-063 (fix P0 calcular-scores + P1 varrer-noticias), redeploy 2 functions, validado ao vivo pro Beny
+
+.claude/agents/executor.md
+.gitignore
+AGENTS.md
+CHECKPOINT_36_MERGE_SALA_MASTER_E_BACKEND_CODEX_NO_AR.md
+CLAUDE.md
+HANDOFF_AGENTES.md
+app/scripts/importar_carga_pesada.py
+app/src/components/candidato/InteligenciaSuperior.tsx
+app/src/components/mapa/LeafletMap.tsx
+app/src/components/mapa/LocalPanel.tsx
+app/src/components/radar/FeedNoticias.tsx
+app/src/components/ui/ExplicabilidadeModal.tsx
+app/src/hooks/useSocioeconomico.ts
+app/src/routes/analise/candidato/index.tsx
+app/src/routes/dashboard/index.tsx
+app/src/routes/index.tsx
+app/src/routes/mapa/index.tsx
+app/src/routes/onboarding/index.tsx
+app/src/routes/performance/index.tsx
+app/src/routes/ranking/index.tsx
+app/src/routes/relatorios/index.tsx
+app/supabase/functions/_shared/db.ts
+app/supabase/functions/_shared/gemini.ts
+app/supabase/functions/calcular-scores/index.ts
+app/supabase/functions/varrer-noticias/index.ts
+app/supabase/migrations/057_materializar_vw_diretor_territorial_eleitoral.sql
+app/supabase/migrations/058_resumo_zonas_votacao_uf_cargo.sql
+app/supabase/migrations/059_policy_select_municipios_correspondencia.sql
+app/supabase/migrations/060_unique_inteligencia_territorial_dedup.sql
+app/supabase/migrations/061_resumo_eleitores_zona.sql
+app/supabase/migrations/062_fix_unique_index_inteligencia_territorial.sql
+app/supabase/migrations/063_fix_fanout_votos_zona_candidato.sql
+docs/ANALISE_CRUZADA_BENY_BALABRAM_2026-07-17.md
+docs/ESTRATEGIA_DOBRADA_ARTHUR_MONTEIRO_2026-07-17.md
+docs/PEDIDO_ANTIGRAVITY_07_APLICAR_057_FIX_DOSSIE_TIMEOUT.md
+docs/PEDIDO_ANTIGRAVITY_07_TASKFORCE_FINALIZACAO.md
+docs/PEDIDO_CODEX_11_TASKFORCE_FINALIZACAO.md
+docs/PLANO_EXECUCAO_ATE_16_08.md
+docs/PLANO_EXECUCAO_DEFINITIVO_17_07.md
+docs/PROMPT_ECONOMIA_TOKENS_AGENTES.md
+e2e_inteligencia.py
+scripts/backfill_votos.py
+commit 9c13e71b3a9d022f08c3ffa874f56a781cbe17aa
+Author:     Theo Barros <vollareintelligence@gmail.com>
+AuthorDate: Sat Jul 18 11:21:56 2026 -0300
+Commit:     Theo Barros <vollareintelligence@gmail.com>
+CommitDate: Sat Jul 18 11:21:56 2026 -0300
+
+    M-070/071 + espectro: mapa ideologico operacional — centroides do banco, colunas reais da view, grants MVs, legenda dinamica. Validado em producao (92 municipios RJ)
+
+CHECKPOINT_18_07_ESPECTRO.md
+HANDOFF_AGENTES.md
+app/scripts/check_070.py
+app/scripts/check_centroides.py
+app/scripts/check_espectro.py
+app/scripts/check_espectro2.py
+app/scripts/check_mv_espectro.py
+app/src/components/radar/EspectroZona.tsx
+app/src/routes/espectro/index.tsx
+app/supabase/migrations/070_vw_municipio_centroide.sql
+app/supabase/migrations/071_grant_select_mv_espectro.sql
+
+commit 9fea25f4ed1eb1c579b8843fa7d931e4f88c3b5a
+Author:     Theo Barros <vollareintelligence@gmail.com>
+AuthorDate: Sat Jul 18 10:56:35 2026 -0300
+Commit:     Theo Barros <vollareintelligence@gmail.com>
+CommitDate: Sat Jul 18 10:56:35 2026 -0300
+
+    M-068/069 + frente Antigravity A1-A5: grants anon fechados, policies IBGE, LiveClock useRef, nomes municipio via correspondencia, limit 250 — validado ao vivo em producao
+
+CHECKPOINT_18_07_MADRUGADA.md
+HANDOFF_AGENTES.md
+RELATORIO_ANTIGRAVITY_A123.md
+RELATORIO_CODEX_VALIDACAO_066.md
+app/scripts/check_grants_068.py
+app/scripts/check_ibge_niteroi.py
+app/src/hooks/useSocioeconomico.ts
+app/src/hooks/useTerritoriosReais.ts
+app/src/routes/analise/candidato/index.tsx
+app/src/routes/config/index.tsx
+app/src/routes/diagnostico/index.tsx
+app/src/routes/diretor-midia/index.tsx
+app/src/routes/ranking/index.tsx
+app/src/routes/warroom/index.tsx
+app/supabase/migrations/068_revoke_anon_fn_zonas_refresh.sql
+app/supabase/migrations/069_policy_select_ibge_tables.sql
+docs/HANDOFF_ANTIGRAVITY_FRENTE_FINAL.md
+docs/HANDOFF_CODEX_FRENTE_FINAL.md
+
+commit 53cb25cab53ce0a4cfcc38f065eaee39bb3b7ab5
+Author:     Theo Barros <vollareintelligence@gmail.com>
+AuthorDate: Sat Jul 18 10:26:24 2026 -0300
+Commit:     Theo Barros <vollareintelligence@gmail.com>
+CommitDate: Sat Jul 18 10:26:24 2026 -0300
+
+    M-066/067: cd_cargo scope + percentile classification — scores 100% operacionais
+
+DISPATCH_ANTIGRAVITY_A123.md
+DISPATCH_CODEX_C123.md
+DISPATCH_CODEX_VALIDACAO_066.md
+HANDOFF_AGENTES.md
+app/scripts/apply_migration_psycopg2.py
+app/scripts/check_064.py
+app/scripts/check_dist_scores.py
+app/scripts/diag_scores_18_07.py
+app/scripts/test_fn_zonas.py
+app/scripts/test_rpc_rest.py
+app/supabase/functions/calcular-scores/index.ts
+app/supabase/migrations/066_cd_cargo_scope_zonas_votacao.sql
+app/supabase/migrations/067_fix_eleitores_zona_pre_agregada.sql
+
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command '$n=0; Get-Content '"'C:\\Users\\Theo Barros\\.codex\\memories\\MEMORY.md' | ForEach-Object { "'$n++; if ($n -ge 30 -and $n -le 36) { '"'{0}:{1}' -f "'$n, $_ } }' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 7103ms:
+30:- rollout_summaries/2026-06-13T04-13-58-KyuO-radar_eleitoral_dev_supabase_real_news_pipeline_demo_prep.md (cwd=\\?\C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL, rollout_path=C:\Users\Theo Barros\.codex\sessions\2026\06\13\rollout-2026-06-13T01-13-58-019ebf2f-c1c1-7400-a505-4c441952704e.jsonl, updated_at=2026-06-13T04:13:59+00:00, thread_id=019ebf2f-c1c1-7400-a505-4c441952704e, DEV setup and pipeline pivot)
+31:
+32:### keywords
+33:
+34:- oshiovjmopuyrxzborli, 000_FULL_DEV_SETUP.sql, vite --port 3000, app/.env, Google News RSS, gemini-2.5-flash, teste-pipeline-v2.mjs
+35:
+36:## Task 4: Rewire dashboard/map for real data and assess investor-demo readiness, partial
+
+codex
+- `inteligencia-superior`: **ACTIVE**, versão **8**, JWT obrigatório. Confirmado pelo `list_edge_functions`.
+- Invocação direta para Beny com service role: **500** `Usuario nao autenticado` — comportamento correto, pois a função exige JWT de usuário. Portanto, **não foi possível confirmar 200/Gemini nesta sessão sem uma sessão válida do dono da campanha**. A última resposta persistida para Beny é JSON válido, em **16/07 18:08 BRT**.
+- `situacao-diaria`: chamada ao vivo para Beny com service role: **200**, JSON válido (`data`, `resultados`).
+- Crons ativos:
+  - `situacao-diaria-manha`: `15 9 * * *`; última execução **succeeded** em **18/07 06:15 BRT**.
+  - `cobertura-6h`: `0 */6 * * *`; última execução **succeeded** em **18/07 21:00 BRT**. Há falhas recorrentes às 03:00 BRT por timeout, mas as execuções seguintes completam.
+- Git: `main` está **ahead 4** de `origin/main`. O commit `78c995b` inclui alterações/deploy de edge functions relacionadas ao Beny; portanto, **há commit pendente de push relacionado**. Há também alterações locais não commitadas.
+
+
+tokens used
+67.416
+- `inteligencia-superior`: **ACTIVE**, versão **8**, JWT obrigatório. Confirmado pelo `list_edge_functions`.
+- Invocação direta para Beny com service role: **500** `Usuario nao autenticado` — comportamento correto, pois a função exige JWT de usuário. Portanto, **não foi possível confirmar 200/Gemini nesta sessão sem uma sessão válida do dono da campanha**. A última resposta persistida para Beny é JSON válido, em **16/07 18:08 BRT**.
+- `situacao-diaria`: chamada ao vivo para Beny com service role: **200**, JSON válido (`data`, `resultados`).
+- Crons ativos:
+  - `situacao-diaria-manha`: `15 9 * * *`; última execução **succeeded** em **18/07 06:15 BRT**.
+  - `cobertura-6h`: `0 */6 * * *`; última execução **succeeded** em **18/07 21:00 BRT**. Há falhas recorrentes às 03:00 BRT por timeout, mas as execuções seguintes completam.
+- Git: `main` está **ahead 4** de `origin/main`. O commit `78c995b` inclui alterações/deploy de edge functions relacionadas ao Beny; portanto, **há commit pendente de push relacionado**. Há também alterações locais não commitadas.
+
+

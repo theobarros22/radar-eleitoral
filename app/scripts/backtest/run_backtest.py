@@ -61,11 +61,17 @@ def checar_leakage(cur, uf: str, ano_treino: int, ano_alvo: int):
 def df_features_treino(cur, uf, ano_treino) -> pd.DataFrame:
     """Features por município usando SOMENTE o ano de treino."""
     cur.execute("""
-        WITH votos AS (
-          SELECT cd_municipio, sg_partido, SUM(qt_votos) AS votos
-          FROM tse_votacao_secao
-          WHERE sg_uf=%s AND ano_eleicao=%s AND qt_votos>0
-          GROUP BY cd_municipio, sg_partido),
+        WITH cand AS (
+          SELECT DISTINCT nr_candidato, sg_partido
+          FROM tse_candidatos
+          WHERE sg_uf=%s AND ano_eleicao=%s AND cd_cargo=6
+        ),
+        votos AS (
+          SELECT vs.cd_municipio, cand.sg_partido, SUM(vs.qt_votos) AS votos
+          FROM tse_votacao_secao vs
+          LEFT JOIN cand ON cand.nr_candidato = vs.nr_candidato
+          WHERE vs.sg_uf=%s AND vs.ano_eleicao=%s AND vs.cd_cargo=6 AND vs.qt_votos>0
+          GROUP BY vs.cd_municipio, cand.sg_partido),
         tot AS (
           SELECT cd_municipio, SUM(votos) AS votos_validos
           FROM votos GROUP BY cd_municipio),
@@ -84,7 +90,7 @@ def df_features_treino(cur, uf, ano_treino) -> pd.DataFrame:
         FROM tot t
         LEFT JOIN bloco b USING (cd_municipio)
         LEFT JOIN elei  e USING (cd_municipio)
-    """, (uf, ano_treino, list(BLOCO_AFINIDADE), uf, ano_treino))
+    """, (uf, ano_treino, uf, ano_treino, list(BLOCO_AFINIDADE), uf, ano_treino))
     return pd.DataFrame(cur.fetchall(),
                         columns=["cd_municipio", "eleitorado", "votos_validos",
                                  "votos_bloco", "share_bloco"])
@@ -97,7 +103,7 @@ def df_alvo(cur, uf, ano_alvo, alvo_tipo, nr_candidato=None) -> pd.DataFrame:
             WITH votos AS (
               SELECT cd_municipio, sg_partido, SUM(qt_votos) AS votos
               FROM tse_votacao_secao
-              WHERE sg_uf=%s AND ano_eleicao=%s AND qt_votos>0
+              WHERE sg_uf=%s AND ano_eleicao=%s AND cd_cargo=13 AND qt_votos>0
               GROUP BY cd_municipio, sg_partido),
             tot AS (SELECT cd_municipio, SUM(votos) v FROM votos GROUP BY cd_municipio),
             bloco AS (SELECT cd_municipio, SUM(votos) vb FROM votos
@@ -188,7 +194,7 @@ def main():
         s = serie.reindex(target.index).fillna(0).values
         m = M.all_metrics(s, target.values)
         resultados[nome] = m
-        print(f"{nome:22s} ρ={m['spearman']:.3f}  P@20={m['precision_at_20']:.3f}  "
+        print(f"{nome:22s} rho={m['spearman']:.3f}  P@20={m['precision_at_20']:.3f}  "
               f"NDCG@50={m['ndcg_at_50']:.3f}  MAE={m['mae_norm']:.3f}")
 
     # ganho do v0 sobre baselines
@@ -198,7 +204,7 @@ def main():
         d_rho = v0["spearman"] - resultados[b]["spearman"]
         d_p20 = v0["precision_at_20"] - resultados[b]["precision_at_20"]
         veredito = "AGREGA" if (d_rho > 0.02 and d_p20 >= 0) else "NÃO AGREGA"
-        print(f"v0 - {b:20s} Δρ={d_rho:+.3f}  ΔP@20={d_p20:+.3f}  -> {veredito}")
+        print(f"v0 - {b:20s} delta_rho={d_rho:+.3f}  delta_P@20={d_p20:+.3f}  -> {veredito}")
 
     if not args.persistir:
         print("\n[dry-run] use --persistir para gravar nas tabelas backtest_*.")

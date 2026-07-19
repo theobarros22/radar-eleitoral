@@ -1,0 +1,59 @@
+### C-1 — ETL auditoria
+
+**DESCRIÇÃO**  
+Registrar cada importação em `etl_runs` e propagar `etl_run_id` para `tse_votacao_secao`.
+
+**EXECUÇÃO**  
+Já implementado no commit `78c995b`; nenhum import foi executado.
+
+**EVIDÊNCIA**
+
+- `iniciar_etl_run()` cria a execução.
+- `finalizar_etl_run()` registra `success/error`.
+- Cada linha recebe `etl_run_id`.
+- `py -m py_compile` retornou exit code `0`.
+
+Arquivo: [importar_carga_pesada.py](<C:/Users/Theo Barros/Claude/Projects/RADAR ELEITORAL/app/scripts/importar_carga_pesada.py:175>)
+
+### C-2 — Extensões
+
+**DESCRIÇÃO**  
+Mover `postgis`, `pg_net` e `vector` para `extensions`.
+
+**EXECUÇÃO**  
+Parcial. `vector` foi movida via migration formal. PostgreSQL recusou `postgis` e `pg_net` porque ambas possuem `extrelocatable=false`.
+
+**EVIDÊNCIA**
+
+```text
+pg_net   public      extrelocatable=false
+postgis  public      extrelocatable=false
+vector   extensions  extrelocatable=true
+```
+
+Migration aplicada: `20260718001943 move_vector_extension_out_of_public`.
+
+Advisor de segurança executado. Não foi usado drop/recreate ou alteração manual do catálogo por risco operacional.
+
+### C-3 — Cargo 8 DF
+
+**DESCRIÇÃO**  
+Cadastrar 24 vagas de Deputado Distrital para o DF, conforme CF/88, arts. 27 e 32 §3 ([Câmara](https://www2.camara.leg.br/legin/fed/consti/1988/constituicao-1988-5-outubro-1988-322142-normaatualizada-pl.html), [STF](https://portal.stf.jus.br/constituicao-supremo/artigo.asp?abrirArtigo=32&abrirBase=CF)).
+
+**EXECUÇÃO**  
+Inserção idempotente aplicada via migration formal.
+
+**EVIDÊNCIA**
+
+```text
+cd_cargo | sg_uf | vagas
+8        | DF    | 24
+```
+
+Migration: `20260718001901 add_df_deputado_distrital_vagas`.
+
+Registro atualizado em [HANDOFF_AGENTES.md](<C:/Users/Theo Barros/Claude/Projects/RADAR ELEITORAL/HANDOFF_AGENTES.md:205>).
+
+### C-4
+
+Bloqueado e intocado, conforme instrução.

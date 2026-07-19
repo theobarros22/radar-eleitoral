@@ -35,6 +35,10 @@ Backend: Supabase Postgres + PostGIS. Frontend: TanStack Start + React 19 + TS +
 4. Rodar `mcp__Supabase__get_advisors` (security) depois de qualquer DDL — pego 3 furos críticos assim em 17/07 (scores públicos pra anon, insert anônimo em dossie_snapshots, funções SECURITY DEFINER expostas a anon via RPC). Corrigido na migration `p0_fecha_leitura_publica_e_funcoes_anon`.
 5. War Thunder é do Theo, fora de qualquer limpeza de disco/sistema. Não é deste projeto, mas já causou confusão — registrado por precaução.
 
+## Backlog de dados futuros (não é sprint atual, não iniciar sem pedido explícito)
+
+- Tesouro Transparente — transferências obrigatórias da União por município (CKAN, https://www.tesourotransparente.gov.br/ckan/dataset/transferencias-obrigatorias-da-uniao-por-municipio). Uso: proxy de dependência fiscal federal por município, cruzável com o bloco `estadual_federal` do espectro ideológico (M-072) pra narrativa de campanha ("prefeito de oposição recebe menos repasse"). Sugerido pelo Theo em 19/07. Quando for puxar: escopar só RJ primeiro, testar schema real do CKAN antes de desenhar tabela — não importar Brasil inteiro de cara.
+
 ## Pendências vivas (17/07/2026, verificado ao vivo — não confiar em checkpoint sem redatar)
 
 - **Resend SMTP não configurado** (`RESEND_API_KEY` ausente) — e-mail de trial/recovery falha silenciosamente. `sendPaymentAccessEmail` em `supabase/functions/_shared/payment-email.ts` já trata a ausência sem quebrar o fluxo, só não envia.

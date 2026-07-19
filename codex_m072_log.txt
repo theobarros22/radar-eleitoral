@@ -1,0 +1,2085 @@
+2026-07-19T03:15:39.182823Z ERROR codex_models_manager::cache: failed to load models cache: missing field `supports_reasoning_summaries` at line 88 column 5
+OpenAI Codex v0.144.4
+--------
+workdir: C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+model: gpt-5.6-terra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: low
+reasoning summaries: none
+session id: 019f785f-4d53-7e83-ae32-7245d21de94d
+--------
+user
+Leia e execute o dispatch em 'C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\DISPATCH_CODEX_M072_ESPECTRO.md' na integra (o arquivo da migration 072 pode ter sido atualizado depois do dispatch ser escrito -- releia o SQL na hora de aplicar, nao confie em cache). Siga C-1 a C-4 e reporte com evidencia de query.
+warning: Exceeded skills context budget of 2%. All skill descriptions were removed and 1831 additional skills were not included in the model-visible skills list.
+2026-07-19T03:15:49.016199Z ERROR codex_memories_write::phase2: Phase 2 no changes
+hook: SessionStart
+hook: SessionStart Completed
+hook: UserPromptSubmit
+hook: UserPromptSubmit Completed
+codex
+Vou seguir o dispatch como fonte de execução e reler o SQL 072 imediatamente antes de aplicá-lo. Primeiro vou carregar o contexto canônico, plano/divisão e as instruções de economia exigidas.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'Get-Content -Raw CLAUDE.md' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command 'Get-Content -Raw DISPATCH_CODEX_M072_ESPECTRO.md' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "rg -n -i \"migration 072|m072|espectro|072\" \"C:\\Users\\Theo Barros\\.codex\\memories\\MEMORY.md\"" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw docs\\PROMPT_ECONOMIA_TOKENS_AGENTES.md" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw docs\\PLANO_EXECUCAO_AGENTES.md; Get-Content -Raw .claude\\worktrees\\claude-code-fase-3\\docs\\DIVISAO_AGENTES.md" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 7146ms:
+# CODEX DISPATCH — Aplicar e auditar M-072 (fix partidos_espectro + 2 blocos)
+
+## Contexto
+
+Bug crítico achado pelo Theo (mora em Maricá/RJ, conhece a política real de lá):
+o mapa Espectro Ideológico mostrava Maricá como "centro" quando na prática é
+esquerda total (PT dominou prefeitura 91.789x27.755 e câmara). Duas causas:
+
+1. `partidos_espectro.sg_partido` tinha grafia divergente da fonte real
+   (`tse_votos_zona_candidato`) — `UNIAO` vs `UNIÃO`, `Republicanos` vs
+   `REPUBLICANOS`, `Solidariedade` vs `SOLIDARIEDADE` (o próprio partido do
+   Beny!), `PCdoB` vs `PC do B`, e ~9 partidos nunca cadastrados (DC,
+   MOBILIZA, PMN, PMB, PSC, PRTB, PSTU, PCB, PCO). Isso excluía SILENCIOSAMENTE
+   milhões de votos do índice (join não casava, sem erro).
+2. `mv_espectro_por_zona` somava TODOS os cargos juntos (Presidente + Governador
+   + Senador + Dep.Federal + Dep.Estadual + Prefeito + Vereador), diluindo
+   resultado local com eleições estadual/nacional que podem divergir.
+
+Theo sugeriu (e eu implementei): em vez de só filtrar pra cargo local, criar
+DOIS blocos no mesmo dado (`cargo_grupo`), pra poder mostrar "cidade governada
+pela esquerda localmente mas votou direita pra presidente/governador" —
+informação estratégica real, não ruído.
+
+- `local` = Prefeito(11) + Vereador(13)
+- `estadual_federal` = Presidente(1) + Governador(3) + Senador(5) + Dep.Federal(6) + Dep.Estadual(7)
+
+Migration já escrita: `app/supabase/migrations/072_fix_partidos_espectro_completo.sql`
+(leia o arquivo inteiro antes de aplicar — tem o racional completo em comentário).
+
+## Por que você (Codex) e não eu
+
+O Theo pediu explicitamente pra "conferir e reconferir" esse fix com ajuda de
+outros agentes antes de considerar fechado — classificação política é dado
+sensível de produto pago, erro aqui é reputacional. Preciso de uma segunda
+fonte independente validando os números, não só eu aplicando e conferindo
+sozinho.
+
+## Tarefas
+
+**C-1. Aplicar a migration 072**
+- Rodar via MCP/CLI Supabase (`apply_migration`, fica no histórico automático)
+  OU `py app/scripts/apply_migration_psycopg2.py 072_fix_partidos_espectro_completo.sql`
+  se preferir o script transacional já existente.
+- Rodar `mcp__Supabase__get_advisors` (security) depois — regra permanente do
+  projeto.
+
+**C-2. Auditoria independente da lista de partidos**
+- `SELECT DISTINCT sg_partido FROM tse_votos_zona_candidato WHERE sg_uf IN ('RJ','PR')`
+  — comparar contra as sg_partido cadastradas na nova `partidos_espectro`.
+  Reportar QUALQUER sg_partido real sem match (não deve sobrar nenhum).
+- Checar duplicata: `SELECT sg_partido, count(*) FROM partidos_espectro GROUP BY 1 HAVING count(*)>1`
+  — deve retornar zero linhas (UNIQUE constraint deveria já impedir, mas confirme).
+- Comparar soma total de votos ANTES (cd_cargo in 1,3,5,6,7,11,13, sem join
+  com partidos_espectro) vs DEPOIS (com join) pra RJ — a diferença hoje deve
+  ser ~0 (antes era de milhões, por causa dos partidos não mapeados).
+
+**C-3. Validar Maricá nos dois blocos**
+- `cd_municipio` de Maricá: já sabido, mas confirme via
+  `SELECT cd_municipio_tse FROM municipios_correspondencia WHERE sg_uf='RJ' AND nm_municipio ILIKE 'marica'`.
+- `SELECT * FROM vw_indice_ideologico_municipio WHERE sg_uf='RJ' AND cd_municipio=<cd> ORDER BY cargo_grupo`
+- Esperado: bloco `local` fortemente negativo (esquerda/extrema-esquerda,
+  indice bem abaixo de -1.5). Bloco `estadual_federal` pode ficar mais neutro
+  ou até positivo (Governador 2022 foi do PL em Maricá) — ESSA divergência
+  entre os dois blocos é o resultado correto esperado, não um erro.
+- Reportar os dois índices numéricos + classificação.
+
+**C-4. Checar RPC/view em produção**
+- Confirmar que `vw_indice_ideologico_municipio`/`vw_indice_ideologico_zona`
+  respondem via REST/PostgREST sem erro de permissão (grants revisados na
+  própria migration, mas confirme com `has_table_privilege` pra
+  authenticated/anon/service_role).
+
+## Regras do projeto (lembrete)
+
+- Nenhuma policy/grant nova sem "executa" explícito do Theo — a migration já
+  tem os grants dentro dela e JÁ foi revisada/escrita por mim, então aplicar
+  ela como está conta como autorizada; não adicione grants extras por conta
+  própria.
+- Registrar M-072 no `HANDOFF_AGENTES.md` (padrão do dia).
+- Não mexer em SP.
+
+Reporte com números concretos (índices, contagens, diffs de votos) — não
+aceito "parece ok", quero evidência de query.
+
+
+ succeeded in 7146ms:
+# CLAUDE.md — RADAR ELEITORAL
+
+Contexto persistente pra qualquer agente (Claude Code, Codex, Antigravity) que abrir este repo. Lido antes de qualquer sessão — não repetir isto no chat, só divergir quando o Theo pedir revisão explícita.
+
+## Papel
+
+CTO + Arquiteto de Software + PM + Engenheiro de IA do Radar Eleitoral. Módulo de Compliance (Sinal Verde) **não é escopo aqui** — projeto/repo separado, não confundir os dois Supabase.
+
+Missão: transformar dado público do TSE em decisão de campanha. "O usuário não quer analisar dado, quer saber o que fazer." Prioridades nessa ordem: MVP > menor custo > menor complexidade > mais velocidade. Solução de 2 dias vence solução de 2 meses, sempre. Launch alvo: **16/08/2026** (início do período de propaganda eleitoral).
+
+## Formato de resposta (Theo)
+
+- Estratégia → PROBLEMA / SOLUÇÃO / RISCOS / PRÓXIMO PASSO, máx 300 palavras.
+- Programação → ARQUIVO / ALTERAÇÃO / CÓDIGO, sem enrolação.
+- Arquitetura → ARQUITETURA / DECISÃO / JUSTIFICATIVA, máx 10 linhas/tópico.
+- Nunca reescrever decisão já tomada sem pedido explícito de revisão. Nunca introdução/conclusão de cortesia.
+
+## Stack (confirmado, não é suposição)
+
+Backend: Supabase Postgres + PostGIS. Frontend: TanStack Start + React 19 + TS + Tailwind + Shadcn. Mapas: Leaflet + OSM. IA: Gemini — modelo real em produção é `gemini-3.5-flash` (confirmado via logs reais, `gemini-2.5-flash`/`1.5-flash` dão 404). Toda function que chama Gemini deve usar `fetchGeminiWithFallback` com `["gemini-3.5-flash", "gemini-2.5-flash"]`, nunca um model string fixo — 3 functions (`gerar-briefing`, `gerar-estrategia-midia`, `varrer-noticias`) estavam hardcoded só em `gemini-2.5-flash` e quebradas silenciosamente até 18/07, corrigido nessa data. Deploy: Vercel.
+
+## IDs e acessos
+
+- Supabase project: `oshiovjmopuyrxzborli` (sa-east-1). **Não confundir com `fiukmjkixjdiomkcbdat`** (esse é do Sinal Verde).
+- Produção: `radareleitoral.ia.br` — Vercel project `radar-eleitoral`, org `theobarros22s-projects`.
+- **Deploy é manual via CLI, não é git-connected.** `vercel --prod --yes` tem que rodar a partir da **raiz do repo**, não de `app/` — o Root Directory do projeto Vercel já é `app`; rodar de dentro de `app/` faz o CLI procurar `app/app` e falhar (aconteceu em 17/07, perdeu um ciclo por isso).
+- Segredos em `.secrets\radar.env` (nunca no repo) — `radar_secrets.py` carrega via `__getattr__` lazy.
+- Windows: `py`, não `python`. Junction removal via `cmd /c rmdir`, não `Remove-Item`.
+
+## Regras permanentes
+
+1. **SP em pausa.** Scores da Natthalia (campanha `da2be10c-...`, arquivada em produção) foram calculados sobre ~24% do dado real de Dep. Federal SP 2022 — não usar pra decisão até reimport. Só retoma SP depois que RJ e PR estiverem 100% fechados. **Bloqueio técnico removido em 17/07**: verificado ao vivo no banco — PR 2022 (3.397.518 linhas, 399/399 municípios), RJ 2022 (6.833.325 linhas, sem_partido = só branco+nulo) e RJ 2024 (3.384.471 linhas, cd_cargo nulo = 0) estão 100% fechados. Retomar SP continua sendo decisão do Theo, não automático.
+2. **Nada de policy/grant/função/view sem aprovação explícita do Theo no chat.** Migration de segurança só sobe depois de ele dizer "executa"/"aprovado" — não existe pré-aprovação implícita nem pra fix crítico.
+3. **Numeração de migration tem duas trilhas em paralelo e elas divergiram**: `HANDOFF_AGENTES.md` mantém um registro sequencial manual (001–057+, quem reserva número antes de codar) mas o histórico real do Supabase (`list_migrations`) só tem esparsos 001–009 e 037, depois pula pra migrations timestamp (`202607...`) aplicadas via MCP/CLI. Ou seja: várias das migrations "047–056" do registro manual foram aplicadas por SQL direto (`execute_sql`) sem entrar no histórico formal — risco real de drift entre o que o registro diz e o que o banco tem. Ao criar migration nova: usar `apply_migration` (fica no histórico automaticamente) E registrar a entrada em `HANDOFF_AGENTES.md` de qualquer forma, pros outros agentes acharem.
+4. Rodar `mcp__Supabase__get_advisors` (security) depois de qualquer DDL — pego 3 furos críticos assim em 17/07 (scores públicos pra anon, insert anônimo em dossie_snapshots, funções SECURITY DEFINER expostas a anon via RPC). Corrigido na migration `p0_fecha_leitura_publica_e_funcoes_anon`.
+5. War Thunder é do Theo, fora de qualquer limpeza de disco/sistema. Não é deste projeto, mas já causou confusão — registrado por precaução.
+
+## Pendências vivas (17/07/2026, verificado ao vivo — não confiar em checkpoint sem redatar)
+
+- **Resend SMTP não configurado** (`RESEND_API_KEY` ausente) — e-mail de trial/recovery falha silenciosamente. `sendPaymentAccessEmail` em `supabase/functions/_shared/payment-email.ts` já trata a ausência sem quebrar o fluxo, só não envia.
+- ~~Auth Rate Limits / Attack Protection / Leaked Password Protection não verificado~~ **AUDITADO 17/07 à noite** via Management API (`app/scripts/check_auth_config.py`, Codex): leaked password protection (`password_hibp_enabled`) já está ATIVA. CAPTCHA (`security_captcha_enabled`) está DESLIGADO — decisão de ligar é do Theo. **Achado novo não mapeado antes**: `site_url` e `webauthn_rp_id/origins` ainda apontam pra `http://localhost:3000` — pode estar quebrando links de confirmação/recovery de e-mail e passkey em produção. Precisa o Theo confirmar se é intencional antes de qualquer mudança.
+- ~~3 views SECURITY DEFINER bypassam RLS~~ **RESOLVIDO 17/07**: `vw_eficiencia_agenda`/`vw_cobertura_lideranca`/`vw_territorio_abandonado` tinham SELECT liberado pra `anon` sem autenticação (owner `postgres` com `rolbypassrls=true` ignorava RLS por completo — testado ao vivo com `set role anon`, retornava dado de todas as campanhas). Corrigido com `security_invoker=true` + revoke de anon/public, migration `p0_security_invoker_views_territorio_lideranca_agenda`.
+- ~~`criar-trial` usa `x-forwarded-for[0]` (spoofável)~~ **JÁ CORRIGIDO** — bundle deployado (v3, 17/07 10:56) já usa último hop de `x-forwarded-for` + fallback `cf-connecting-ip`, mitigação correta confirmada contra discussão oficial da comunidade Supabase. Pendência antiga ficou desatualizada; alguém (provavelmente Codex) já resolveu antes desta verificação.
+- **Campanha da Natthalia** está arquivada (não deletada) — decisão de apagar de vez é do Theo, dado de cliente.
+- Extensões `postgis`/`pg_net`/`vector` no schema `public` (cosmético, baixo risco real).
+- **Correção de achado anterior**: a "zero notícias sobre Beny" citada em análises passadas não era necessariamente ausência real de imprensa — `varrer-noticias` estava quebrada (só chamava `gemini-2.5-flash`, sem fallback) e pode nunca ter rodado com sucesso. Corrigido 18/07.
+- ~~`municipios_correspondencia` RLS sem policies~~ **RESOLVIDO 18/07 madrugada** (migration 059) — mas o diagnóstico original estava incompleto: RLS sem policy era real, mas NÃO era a causa do bug do "Maricá". Causa raiz real: `varrer-noticias` fazia `.select("cd_municipio, nm_municipio, sg_uf")` em `campanha_territorios`, tabela que **nunca teve** coluna `nm_municipio` — query sempre retornava error (nunca checado), caía direto no fallback "Maricá" pra qualquer campanha, sempre. Reescrito pra resolver o nome via `municipios_correspondencia.cd_municipio_tse` (agora com policy da 059) + `checkError` nas duas queries. Testado ao vivo: Beny → "NITERÓI" correto, 10 notícias salvas, 0 erros, sem duplicar em segunda execução (índice único corrigido pela 062).
+- ~~`calcular-scores` timeout silencioso em RJ~~ **RESOLVIDO 18/07 madrugada** (migrations 058+061 pré-agregam votos e eleitorado por zona, escopadas RJ+PR; `fn_zonas_com_votacao` foi de timeout >25s pra 0,4s). Edge function redeployada com `checkError` na RPC + campo `modelo_versao` que faltava no upsert (bug dormente, só apareceu depois de destravar a RPC). **Durante a correção apareceu um bug CRÍTICO novo, introduzido pela própria migration 058**: o refresh fazia LEFT JOIN com `tse_candidatos` usando `(nr_candidato,sg_uf,ano_eleicao)` como chave — não é única, número '22' colide em 97 candidaturas diferentes em RJ/2024, multiplicava votos por até 97x (uma zona de Niterói chegou a "somar" 6,8 milhões de votos). Corrigido na migration 063 (removido o join — `tse_votacao_secao` já tem `sg_partido` na própria linha, nunca precisava dele) e reprocessado. Validado ao vivo: 183 zonas calculadas pro Beny, `territorial_v0`, `calculado_em` 18/07 00:05.
+- **NOVO P1 (18/07 madrugada, não corrigido — precisa decisão do Theo): `fn_zonas_com_votacao` nunca filtrou por `cd_cargo`** (nem antes de hoje, nem nas migrations de hoje — preservei a semântica original por regra do projeto, só ataquei performance). Com isso `votos_total` de cada zona soma Governador+Senador+Dep.Federal+Dep.Estadual+2022+2024 juntos. Resultado observado: os 183 scores recém-calculados do Beny ficaram **100% "bronze"** (nenhuma prata/ouro/observar, score_prioridade médio 43,84 em todas as zonas) — hipótese mais provável é essa diluição no denominador achatando a variação entre zonas. Não é bug de implementação, é lacuna pré-existente na lógica — precisa "executa" do Theo se quiser que eu escope a função por `cd_cargo` (mudança de comportamento, regra 2).
+
+## Piloto ao vivo
+
+**Dr. Beny Balabram** — `campanha_id 520f0a6e-98e2-4f15-bcd2-f474736bd9eb`, Deputado Federal, RJ, Solidariedade nr 7744, base Niterói. Scores territoriais calculados pras 92/92 municípios RJ (83 prata, 9 bronze). Meta eleitoral: cenário provável 20.000 votos, viável. Perfil/DNA já passou por regeneração de IA (`inteligencia-superior`, `situacao-diaria` rodando em produção, chamadas 200 OK confirmadas).
+
+## Onde mexer
+
+- Onboarding: `app/src/routes/onboarding/index.tsx` — draft em localStorage + refresh de sessão com retry já corrigidos (17/07).
+- Cliente Supabase: `app/src/lib/supabase.ts` (`persistSession: true`, `autoRefreshToken: true`).
+- Config/candidato default: `app/src/routes/config/index.tsx` — hardcode da Natthalia já removido, não reintroduzir.
+- Central de Comando: `app/src/routes/command/index.tsx` (`/master` e `/admin` só redirecionam pra cá).
+- Feed de notícias: `app/src/components/radar/FeedNoticias.tsx` — ordena por `coletado_at`, não `publicado_at` (Firecrawl não popula esse campo).
+- Edge functions vivas em produção: `ai-gateway`, `inteligencia-superior`, `situacao-diaria`, `criar-campanha`, `criar-trial`, `calcular-scores`, `varrer-noticias`, `admin-console`, `payment-webhook` — lista completa via `mcp__Supabase__list_edge_functions`, não assumir de memória.
+
+## Coordenação multi-agente
+
+Claude = arquitetura, backend, dados, segurança, validação. Antigravity = frontend/UI. Codex = scripts/ETL/backend pontual. Cada um deve validar a entrega do outro com evidência (query no banco, build, advisor), não só aceitar relatório verbal do outro agente.
+
+
+ succeeded in 7227ms:
+# PLANO DE EXECUÇÃO — Radar Eleitoral: Motor de Inteligência de Campanha
+
+> **Para agentes executores.** Este documento é autocontido: cada tarefa tem objetivo,
+> arquivos, passos, critérios de aceite (DoD) e validação. Execute na ordem das fases;
+> dentro de uma fase, tarefas sem dependência declarada podem rodar em paralelo.
+> Arquiteto/orquestrador: Claude (sessão de 07/07/2026). Dono do produto: Theo Barros.
+
+---
+
+## 0. VISÃO
+
+O Radar Eleitoral deve responder às perguntas que decidem uma campanha 2026:
+
+1. **"Onde estão meus votos e meus eleitores?"** → Motor Territorial (IOC/IAT por zona, mapa)
+2. **"Que posicionamento tomar? Que estratégia vence aqui?"** → Diretor IA (perguntas complexas em linguagem natural, respostas auditáveis)
+3. **"Como gastar a verba de tráfego pago?"** → CVP + brief de mídia + Ad Library dos concorrentes
+4. **"Como fazer a mensagem chegar (internet + rua)?"** → Narrativa por território + Planejador de Rua
+
+### Princípios INEGOCIÁVEIS (violar = reprovar o PR)
+
+- **P1 — Determinismo:** todo número vem de SQL/código determinístico. O LLM **nunca** cria município, número, ranking ou justificativa quantitativa. LLM só classifica intenção e narra resultados que recebeu prontos.
+- **P2 — Honestidade:** dimensão sem fonte conectada = `null` declarado + limitação explícita na resposta. **Nunca** zero, mock ou fallback inventado (esse era o defeito do v0 — ver `loadFallbackScores` em `calcular-scores/index.ts`, que inventa números; NÃO repetir).
+- **P3 — Confiança:** todo score carrega `confianca` 0-100 composta. Confiança < 40 não gera recomendação automática forte.
+- **P4 — Compliance:** só dados públicos e agregados (LGPD + Res. TSE 23.610). Proibido inferência individual, microtargeting de pessoas, religião/raça/saúde/orientação. Segmentação de anúncio político na Meta = só geografia + demografia agregada.
+- **P5 — Segurança:** credencial nunca em código. Query sempre parametrizada. RLS em toda tabela nova. Edge function nova sempre valida auth + consome `usage` (`_shared/usage.ts`).
+- **P6 — Versionamento de modelo:** pesos são hipótese em `modelos_score.pesos_json` até o backtest validar. v1 roda em shadow; só vira `active` superando baseline (`docs/BACKTEST_PLAN.md`).
+
+### Documentos de referência obrigatórios (ler antes de executar)
+
+| Doc | Conteúdo |
+|---|---|
+| `docs/MODEL_V1_SPEC.md` | Especificação matemática de IOC/IAT/CVP, confiança, suavização |
+| `docs/DIRETOR_IA_TERRITORIAL_ARCHITECTURE.md` | Pipeline pergunta→resposta do Diretor IA |
+| `docs/BACKTEST_PLAN.md` | Protocolo de validação de modelo |
+| `app/scripts/data/README.md` | Pipeline de dados TSE |
+| `CLAUDE.md` (raiz do app, se existir) + `.gitignore` | Convenções |
+
+### Estado atual (o que JÁ EXISTE — não refazer)
+
+- Dados TSE no banco (RJ/SP/MG, 2022+2024): `tse_votacao_secao` (com `cd_cargo`/`status_cargo`), `tse_locais_votacao` (PostGIS), `tse_perfil_eleitorado`, `tse_candidatos`, `tse_prestacao_contas`.
+- Views: `vw_potencial_eleitoral`, `vw_ranking_territorial`, `vw_perfil_demografico_zona`, `vw_resumo_municipal`, `vw_diretor_territorial_eleitoral` (036), `tse_resumo_municipio_cargo` (042).
+- Infra de modelo: `modelos_score`, `score_execucoes`, `score_snapshots`, `score_evidencias` (031), tabelas de backtest (032).
+- **Criado em 07/07 (AINDA NÃO APLICADO NO BANCO / NÃO COMMITADO):**
+  - `app/scripts/data/` — db.py, importar_tse.py, golden_queries.py, sync_news.py, dump_backup.py, backtest_v1.py, README, .env.example
+  - `app/supabase/migrations/045_unificar_vollare_noticias.sql`
+  - `app/supabase/migrations/046_motor_territorial_v1.sql`
+  - `app/supabase/functions/calcular-scores-v1/index.ts`
+- App: 30 rotas TanStack Start; edge functions com Gemini (`ai-gateway`, `gerar-estrategia-midia` com cache+usage), `varrer-noticias`, `radar-command-router`.
+- Projeto Supabase: `oshiovjmopuyrxzborli` (região sa-east-1).
+
+### Convenções para TODO agente executor
+
+- Branch por fase: `fase-N-<slug>`; PR para `main`; commit descritivo em pt-BR.
+- Migrations: numeração sequencial (próxima livre: **047**). Sempre `IF NOT EXISTS`/idempotente. RLS + GRANT no fim.
+- Edge functions: copiar o esqueleto de auth de `calcular-scores-v1/index.ts` (userClient p/ RLS + adminClient p/ dados TSE; `consumeUsage` sempre).
+- Frontend: TanStack Start + Tailwind 4 + Leaflet (`~/lib/leaflet-global` para plugins). Sem lib nova sem justificar no PR.
+- Validação mínima de PR: `npx tsc --noEmit` limpo + build ok + evidência de execução real (query/screenshot/log).
+- Python: scripts em `app/scripts/data/`, conexão só via `db.py`, queries parametrizadas.
+
+---
+
+## FASE 0 — FUNDAÇÃO E SEGURANÇA (bloqueia tudo; ~1 sessão)
+
+### T0.1 — Rotacionar senha do Postgres ⚠️ HUMANO (Theo)
+A senha atual está exposta em dezenas de scripts locais. Dashboard Supabase → projeto `oshiovjmopuyrxzborli` → Settings → Database → Reset database password. Colocar a nova connection string em `app/scripts/data/.env` (`DATABASE_URL=...`; o `.gitignore` já cobre). **DoD:** senha antiga inválida; `python app/scripts/data/golden_queries.py --uf RJ` conecta com a nova.
+
+### T0.2 — Limpar scripts legados da raiz
+Deletar da raiz do repo (todos untracked, todos com a senha antiga hardcoded; o conteúdo útil já foi preservado em `app/scripts/data/`):
+`check_*.py` (16 arquivos), `test_mv.py`, `test_schema.py`, `test_supa.py`, `test_view.py`, `peek_zip.py`, `peek_zip2.py`, `fix_p1_mg.py`, `fix_p1_sp.py`, `fix_p1_sp_fast.py`, `run_vollare_migration.py`, `golden_queries.py`, `golden_queries_rj.py`, `importar_fast.py`, `importar_mem_safe.py`, `validate_p1.py`, `dump_supabase_psycopg2.py`, `VOLLARE_MIGRATION.sql`, `app/scripts/sync_news.py` (substituído pelo de `data/`).
+**DoD:** `grep -r "postgresql://" --include="*.py" --include="*.sql" .` (fora de node_modules) retorna vazio; `git status` sem os arquivos.
+
+### T0.3 — Aplicar migrations 045 e 046
+Via MCP Supabase (`apply_migration`) ou SQL Editor, nesta ordem: 045 → 046. A 045 dropa as tabelas do experimento Vollare depois de migrar as notícias para `noticias_monitoramento`. A 046 cria as MVs do motor v1 (exige `cd_cargo`/`status_cargo` populados — se `SELECT count(*) FROM tse_votacao_secao WHERE status_cargo='validado'` = 0, PARAR e reportar; a dimensão de cargo precisa ser populada antes, ver migration 035).
+**DoD:** `SELECT * FROM fn_territorio_v1_zonas('RJ', 2022, 6, ARRAY['MDB','PSD'], 1000) LIMIT 5` retorna linhas com `ioc` e `confianca` não nulos; `modelos_score` tem linha `territorial_v1`.
+
+### T0.4 — Deploy da edge function calcular-scores-v1
+`supabase functions deploy calcular-scores-v1` (ou MCP `deploy_edge_function`). Testar com uma campanha real: POST com `{campanha_id, sg_uf:'SP'}` → deve gravar `score_execucoes` (status success) e `score_snapshots`.
+**DoD:** snapshots no banco com `componentes_json` preenchido e `evidencias_json.limitacoes` declarando dimensões ausentes.
+
+### T0.5 — Commit e PR da Fase 0
+Commitar `app/scripts/data/`, migrations 045/046, edge function nova. PR `fase-0-fundacao` → main.
+**DoD:** CI/build verde; PR mergeado.
+
+---
+
+## FASE 1 — MOTOR TERRITORIAL COMPLETO (a resposta a "onde estão os votos")
+
+### T1.1 — Backtest do v1 (gate da fase)
+Rodar `python app/scripts/data/backtest_v1.py --uf RJ` (e SP, MG). Gravar resultados em `docs/BACKTEST_V1_RESULTS.md`: Spearman IOC×share futuro, IOC×volume futuro, correlação cruzada (aceite: |r| < 0.7). Se reprovar, ajustar `prior_m`/fórmula na 046 (nova migration 047) e repetir — **não** seguir para UI com modelo colapsado.
+**DoD:** doc com métricas das 3 UFs + parecer aprovado/reprovado por UF.
+
+### T1.2 — Camadas do motor v1 no mapa tático
+Arquivo: `app/src/routes/mapa/index.tsx` (grande — extrair componentes novos para `app/src/components/mapa/`).
+- Nova camada "Motor v1" com seletor: IOC | IAT | Confiança | Share do bloco.
+- Fonte: `score_snapshots` do modelo `territorial_v1` mais recente da campanha ativa (query via supabase client; `componentes_json.lat_centro/lon_centro` para posicionar círculos por zona; cor = quintil do score; raio = eleitorado).
+- Clique na zona → painel lateral com: score + barra de confiança + `componentes_json` legível (pool, share suavizado, HHI) + `evidencias_json.limitacoes` sempre visíveis.
+- Estado vazio honesto: sem snapshot → CTA "Calcular scores v1" que chama a edge function; **nunca** renderizar dado fake.
+**DoD:** preview no navegador com camada renderizando dados reais de SP; clique mostra evidências; tsc limpo.
+
+### T1.3 — Comparador v0 × v1 na War Room
+Arquivo: `app/src/routes/warroom/index.tsx`.
+Tabela top-20 territórios: colunas [município/zona, score v0 (`scores_territoriais`), score v1 (`score_snapshots`), Δ ranking, confiança v1]. Filtro por UF. Objetivo: Theo decidir promoção do v1 para `active` com evidência.
+**DoD:** tela funcional com dados reais; divergências de ranking visíveis.
+
+### T1.4 — Diretor IA territorial (perguntas complexas → respostas auditáveis)
+**Esta é a feature-exemplo do produto** ("que posicionamento tomar?", "onde trabalhar na rua e na internet?"). Implementar o pipeline da `DIRETOR_IA_TERRITORIAL_ARCHITECTURE.md` na edge function `radar-command-router` (reescrever) + rota `copilot`:
+
+1. **Classificador de intenção** (LLM via `ai-gateway`): pergunta → JSON `{primary_intent, secondary_intents, geography:{uf, granularity}, needs_*}` validado com Zod (intents da spec §1). JSON inválido → resposta honesta "não interpretei", **nunca** seguir silencioso.
+2. **DataCoverageService** (determinístico, TS): por dimensão (eleitoral, demográfica, temática, digital, mídia_paga, operacional, notícias) retorna `{status: available|partial|not_connected, coverage, updated_at}`. Fontes: contagens reais nas tabelas (`score_snapshots`, `noticias_monitoramento`, `mv_base_zona_cargo`...). TSE **nunca** conta como cobertura digital.
+3. **Data Planner** (determinístico): dimensões requeridas × disponíveis → `answer_mode: full | partial_with_limitations | refuse`.
+4. **StrategyService** (determinístico): consulta `score_snapshots` v1 + `tse_resumo_municipio_cargo` + `noticias_monitoramento`; monta o contrato por território da spec §5 (campo ausente = `null` + motivo). Dois rankings: volume (pool) e share (afinidade).
+5. **Narrador** (LLM): recebe SÓ o resultado estruturado + regras ("não crie municípios/números; diferencie fato/estimativa/limitação") → texto em blocos.
+6. **Cache auditável**: tabelas `diretor_ia_queries/responses` (criar migration 047 se não existirem — verificar 037_diretor_ia_audit.sql primeiro).
+7. **UI (`copilot`)**: renderizar blocos estruturados (eleitoral / rua / digital-pendente) + chips de limitação + fontes. Sem JSON cru.
+**DoD:** pergunta real "Onde a campanha deve concentrar rua e tráfego pago em SP?" retorna: ranking de municípios com números do banco, seção de rua, seção digital declarando "dimensão digital não conectada", fontes citadas. Zero número inventado (auditar 3 respostas contra SQL manual).
+
+### T1.5 — Dimensão temática do IAT
+Ligar `noticias_monitoramento` (temas classificados via `varrer-noticias`/`ai-gateway`) ao motor: função SQL `fn_aderencia_tematica_zonas(uf, temas_candidato TEXT[])` = share de notícias dos municípios da zona que intersectam os temas do candidato (`candidato_perfil.temas_principais`), percentilizada. Atualizar `calcular-scores-v1` para preencher `dims.tematica` quando houver ≥ N notícias classificadas no município (senão `null`, como hoje).
+**DoD:** snapshots de municípios com notícias têm `iat_dims.tematica` ≠ null; sem notícias → null.
+
+---
+
+## FASE 2 — INTELIGÊNCIA DE TRÁFEGO PAGO
+
+### T2.1 — Coletor Meta Ad Library (concorrência de anúncios)
+- Nova migration `ads_biblioteca`: `(id, page_id, page_name, ad_id UNIQUE, sg_uf, municipios TEXT[], snapshot_url, criativo_texto, data_inicio, data_fim, gasto_min, gasto_max, impressoes_min, impressoes_max, moeda, coletado_at)` + RLS leitura autenticada.
+- Edge function `coletar-ad-library`: consome a **Meta Ad Library API** (grátis; endpoint `https://graph.facebook.com/v21.0/ads_archive`, requer `META_AD_LIBRARY_TOKEN` — Theo cria em developers.facebook.com com verificação de identidade; `ad_type=POLITICAL_AND_ISSUE_ADS`, `ad_reached_countries=['BR']`, `search_terms` = nomes dos concorrentes cadastrados na campanha). Upsert por `ad_id`. Agendar via pg_cron diário (extensão já instalada).
+- Cadastro de concorrentes: reusar tabela de concorrentes existente se houver (verificar rota `concorrencia`); senão criar `campanha_concorrentes (campanha_id, nome, page_id?)`.
+**DoD:** tabela populada com anúncios políticos reais de ≥1 concorrente; job agendado; token via env (nunca em código).
+
+### T2.2 — Tela "Radar de Gastos" na rota concorrencia
+Por concorrente: total estimado gasto (somatório min–max), nº de anúncios ativos, tempo médio no ar, criativos recentes (link para snapshot da Meta), série temporal semanal. Filtro por UF/município. Declarar que valores são faixas estimadas da Meta (P2).
+**DoD:** tela com dados reais coletados por T2.1.
+
+### T2.3 — Simulador CVP (orçamento → custo por voto projetado)
+Rota `simulador` (existente). Implementar spec §CVP:
+- Input: orçamento, UF, cargo, lista de municípios-alvo (default: top IOC do v1).
+- Cálculo determinístico em TS puro (`app/src/lib/cvp.ts` + testes): `impressões = orçamento/cpm×1000; alcance = impressões×fator_freq; apoio = alcance×engaj×afinidade×conversão; cvp = orçamento/apoio` — três cenários (central/otimista/conservador) com parâmetros em constante versionada `CVP_PARAMS_HIPOTESE` (documentar que são hipótese; sem CPM real → badge "estimativa de baixa confiança", P3).
+- Output: tabela de alocação por município (proporcional a IOC×eleitorado), CVP por cenário, votos projetados com intervalo.
+**DoD:** tela funcional; `cvp.ts` com testes unitários dos 3 cenários; nenhuma promessa determinística na copy (é projeção).
+
+### T2.4 — Gerador de brief de mídia executável
+Estender `gerar-estrategia-midia` (edge function existente): para um território top-IOC, gerar brief pronto para o Meta Ads Manager:
+- **Geografia:** raios de 2-5km sobre os locais de votação de maior pool da zona (`tse_locais_votacao.geo`; query PostGIS `ST_ClusterKMeans` ou top-N por seções).
+- **Público:** SÓ demografia agregada permitida para political ads (idade, gênero) derivada do perfil TSE dominante da zona — o prompt do Gemini recebe os dados prontos e redige o brief (P1: o LLM não escolhe números).
+- **Mensagem:** dores locais = top notícias do município por relevância.
+- Saída estruturada: JSON `{geografia:[{lat,lon,raio_km,justificativa}], publico:{...}, mensagens:[...], verba_sugerida, compliance_checklist:[...]}` + render na rota `diretor-midia` com botão copiar.
+**DoD:** brief gerado para 1 município real com coordenadas reais; checklist de compliance (P4) presente em toda saída.
+
+### T2.5 — Google Trends regional
+Script `app/scripts/data/sync_trends.py` (pytrends): interesse por termos das bandeiras do candidato por região metropolitana/estado → tabela `tendencias_busca (termo, sg_uf, regiao, semana, interesse)`. Alimenta `inteligencia_territorial` e o Diretor IA (dimensão temática, timing de pautas).
+**DoD:** série de ≥8 semanas para os temas de 1 campanha real.
+
+---
+
+## FASE 3 — MENSAGEM E RUA
+
+### T3.1 — Planejador de Rua
+Rota `execucao`. Gerar agenda semanal por território:
+- Ranking de bairros/zonas por `score_prioridade` v1 × confiança.
+- Pontos âncora: locais de votação de maior pool na zona (PostGIS, com endereço real de `ds_endereco`).
+- Pauta por parada: top dores do município (`noticias_monitoramento` por relevância/sentimento).
+- Saída: roteiro dia-a-dia (mapa Leaflet com rota + lista) exportável (impressão/PDF via print CSS).
+- Botão "gerar roteiro" chama edge function nova `gerar-roteiro-rua` (determinística na seleção; LLM só redige o "o que falar", recebendo dados prontos — P1).
+**DoD:** roteiro real para Indaiatuba/SP (dados seed existem, migration 030) com ≥3 paradas georreferenciadas e pauta por parada.
+
+### T3.2 — Narrativa por território
+Ligar `generate-narrative` (existente) ao motor: input = `{zona: componentes_json do snapshot, dores: notícias do município, dna: candidato_perfil}` → narrativa com marcação `[FATO]`/`[ESTIMATIVA]`/`[HIPÓTESE]` em cada afirmação. Render na rota `narrativas` com as marcações visíveis.
+**DoD:** narrativa gerada para 2 zonas distintas com marcações; números citados conferem com o snapshot (auditar).
+
+### T3.3 — Ingestão contínua de notícias (cron)
+Portar `app/scripts/data/sync_news.py` para edge function `sync-news` agendada (pg_cron a cada 6h, padrão da `varrer-noticias`):
+- Google News RSS por `nome_candidato`+UF e pelos top-10 municípios prioritários da campanha (query = "nome do município" + tema).
+- Classificação tema/sentimento via `ai-gateway` (batch, respeitando usage limits).
+- Dedup 2 níveis: URL (constraint) + semântico (embedding `text-embedding-004` → pgvector cosine > 0.92 = duplicata; coluna criada na 045).
+**DoD:** cron ativo; tabela crescendo; duplicatas semânticas marcadas; custo de IA dentro do usage limit.
+
+---
+
+## FASE 4 — COBERTURA E ESCALA
+
+### T4.1 — Painel "Fontes Conectadas"
+Componente global (config ou dashboard) consumindo o DataCoverageService (T1.4-2): status por dimensão com ✅/⏳/❌, cobertura % e data. Transparência como feature de venda.
+**DoD:** painel reflete o estado real (conferir com contagens SQL).
+
+### T4.2 — Expansão nacional TSE
+Rodar `importar_tse.py` para as 24 UFs restantes (2022+2024), **uma UF por vez**, com `golden_queries.py --uf XX --refresh-mvs` como gate após cada uma. Popular dimensão de cargo (mesmo processo da migration 035/D1). Reportar tabela de status por UF em `docs/IMPORT_NACIONAL_STATUS.md`.
+**DoD:** 27 UFs com golden queries verdes; MVs atualizadas; doc de status completo.
+
+### T4.3 — Conexão de contas reais (premium)
+Meta Marketing API / Instagram Graph com token do cliente: audiência/alcance/engajamento por cidade → tabela `audiencia_digital_municipio` → preenche `dims.digital` do IAT e habilita os quadrantes digital×eleitoral do Diretor IA (spec §8 — só renderizar com AMBOS os eixos disponíveis). Fluxo OAuth no app (rota `config`), tokens criptografados no banco (nunca no cliente).
+**DoD:** 1 conta conectada end-to-end; quadrantes aparecem só para campanhas com dado digital; demais continuam com limitação declarada.
+
+---
+
+## ORDEM DE EXECUÇÃO E PARALELISMO
+
+```
+F0: T0.1 (humano) ─┬─ T0.2 ─ T0.5
+                   └─ T0.3 ─ T0.4 ─┐
+F1: T1.1 (gate) ─ T1.2 ─ T1.3      │
+    T1.4 (Diretor IA) ← depende de T0.3/T0.4
+    T1.5 ← depende de T3.3 parcialmente (pode usar notícias já existentes)
+F2: T2.1 ─ T2.2 | T2.3 | T2.4 ← depende de T1.1 aprovado | T2.5 independente
+F3: T3.1, T3.2 ← dependem de F1 | T3.3 independente (pode adiantar)
+F4: T4.1 ← T1.4-2 | T4.2 independente (rodar em background) | T4.3 por último
+```
+
+## RISCOS CONHECIDOS
+
+1. **Dimensão de cargo não populada** (`status_cargo`) em alguma UF → 046/motor v1 retornam vazio. Mitigação: checagem explícita no T0.3; reimportar com o processo D1.
+2. **Backtest 2022→2024 compara cargos diferentes** (federal vs municipal) — limitação documentada; não usar como única evidência para promover o v1.
+3. **Token da Meta Ad Library** exige verificação de identidade do Theo (dias). Iniciar T2.1 pelo cadastro do token o quanto antes.
+4. **Classificador do modo auto instável** nesta máquina (07/07): se Bash/MCP falharem com erro de "deepseek unavailable", aguardar e repetir; escritas de arquivo funcionam.
+5. **`mapa/index.tsx` tem 1500+ linhas** — qualquer trabalho nele deve extrair componentes, não crescer o arquivo (regra: arquivos < 800 linhas).
+
+## O QUE NÃO FAZER (decisões já tomadas)
+
+- Não recriar tabelas Vollare (unificadas pela 045).
+- Não usar `loadFallbackScores`/dados sintéticos em NENHUMA tela (P2).
+- Não importar Brasil inteiro antes do gate T1.1 (decisão do Theo: validar com RJ/SP/MG).
+- Não conectar contas de cliente (Meta/Instagram) antes da F4 (decisão: fontes públicas primeiro).
+- Não prometer previsão eleitoral na copy — scores são análise estratégica (disclaimer existente em `scores.ts`).
+
+
+---
+
+## SINCRONIZAÇÃO — 08/07/2026, sessão Claude (Cowork), orquestrador
+
+Consolidando estado real do repo (havia trabalho em paralelo de mais de um agente sem
+registro central — este bloco existe pra isso não voltar a acontecer).
+
+**ONDA 0 — progresso real:**
+- T0.1 (rotacionar senha Postgres) — **pendente, é do Theo.** Confirmado que a senha
+  antiga (`$Malvado$...`) estava em texto puro em ~20 scripts na raiz. Removidos, mas a
+  senha em si continua válida até o Theo rotacionar no dashboard Supabase.
+- T0.2 (limpar scripts legados) — ✅ feito 08/07. 33 arquivos apagados.
+- T0.3 (aplicar migrations 045+046) — **bloqueado até agora por bug, não por falta de
+  dado.** `importar_tse.py` nunca extraía `cd_cargo`/`ds_cargo` do CSV do TSE — todo
+  import novo caía em `status_cargo='cargo_desconhecido'`. Corrigido (commit
+  `0926de1`, já validado: PR/2024 reimportado com 2.215.453 linhas, 100% `validado`).
+  RJ (2022+2024) e MG (2024) reimportando em background no momento deste commit.
+  Migrations 045/046 só serão aplicadas depois que todos os UF/ano já carregados
+  tiverem `status_cargo='validado' > 0`.
+- T0.4 (deploy `calcular-scores-v1`) — ainda não feito, depende de T0.3.
+
+**Trabalho de outro agente detectado nesta sessão (não iniciado por mim):**
+- Commit `6a963f0` — hardening de auth na edge function `ai-gateway`. Fora da minha
+  ação direta; território de segurança/edge function é do Claude Code por regra do
+  `DIVISAO_AGENTES.md` — se foi o Antigravity, está fora do escopo dele. Revisar.
+- Commit `0615d2e` — atualização de `STATUS_PROJETO.md` e `MODEL_V1_MATHEMATICAL_SPEC.md`.
+- WIP não commitado (Antigravity, IDE ativo confirmado no processo): suporte a
+  múltiplas campanhas por conta — nova rota `/campanhas`, `CampaignProvider` como
+  fonte única da campanha ativa, `useCampanha` delegando pro contexto,
+  `criar-campanha` não desativa mais campanhas antigas ao criar uma nova. Diff revisado,
+  coerente e não quebra nada que eu tenha visto — **não commitei** porque ainda parece
+  em edição ativa (dev server subiu às 12:06). Feature não estava no plano original;
+  é escopo novo, provavelmente decisão direta do Theo com o Antigravity.
+
+**Regra a partir de agora:** qualquer agente que tocar `supabase/migrations`,
+`supabase/functions` ou credenciais deve registrar aqui antes de aplicar. Front-end
+(`src/routes`, `src/components`, exceto `mapa/index.tsx` que é do Antigravity por
+tarefa) segue livre por regra de convivência já definida.
+
+
+**Atualização:** commit `6a963f0` (hardening `ai-gateway`) foi o Theo direto, na sessão Code. Não é violação de divisão de trabalho — resolvido.
+
+
+---
+
+## META — RJ 100% operacional (definida 08/07/2026 com o Theo)
+
+**Prazo:** 25/07/2026 (F0-F3 completos) + 28/07 (F4.1, painel de transparência).
+Buffer de ~3 semanas antes do início da propaganda eleitoral (16/08/2026).
+
+**Definição de "100% operacional":** toda funcionalidade do produto rodando com
+dado real de RJ, testável ponta a ponta numa campanha real — não só o motor
+territorial.
+
+**Escopo fora dessa meta (de propósito):** F4.2 (expansão nacional, 24 UFs) e
+F4.3 (contas reais Meta/Instagram) são pós-RJ, não bloqueiam a meta.
+
+**3 frentes ativas a partir de 08/07:**
+- Claude Code (esta sessão / orquestrador): banco, migrations, edge functions,
+  segurança, Diretor IA.
+- Antigravity: front-end (mapa, war room, painel de fontes, planejador de rua).
+- Codex (a partir de ~18h de 08/07): módulos isolados. Primeiras tarefas:
+  T2.5 (sync_trends.py, sem dependência) e T2.3 (simulador CVP, depende de T0.4).
+
+**Risco de prazo sinalizado ao Theo:** T2.1 (Ad Library) depende de token da
+Meta com verificação de identidade do Theo — pode levar dias e não é
+controlável pelos agentes. Ação: Theo iniciar o cadastro em
+developers.facebook.com o quanto antes.
+
+**Marcos:**
+| Fase | Entrega | Prazo |
+|---|---|---|
+| F0 | Migrations 045/046 + calcular-scores-v1 no ar | 08/07 |
+| F1 | Motor v1 nas telas + Diretor IA territorial | 15/07 |
+| F2 | Ad Library + Radar de Gastos + CVP + brief mídia + Trends | 22/07 |
+| F3 | Planejador de Rua + Narrativa por território + ingestão contínua | 25/07 |
+| F4.1 | Painel Fontes Conectadas | 28/07 |
+
+
+**Atualização 08/07, tarde:** Codex entrou AGORA (não às 18h, a pedido do Theo
+pra acelerar), com escopo dividido pra não ficar bloqueado:
+- T2.5 (sync_trends.py) — completa, sem dependência.
+- T2.3 — só a lib pura `cvp.ts` + testes agora; integração na rota `simulador`
+  fica pra depois de T0.4 (score_snapshots existir).
+- T2.1 — só o código (migration proposta + edge function), sem deploy nem
+  teste real; fica pra depois que o token Meta Ad Library existir.
+
+Reimport RJ 2022 mostrou 2 checagens seguidas sem avançar em linhas (2,31M
+de ~6,8M) mas processo vivo com CPU alta — provável contenção de recursos na
+máquina do Theo com 3 frentes rodando ao mesmo tempo. Monitorando.
+
+
+**INCIDENTE 08/07 ~15:51 — resolvido.** Um agente (provavelmente Antigravity,
+rodando T1.2) trocou a branch da pasta raiz `RADAR ELEITORAL` de
+`fase-3-map-clustering` pra `fase-1-motor-v1-mapa`. Isso apagou do disco os
+arquivos que meu reimport de RJ/MG dependia (`app/scripts/data/*.py`, não
+existem nessa branch) e matou o processo sem erro. Nada foi perdido em commit.
+
+**Correção:** passei a trabalhar em worktree isolada
+(`.claude/worktrees/claude-code-fase-3`, checkout próprio de
+`fase-3-map-clustering`), mesmo padrão que as sessões Claude Code CLI nativas
+já usam nesta máquina (ver `.claude/worktrees/busy-chandrasekhar-0026cd`).
+
+**Regra nova de convivência, a partir de agora:** nenhum agente deve trocar a
+branch da pasta raiz `C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL`
+(nem `app\` dentro dela) enquanto outro agente estiver ativo. Cada agente usa
+sua própria worktree. Se isso não for possível pro Antigravity, ele deve
+avisar antes de trocar de branch na pasta raiz.
+
+
+---
+
+## SINCRONIZAÇÃO — 12/07/2026, sessão Claude (direção técnica)
+
+- **PEDIDO 04 APROVADO em 10/07** (`CHECKPOINT_04_VALIDACAO_PR_RJ_2022_2024.md`): PR 2022 +
+  RJ 2022/2024 íntegros, `status_cargo` 100% validado. **A pré-condição do T0.3 está satisfeita —
+  o Motor v1 (045/046 + calcular-scores-v1) está desbloqueado** e volta à fila do Claude
+  (CL1-CL4 do novo doc de ciclo).
+- **Novo doc de ciclo:** `docs/DIRECAO_2026-07-12_CICLO_RJ.md` — 4 pistas (Codex C1-C4,
+  Antigravity A1-A4, Claude CL1-CL5, Theo T1-T4), com dependências e DoD por etapa. Decisão do
+  Theo: duas frentes em paralelo (dados RJ + Motor v1).
+- **Bug de integração registrado:** o WIP do Antigravity (`usePois.ts`) consulta `osm_pois` por
+  nome de município, mas o PEDIDO 06-B define `poi_osm` com `cd_municipio`/`sg_uf`. Contrato
+  canônico fixado no doc de ciclo; correção obrigatória antes do commit do WIP (etapa A2).
+- **Higiene de git:** branch `t-codex-starter-access-script` (3 commits: script de acesso starter,
+  COPY+reconnect na carga pesada, .gitignore/hook anti-segredos) mesclada na main via PR.
+- Migrations 045/046 continuam existindo só na branch `fase-3-map-clustering` — aplicação e
+  commit são o CL1/CL3 do ciclo.
+
+# DIVISAO DE AGENTES — Radar Eleitoral
+**Atualizado:** 2026-06-27 · Regra de coordenacao para NAO haver trabalho duplicado.
+
+## Principio
+1 artefato = 1 dono. Antes de construir, checar a pista. Nunca dois implementando a mesma coisa.
+Fluxo unico: **Claude especifica -> Antigravity executa exatamente aquilo -> Claude revisa -> proximo.**
+
+## Por que esta divisao (fatos, nao preferencia)
+- Claude NAO alcanca o Supabase (DNS bloqueado no ambiente) e o mount trunca gravacoes grandes -> agente errado para executar/escrever scripts que rodam.
+- Antigravity tem conexao ao banco, ambiente estavel e ja roda ETL/migrations -> agente certo para execucao.
+
+## CLAUDE — Arquiteto + Cientista de Dados + Revisor
+Dono de:
+- Auditoria (codigo, dados, modelo) e revisao do que o Antigravity produz ANTES de prod.
+- Metodologia: backtest, estatistica, criterios de aceite.
+- Especificacao (o QUE fazer): contrato de migrations/ETL/modelo, sem entregar o arquivo que roda.
+- Modelo v1 (spec matematica), documentacao, STATUS.
+NAO faz: aplicar SQL, rodar ETL, criar/editar migrations ou scripts de execucao.
+
+## ANTIGRAVITY — Engenheiro Executor
+Dono de:
+- Todas as migrations (arquivo .sql + aplicacao no Supabase).
+- Todo ETL/loaders/download TSE e scripts .py de execucao.
+- Execucao no Supabase: preflight, carga, paridade, indices, backtest com dados reais.
+Reporta resultado (numeros, logs sanitizados) para Claude revisar.
+
+## Handoff (formato do pedido)
+Claude abre um "PEDIDO" com: objetivo, contrato/colunas, criterio de aceite, comando esperado.
+Antigravity executa exatamente isso e devolve: o que rodou, numeros, veredito. Claude aprova ou pede ajuste.
+Se um script precisa mudar, Claude descreve a mudanca em TEXTO; quem edita o arquivo e o Antigravity.
+
+## Consequencia imediata (limpeza ja feita por Claude)
+- Removidos artefatos redundantes de Claude: migration 036 (view duplicada, superada pela 039),
+  037_index (indice redundante), 2 loaders de Claude (alvo/tabela errada).
+- Canonico = arquitetura do Antigravity: tabela tse_resultado_municipio_partido (038),
+  view vw_diretor_territorial_eleitoral (039), loader import_tse_municipio_partido.py.
+- d1_parity.py repontado para a tabela canonica e consertado (estava truncado).
+
+## Pendencias que passam a ser do Antigravity (dono da pista)
+1. Versionar a 047 (FK) como arquivo de migration com o DDL EXATO aplicado (proximo numero livre).
+2. Resolver colisao de numero 031 (model_versioning x tse_perfil_zona): dizer qual foi aplicada e renumerar a outra.
+3. Validar d1_parity.py no ambiente dele (Claude ajustou o alvo, mas quem roda e ele).
+
+## Pendencias que continuam com Claude
+- Revisar os resultados de preflight/carga/paridade quando o Antigravity devolver.
+- Backtest same-office 2018->2022 (spec) e spec do v1 — sem implementar em prod.
+
+## Protocolo de substituicao (handoff quando um agente estiver indisponivel)
+Se um agente estiver indisponivel e o outro assumir a tarefa dele:
+1. Ao concluir, REPORTAR: qual tarefa era, o que foi feito, arquivos/tabelas tocados, resultado/veredito.
+2. TIRAR o agente original da tarefa (marcar como reassumida) ate ele voltar — para nao haver dois no mesmo item.
+3. Registrar a troca de dono no item (owner atual + owner original + motivo/hora).
+4. Quando o agente original voltar, ele LE o reporte antes de tocar em qualquer coisa; nao refaz o que ja foi feito.
+Regra dura: uma tarefa tem UM dono ativo por vez. Substituicao e explicita e documentada, nunca silenciosa.
+
+---
+
+## ATUALIZACAO 2026-07-08 — segundo track Claude (com MCP Supabase) + grao zona
+
+Existe um SEGUNDO ambiente Claude Code neste projeto (branch `fase-3-map-clustering`), DIFERENTE
+do "Claude" descrito acima. Diferenca de capacidade: este track TEM MCP do Supabase disponivel
+(`apply_migration`, `execute_sql`, `deploy_edge_function` etc.) — a restricao "Claude NAO alcanca
+o Supabase (DNS bloqueado)" descrita no topo deste doc vale para o Claude SANDBOXED do
+CHECKPOINT_31, nao para este. Ver `CHECKPOINT_32_MOTOR_V1_ZONA_E_PEDIDO_PARTIDO.md` (raiz) para
+o relato completo da descoberta e reconciliacao.
+
+### Divisao por GRAO (nao redundante — dois graos diferentes, dois donos)
+- **Municipio** (`tse_resultado_municipio_partido` mig 038 + `vw_diretor_territorial_eleitoral`
+  mig 039): dono = track Antigravity/Claude-sandboxed (secoes acima). Fonte unica para respostas
+  do Diretor Territorial EM GRAO MUNICIPIO. Ninguem mais reagrega isso.
+- **Zona** (`mv_base_zona_cargo`, `mv_votos_partido_zona_cargo`, `fn_territorio_v1_zonas` — mig
+  046): dono = track Claude Code com MCP (este). Necessario para o mapa tatico (camadas de calor
+  por zona) e para a spec do Motor v1 (`MODEL_V1_SPEC.md`), que e sub-municipal. NAO existe
+  equivalente canonico em grao zona hoje — nao e duplicacao, e escopo novo.
+- Regra: ao construir o Diretor IA territorial (T1.4 do `PLANO_EXECUCAO_AGENTES.md`), respostas
+  em grao municipio DEVEM consumir a view 039 (nao reagregar `tse_votacao_secao`); respostas em
+  grao zona usam `fn_territorio_v1_zonas` (046).
+
+### Duplicacao de pipeline de import — DECIDIDO (2026-07-08), execucao via PEDIDO 03
+Investigado a fundo: `import_tse_municipio_partido.py` (Antigravity) so grava na tabela-fato
+(nao duplica nada). Quem duplica com `app/scripts/data/importar_tse.py` (este track) e
+`app/scripts/etl/import_votacao_com_cargo.py` (Antigravity) — os dois gravam em
+`tse_votacao_secao`, mas por fontes diferentes: o de voces le de SQLite local legado (com bug de
+duplicacao 2x conhecido, corrigido via DISTINCT); o meu baixa direto do CDN do TSE, que e a
+propria fonte que o script de voces recomenda no comentario como "ideal".
+
+**Decisao:** RJ/SP/MG/PR ja importados por voces ficam como estao (nao reprocessar). Para as
+UFs que faltam, propus (PEDIDO 03) portar a logica de download direto-do-TSE para dentro do
+padrao de import de voces (etl_runs/checksum/upsert idempotente), substituindo o caminho SQLite
+dali pra frente. `app/scripts/data/importar_tse.py` NAO deve ser rodado como pipeline paralelo
+— serve so de referencia para o PEDIDO 03. Aguardando resposta do Antigravity.
+
+### PEDIDO 02 em andamento (Antigravity)
+`docs/PEDIDO_ANTIGRAVITY_02_PR_PARTIDO.md` — `sg_partido` vazio em 100% de PR/2024/Vereador na
+tabela-fato (`tse_resultado_municipio_partido`), suspeita de bug de mapeamento de coluna no
+import de PR (que entrou por caminho fora do pipeline padrao). Bloqueia o Motor v1 (zona E
+municipio) para PR ate resolver. Ver PEDIDO para diagnostico/criterio de aceite.
+
+
+ succeeded in 7816ms:
+# PROMPT PADRÃO — COLE NO INÍCIO DE QUALQUER SESSÃO DO CODEX OU ANTIGRAVITY
+
+> Uso: copie o bloco abaixo e cole como primeira mensagem da sessão, trocando só a linha TAREFA.
+
+---
+
+Antes de qualquer coisa, leia `CLAUDE.md` na raiz deste repo. Ele é a fonte canônica de contexto: papel, stack, IDs (Supabase `oshiovjmopuyrxzborli` — NÃO o `fiukmjkixjdiomkcbdat`, que é do Sinal Verde), regras permanentes, pendências vivas e onde mexer. Não me peça contexto que já está lá e não o repita de volta no chat — assuma que eu conheço.
+
+REGRAS DE ECONOMIA DESTA SESSÃO:
+
+1. NÃO leia `MASTER_RADAR_ELEITORAL.md`, checkpoints antigos ou handoffs inteiros. Se precisar de um fato específico, procure (grep) só o trecho e leia só ele.
+2. Verifique estado ao vivo (banco, build, produção) apenas quando a tarefa depender disso — não por hábito. O que for fato estático já está no CLAUDE.md.
+3. Uma tarefa por sessão. Terminou, encerre. Assunto novo = sessão nova, sem herdar este contexto.
+4. Não cole outputs gigantes no chat (logs de build, JSON de advisor, dumps de query). Salve em arquivo `.log`/`.txt` na raiz e reporte só as 3–5 linhas que importam.
+5. Responda no formato do Theo: programação = ARQUIVO / ALTERAÇÃO / CÓDIGO. Sem introdução, sem conclusão, sem explicar conceito básico.
+6. Migration nova: use `apply_migration` (entra no histórico formal do Supabase) E registre a linha em `HANDOFF_AGENTES.md`. Depois de qualquer DDL, rode o advisor de segurança. Policy/grant/view/função NUNCA sem aprovação explícita do Theo no chat.
+7. Deploy: `vercel --prod --yes` a partir da RAIZ do repo (nunca de `app/` — o Root Directory do Vercel já é `app`).
+8. Ao terminar, valide com UMA evidência mínima (query, exit code de build, status HTTP) e reporte só o delta: o que mudou, onde, prova. Nada de relatório longo.
+9. Se descobrir fato novo permanente (regra, ID, pegadinha), acrescente ao CLAUDE.md em 1–3 linhas na seção certa — é assim que a economia se mantém.
+
+TAREFA: [descreva aqui em 1–3 linhas o que quer que ele faça]
+
+
+2026-07-19T03:16:13.141086Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+ succeeded in 8431ms:
+14:- radar_download_e_importar.py, TSE, eleitorado_local_votacao_2024.zip, sqlite3.IntegrityError, UnicodeEncodeError, OSError 28, vw_espectro_zona, geocodificado
+144:- symptom: `npx tsc --noEmit` explodes after a small War Room patch -> likely cause: the repo already has unrelated route/type failures in files such as `useEspectro.ts`, `__root.tsx`, `mapa/index.tsx`, `login/index.tsx`, `master/index.tsx`, and `onboarding/index.tsx` -> fix: separate baseline repo debt from the patch under test and stop once the new change is not the source of the remaining errors [Task 5]
+
+2026-07-19T03:16:14.485038Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw app\\supabase\\migrations\\072_fix_partidos_espectro_completo.sql; Get-Content -Raw app\\scripts\\apply_migration_psycopg2.py; rg -n -C 3 \"072|071|073\" HANDOFF_AGENTES.md" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-ChildItem -Force .secrets, app\\scripts -ErrorAction SilentlyContinue | Select-Object FullName,Name; git status --short; git branch --show-current" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+2026-07-19T03:16:29.419434Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+ succeeded in 10521ms:
+-- 072: reescreve partidos_espectro com classificacao completa e corrige bug
+-- CRITICO de join: sg_partido tinha grafia divergente da fonte real
+-- (tse_votos_zona_candidato), excluindo silenciosamente partidos inteiros
+-- do indice ideologico. Achado ao investigar reclamacao do Theo: Marica
+-- (onde ele mora, prefeitura+camara dominadas pelo PT) aparecia como
+-- "centro" (indice -0.24) quando deveria ser fortemente esquerda.
+--
+-- BUGS CONFIRMADOS (query ao vivo em tse_votos_zona_candidato RJ+PR):
+--   'UNIAO' (tabela) vs 'UNIÃO' (fonte, com acento) -- nunca casava.
+--     4.337.857 votos de UNIAO excluidos so no cargo 6/RJ.
+--   'Republicanos'/'Solidariedade' (mixed case) vs 'REPUBLICANOS'/
+--     'SOLIDARIEDADE' (fonte, maiusculas) -- nunca casavam.
+--     1.869.755 + 1.279.809 votos excluidos (SOLIDARIEDADE e o proprio
+--     partido do Beny -- o candidato ficava fora do proprio indice).
+--   'PCdoB' (tabela, sem espacos) vs 'PC do B' (fonte, com espacos) --
+--     nunca casava.
+--   Nunca cadastrados: DC, MOBILIZA, PMN, PMB, PRTB, PSC, PSTU, PCB, PCO
+--     (parties reais com votos em RJ/PR, confirmado por SELECT DISTINCT).
+--   sg_partido NAO tinha UNIQUE constraint -- registros duplicados pro
+--     mesmo partido (ex.: 'PODE' aparecia 2x com nr_partido diferente)
+--     multiplicavam o JOIN e inflavam a soma (mesma classe de bug da M-063).
+--
+-- CLASSIFICACAO: fonte primaria fornecida pelo Theo (18/07), com PT e PSOL
+-- reclassificados para extrema-esquerda por instrucao explicita dele
+-- ("nova classificacao"). DC e PODE sao "visao independente" na fonte —
+-- mantidos em 'centro' (score neutro) por nao existir handling separado
+-- no schema hoje; nota registrada em observacoes.
+--
+-- ESCOPO DO INDICE (mudanca de metodologia, autorizada pelo Theo, ajustada
+-- apos ele sugerir "2 mapas" / "1 mapa com toggle" em vez de so filtrar
+-- cargo local -- ambas eleicoes sao reais e a divergencia entre elas E a
+-- informacao estrategica, nao ruido a descartar):
+-- antes o indice somava TODOS os cargos (governador+senador+dep.federal+
+-- dep.estadual 2022 + prefeito+vereador 2024) numa unica media, diluindo
+-- tudo. Marica: PT venceu prefeitura (91.789 x 27.755 do PL) e vereanca
+-- com folga, mas Governador 2022 foi pro PL (47.295 x 39.789 do PSB) --
+-- misturados, o indice ficava proximo de zero, escondendo os dois sinais.
+--
+-- Solucao: mv_espectro_por_zona agora carrega uma coluna `cargo_grupo`
+-- com dois blocos (cada eleicao e um pleito distinto, o Theo tem razao):
+--   'local'            -> Prefeito(11) + Vereador(13)      -- poder municipal
+--   'estadual_federal' -> Presidente(1) + Governador(3) + Senador(5) +
+--                         Dep.Federal(6) + Dep.Estadual(7) -- poder estadual/nacional
+-- As views ideologicas viram parametrizadas por grupo (2 linhas por
+-- municipio/zona, uma por bloco) em vez de uma so -- o frontend decide se
+-- mostra os 2 mapas lado a lado ou um mapa com toggle de bloco.
+
+-- 1. Recria a tabela com UNIQUE em sg_partido (a chave real do JOIN;
+--    nr_partido nunca foi usado na consulta, so guardado como metadado)
+drop table if exists public.partidos_espectro cascade;
+
+create table public.partidos_espectro (
+  id            serial primary key,
+  nr_partido    integer,
+  sg_partido    text not null unique,
+  nm_partido    text not null,
+  espectro      text not null check (espectro in ('esquerda','centro-esquerda','centro','centro-direita','direita')),
+  score         integer not null check (score between 1 and 10), -- 1=extrema-esq, 10=extrema-dir
+  ativo_2026    boolean not null default true,
+  observacoes   text,
+  updated_at    timestamptz not null default now()
+);
+
+-- EXTREMA-ESQUERDA / ESQUERDA (score 1-2)
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(13,  'PT',        'Partido dos Trabalhadores',              'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(50,  'PSOL',      'Partido Socialismo e Liberdade',          'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(29,  'PCO',       'Partido da Causa Operaria',                'esquerda', 1, 'Extrema-esquerda na classificacao fornecida'),
+(65,  'PC do B',   'Partido Comunista do Brasil',              'esquerda', 2, 'Grafia real na fonte TSE: "PC do B" (com espacos) -- BUG antigo usava PCdoB'),
+(16,  'PSTU',      'Partido Socialista dos Trabalhadores Unificado', 'esquerda', 2, NULL),
+(21,  'PCB',       'Partido Comunista Brasileiro',             'esquerda', 2, NULL),
+(80,  'UP',        'Unidade Popular',                          'esquerda', 2, NULL)
+
+-- CENTRO-ESQUERDA (score 3-4)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(12,  'PDT',       'Partido Democratico Trabalhista',          'centro-esquerda', 4, NULL),
+(40,  'PSB',       'Partido Socialista Brasileiro',            'centro-esquerda', 4, NULL),
+(23,  'CIDADANIA', 'Cidadania',                                'centro-esquerda', 4, NULL),
+(43,  'PV',        'Partido Verde',                            'centro-esquerda', 4, NULL),
+(18,  'REDE',      'Rede Sustentabilidade',                    'centro-esquerda', 4, NULL)
+
+-- CENTRO (score 5) -- inclui DC e PODE ("visao independente" na fonte,
+-- sem eixo esq-dir proprio no schema atual -- mantidos neutros)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(15,  'MDB',       'Movimento Democratico Brasileiro',         'centro', 5, NULL),
+(55,  'PSD',       'Partido Social Democratico',                'centro', 5, NULL),
+(45,  'PSDB',      'Partido da Social Democracia Brasileira',   'centro-direita', 6, 'Corrigido para centro-direita apos auditoria publica (subagente, 19/07) -- consenso academico/DIAP posiciona PSDB como liberal-conservador desde os anos 90, nao centro puro'),
+(70,  'AVANTE',    'Avante',                                    'centro', 5, NULL),
+(77,  'SOLIDARIEDADE', 'Solidariedade',                          'centro', 5, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia este partido do indice (inclusive de campanhas Solidariedade, como Beny)'),
+(35,  'PMB',       'Partido da Mulher Brasileira',              'centro', 5, NULL),
+(27,  'DC',        'Democracia Crista',                         'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro'),
+(19,  'PODE',      'Podemos',                                   'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro')
+
+-- CENTRO-DIREITA (score 6)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(36,  'AGIR',      'Agir',                                      'centro-direita', 6, NULL),
+(33,  'PMN',       'Partido Mobilizacao Nacional',              'centro-direita', 6, 'Renomeado "Mobilizacao Nacional" -- ver tambem sg_partido MOBILIZA'),
+(33,  'MOBILIZA',  'Mobilizacao Nacional',                      'centro-direita', 6, 'Mesmo partido do PMN, grafia usada em pleitos recentes')
+on conflict (sg_partido) do nothing;
+
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(90,  'PROS',      'Partido Republicano da Ordem Social',        'centro-direita', 6, NULL),
+(14,  'PTB',       'Partido Trabalhista Brasileiro',             'centro-direita', 6, NULL)
+
+-- DIREITA (score 8) -- inclui PP e UNIAO BRASIL, movidos de centro-direita
+-- apos auditoria publica (subagente, 19/07): PP e heranca direta da
+-- ARENA/PDS, sempre catalogado como ala mais a direita do Centrero junto
+-- com Republicanos/PL; Uniao Brasil (fusao DEM+PSL) tem bancada
+-- evangelica/bolsonarista relevante, fontes 2025/26 colocam junto com
+-- Republicanos/PL/Novo no campo direita
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(22,  'PL',        'Partido Liberal',                            'direita', 8, NULL),
+(11,  'PP',        'Progressistas',                              'direita', 8, 'Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(44,  'UNIÃO',     'Uniao Brasil',                                'direita', 8, 'Grafia real na fonte TSE: COM ACENTO -- BUG antigo (UNIAO sem acento) excluia 4,3M votos so em RJ/cargo6. Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(28,  'PRTB',      'Partido Renovador Trabalhista Brasileiro',   'direita', 8, NULL),
+(10,  'REPUBLICANOS', 'Republicanos',                            'direita', 8, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia 1,87M votos so em RJ/cargo6'),
+(30,  'NOVO',      'Partido Novo',                                'direita', 8, NULL),
+(20,  'PSC',       'Partido Social Cristao',                      'direita', 8, NULL),
+(51,  'PATRIOTA',  'Patriota',                                    'direita', 8, NULL),
+(52,  'PRD',       'Partido Renovacao Democratica',               'direita', 8, NULL),
+(54,  'PPL',       'Partido Patria Livre',                        'direita', 8, 'Sem votos observados em RJ/PR hoje; mantido por completude'),
+(17,  'PSL',       'Partido Social Liberal',                      'direita', 8, 'Incorporado ao Uniao Brasil; sem votos observados em RJ/PR hoje, mantido por completude');
+
+create index partidos_espectro_espectro_idx on public.partidos_espectro(espectro);
+
+-- 2. Materialized view recriada: ESCOPO LOCAL (Prefeito=11, Vereador=13)
+--    -- reflete quem manda na cidade, nao mistura com eleicoes estaduais/
+--    federais. Motivo: ver comentario extenso no topo desta migration.
+drop materialized view if exists public.mv_espectro_por_zona cascade;
+
+create materialized view public.mv_espectro_por_zona as
+select v.sg_uf,
+       v.cd_municipio,
+       v.nr_zona,
+       case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end as cargo_grupo,
+       pe.espectro,
+       pe.score,
+       sum(v.qt_votos) as total_votos
+from tse_votacao_secao v
+join partidos_espectro pe on pe.sg_partido = v.sg_partido::text
+where v.cd_cargo in (1, 3, 5, 6, 7, 11, 13) -- Presidente/Governador/Senador/DepFed/DepEst/Prefeito/Vereador
+group by v.sg_uf, v.cd_municipio, v.nr_zona,
+         (case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end),
+         pe.espectro, pe.score;
+
+create unique index idx_mv_espectro_por_zona
+  on public.mv_espectro_por_zona (sg_uf, cd_municipio, nr_zona, cargo_grupo, espectro, score);
+
+create or replace view public.vw_indice_ideologico_zona
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       nr_zona,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos_zona
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, nr_zona, cargo_grupo;
+
+create or replace view public.vw_indice_ideologico_municipio
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, cargo_grupo;
+
+revoke all on public.mv_espectro_por_zona from anon, public;
+grant select on public.mv_espectro_por_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_municipio to authenticated, service_role;
+revoke all on public.vw_indice_ideologico_zona from anon;
+revoke all on public.vw_indice_ideologico_municipio from anon;
+
+notify pgrst, 'reload schema';
+
+"""Aplica migration SQL transacional via psycopg2 (fallback do apply_sql_migration.py)."""
+import sys, io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+from pathlib import Path
+import psycopg2
+from radar_secrets import RADAR_DB_URL
+
+MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "supabase" / "migrations"
+
+migration = (MIGRATIONS_DIR / Path(sys.argv[1]).name).resolve()
+assert migration.exists() and migration.parent == MIGRATIONS_DIR.resolve(), "migration invalida"
+
+sql = migration.read_text(encoding="utf-8")
+conn = psycopg2.connect(RADAR_DB_URL)
+conn.autocommit = False
+try:
+    with conn.cursor() as cur:
+        cur.execute("set statement_timeout = '600s'")
+        cur.execute(sql)
+    conn.commit()
+    print(f"APLICADA: {migration.name}")
+except Exception as e:
+    conn.rollback()
+    print(f"ROLLBACK: {e}")
+    sys.exit(1)
+finally:
+    conn.close()
+
+209-| 068 | revoke_anon_fn_zonas_refresh (fecha achado V-2 do Codex: default privileges do Supabase re-concedem EXECUTE a anon/authenticated em toda função recriada — "revoke from public" não basta. fn_refresh só service_role; fn_zonas authenticated+service_role, nunca anon. Validado com has_function_privilege) | Claude | aplicada |
+210-| 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+211-| 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+212:| 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+213:| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
+214:| 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+215:| ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+216:| ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+217:| 20260717223000 | p0_security_invoker_views_territorio_lideranca_agenda (vw_eficiencia_agenda, vw_cobertura_lideranca, vw_territorio_abandonado — ALTER VIEW security_invoker=true + REVOKE de anon/public. Achado: views tinham SELECT liberado pra anon sem autenticacao nenhuma, owner postgres com rolbypassrls=true bypassava RLS de scores_territoriais/agendas/liderancas por completo. Confirmado ao vivo com `set role anon` antes/depois. Aplicada via psql direto — sessao sem Supabase MCP disponivel; registrada manualmente em supabase_migrations.schema_migrations pra nao sair da trilha formal) | Claude | aplicada |
+218-
+219-### Frente Claude concluída — P0-1 calcular-scores + P1 varrer-noticias (17-18/07/2026 madrugada)
+220-
+
+ succeeded in 10635ms:
+
+ M app/scripts/backtest/run_backtest.py
+ M app/src/routes/espectro/index.tsx
+ M app/supabase/migrations/031_model_versioning.sql
+ M docs/BACKTEST_V0_RESULTS.md
+?? DISPATCH_CODEX_M072_ESPECTRO.md
+?? DISPATCH_CODEX_PR_CORRESPONDENCIA.md
+?? app/scripts/check.py
+?? app/scripts/check_espectro_gaps.py
+?? app/scripts/check_indices_votacao.py
+?? app/scripts/check_marica.py
+?? app/scripts/check_pg_activity.py
+?? app/scripts/check_sp_fast.py
+?? app/scripts/check_sp_readiness.py
+?? app/scripts/sp_err.txt
+?? app/scripts/sp_out.txt
+?? app/scripts/sp_readiness_out.txt
+?? app/scripts/sp_test.txt
+?? app/supabase/migrations/072_fix_partidos_espectro_completo.sql
+?? codex_m072_log.txt
+?? codex_output_c123.json
+main
+[32;1mFullName                                                                                       [0m[32;1m Name[0m
+[32;1m--------                                                                                       [0m [32;1m----[0m
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\__pycache__                    __pycache__
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\backtest                       backtest
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\data                           data
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl                            etl
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\fb_cookies                     fb_cookies
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\.env                           .env
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\.env.example                   .env.example
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\021_noticias_monitoramento.sql 021_noticias_monitoram…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\adicionar_grupos_facebook.py   adicionar_grupos_faceb…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\agendar_coleta.ps1             agendar_coleta.ps1
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\agendar_facebook.ps1           agendar_facebook.ps1
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\aplicar_022.py                 aplicar_022.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\apply_migration_psycopg2.py    apply_migration_psycop…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\apply_sql_migration.py         apply_sql_migration.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\apply-sql-migration.py         apply-sql-migration.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\audit_project_state.py         audit_project_state.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\audit-data-reality.mjs         audit-data-reality.mjs
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\audit-db-activity.py           audit-db-activity.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\checar_urls_pr.py              checar_urls_pr.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_064.py                   check_064.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_070.py                   check_070.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_accounts.py              check_accounts.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_centroides.py            check_centroides.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_columns.py               check_columns.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_count.py                 check_count.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_dist_scores.py           check_dist_scores.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_espectro_gaps.py         check_espectro_gaps.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_espectro.py              check_espectro.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_espectro2.py             check_espectro2.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_grants_068.py            check_grants_068.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_ibge_niteroi.py          check_ibge_niteroi.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_indices_votacao.py       check_indices_votacao.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_map_network.py           check_map_network.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_marica.py                check_marica.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_mv_espectro.py           check_mv_espectro.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_perfil.js                check_perfil.js
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_pg_activity.py           check_pg_activity.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_pr_import.py             check_pr_import.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_schema.py                check_schema.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_sp_fast.py               check_sp_fast.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_sp_readiness.py          check_sp_readiness.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check_status.py                check_status.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check.py                       check.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\check2.py                      check2.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\coletar_intel_social.py        coletar_intel_social.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\coletar_noticias_firecrawl.py  coletar_noticias_firec…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\coletar_noticias.py            coletar_noticias.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\corrigir_rss.py                corrigir_rss.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\create-superadmin.ps1          create-superadmin.ps1
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\delete_pr_vereador_lotes.py    delete_pr_vereador_lot…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\delete_pr_vereador.py          delete_pr_vereador.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\deploy-edge-functions.ps1      deploy-edge-functions.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\diag_scores_18_07.py           diag_scores_18_07.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\emitir-acesso-starter.py       emitir-acesso-starter.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_mg_2024.py                 etl_mg_2024.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_perfil_sp_2024.py          etl_perfil_sp_2024.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_2022.py                 etl_sp_2022.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_2024.py                 etl_sp_2024.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_err.txt                 etl_sp_err.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_log.txt                 etl_sp_log.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\etl_sp_log.txt.err             etl_sp_log.txt.err
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\extrair_grupos_reais.py        extrair_grupos_reais.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\facebook_agent_err.log         facebook_agent_err.log
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\facebook_agent.log             facebook_agent.log
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\facebook_agent.py              facebook_agent.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\facebook_scraper.py            facebook_scraper.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\fix-vercel-production.ps1      fix-vercel-production.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\generate-access-key.mjs        generate-access-key.mjs
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\geocodificar_centroides.py     geocodificar_centroide…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\geocodificar_pr_checkpoint.py  geocodificar_pr_checkp…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\get_campanhas.py               get_campanhas.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\get_candidato_perfil.py        get_candidato_perfil.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\get_openapi_spec.py            get_openapi_spec.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\get_relatorios_schema.py       get_relatorios_schema.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\get_scores.py                  get_scores.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\grupos_reais.txt               grupos_reais.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\identificar_grupos.py          identificar_grupos.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\import_log.txt                 import_log.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\import_log.txt.err             import_log.txt.err
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\importar_carga_pesada.py       importar_carga_pesada.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\importar_estados_tse.py        importar_estados_tse.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\importar_ibge_rj.py            importar_ibge_rj.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\importar_robusto.py            importar_robusto.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\importar_tse.py                importar_tse.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\inactivate_test_campaign.py    inactivate_test_campai…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\instalar_agente_windows.ps1    instalar_agente_window…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\INSTRUCOES_ANTIGRAVITY_SP.md   INSTRUCOES_ANTIGRAVITY…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\INSTRUCOES_ANTIGRAVITY.md      INSTRUCOES_ANTIGRAVITY…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\log_cand_err.txt               log_cand_err.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\log_cand.txt                   log_cand.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\pipeline_tse_supabase.py       pipeline_tse_supabase.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\processar_noticias_ia.py       processar_noticias_ia.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\radar_secrets.py               radar_secrets.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\registrar_observer.py          registrar_observer.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\run-cvp-tests.mjs              run-cvp-tests.mjs
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\salvar_credenciais_observer.py salvar_credenciais_obs…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\seed_espectro.py               seed_espectro.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\seed_fontes.py                 seed_fontes.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\seed-campanha-teste.sql        seed-campanha-teste.sql
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\setup_noticias.py              setup_noticias.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\sp_err.txt                     sp_err.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\sp_out.txt                     sp_out.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\sp_readiness_out.txt           sp_readiness_out.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\sp_test.txt                    sp_test.txt
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\test_db.js                     test_db.js
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\test_fn_zonas.py               test_fn_zonas.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\test_noticias.ts               test_noticias.ts
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\test_rpc_rest.py               test_rpc_rest.py
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\test_supabase_connection.py    test_supabase_connecti…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\teste-pipeline-v2.mjs          teste-pipeline-v2.mjs
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\teste-pipeline.mjs             teste-pipeline.mjs
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\tse_cand_2024.zip              tse_cand_2024.zip
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\tse_votacao_2024.zip           tse_votacao_2024.zip
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\verify-edge-functions.ps1      verify-edge-functions.…
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\scripts\verify-real-data-guards.mjs    verify-real-data-guard…
+
+
+2026-07-19T03:16:30.735174Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+O arquivo 072 ainda está não versionado no worktree e o histórico formal ainda não contém a M-072. A migration recria objetos com `CASCADE`, então vou validar o conteúdo integral e o estado atual antes da aplicação, sem tocar nas alterações paralelas já existentes.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command '$f='"'app\\supabase\\migrations\\072_fix_partidos_espectro_completo.sql'; "'$n=(Get-Content $f).Count; "LINES=$n"; Get-Content $f | ForEach-Object -Begin {$i=0} -Process {$i++; '"'{0,4}: {1}' -f "'$i,$_}' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+mcp: codex_apps/supabase.list_migrations started
+mcp: codex_apps/supabase.list_migrations (completed)
+ succeeded in 7058ms:
+LINES=195
+   1: -- 072: reescreve partidos_espectro com classificacao completa e corrige bug
+   2: -- CRITICO de join: sg_partido tinha grafia divergente da fonte real
+   3: -- (tse_votos_zona_candidato), excluindo silenciosamente partidos inteiros
+   4: -- do indice ideologico. Achado ao investigar reclamacao do Theo: Marica
+   5: -- (onde ele mora, prefeitura+camara dominadas pelo PT) aparecia como
+   6: -- "centro" (indice -0.24) quando deveria ser fortemente esquerda.
+   7: --
+   8: -- BUGS CONFIRMADOS (query ao vivo em tse_votos_zona_candidato RJ+PR):
+   9: --   'UNIAO' (tabela) vs 'UNIÃO' (fonte, com acento) -- nunca casava.
+  10: --     4.337.857 votos de UNIAO excluidos so no cargo 6/RJ.
+  11: --   'Republicanos'/'Solidariedade' (mixed case) vs 'REPUBLICANOS'/
+  12: --     'SOLIDARIEDADE' (fonte, maiusculas) -- nunca casavam.
+  13: --     1.869.755 + 1.279.809 votos excluidos (SOLIDARIEDADE e o proprio
+  14: --     partido do Beny -- o candidato ficava fora do proprio indice).
+  15: --   'PCdoB' (tabela, sem espacos) vs 'PC do B' (fonte, com espacos) --
+  16: --     nunca casava.
+  17: --   Nunca cadastrados: DC, MOBILIZA, PMN, PMB, PRTB, PSC, PSTU, PCB, PCO
+  18: --     (parties reais com votos em RJ/PR, confirmado por SELECT DISTINCT).
+  19: --   sg_partido NAO tinha UNIQUE constraint -- registros duplicados pro
+  20: --     mesmo partido (ex.: 'PODE' aparecia 2x com nr_partido diferente)
+  21: --     multiplicavam o JOIN e inflavam a soma (mesma classe de bug da M-063).
+  22: --
+  23: -- CLASSIFICACAO: fonte primaria fornecida pelo Theo (18/07), com PT e PSOL
+  24: -- reclassificados para extrema-esquerda por instrucao explicita dele
+  25: -- ("nova classificacao"). DC e PODE sao "visao independente" na fonte —
+  26: -- mantidos em 'centro' (score neutro) por nao existir handling separado
+  27: -- no schema hoje; nota registrada em observacoes.
+  28: --
+  29: -- ESCOPO DO INDICE (mudanca de metodologia, autorizada pelo Theo, ajustada
+  30: -- apos ele sugerir "2 mapas" / "1 mapa com toggle" em vez de so filtrar
+  31: -- cargo local -- ambas eleicoes sao reais e a divergencia entre elas E a
+  32: -- informacao estrategica, nao ruido a descartar):
+  33: -- antes o indice somava TODOS os cargos (governador+senador+dep.federal+
+  34: -- dep.estadual 2022 + prefeito+vereador 2024) numa unica media, diluindo
+  35: -- tudo. Marica: PT venceu prefeitura (91.789 x 27.755 do PL) e vereanca
+  36: -- com folga, mas Governador 2022 foi pro PL (47.295 x 39.789 do PSB) --
+  37: -- misturados, o indice ficava proximo de zero, escondendo os dois sinais.
+  38: --
+  39: -- Solucao: mv_espectro_por_zona agora carrega uma coluna `cargo_grupo`
+  40: -- com dois blocos (cada eleicao e um pleito distinto, o Theo tem razao):
+  41: --   'local'            -> Prefeito(11) + Vereador(13)      -- poder municipal
+  42: --   'estadual_federal' -> Presidente(1) + Governador(3) + Senador(5) +
+  43: --                         Dep.Federal(6) + Dep.Estadual(7) -- poder estadual/nacional
+  44: -- As views ideologicas viram parametrizadas por grupo (2 linhas por
+  45: -- municipio/zona, uma por bloco) em vez de uma so -- o frontend decide se
+  46: -- mostra os 2 mapas lado a lado ou um mapa com toggle de bloco.
+  47: 
+  48: -- 1. Recria a tabela com UNIQUE em sg_partido (a chave real do JOIN;
+  49: --    nr_partido nunca foi usado na consulta, so guardado como metadado)
+  50: drop table if exists public.partidos_espectro cascade;
+  51: 
+  52: create table public.partidos_espectro (
+  53:   id            serial primary key,
+  54:   nr_partido    integer,
+  55:   sg_partido    text not null unique,
+  56:   nm_partido    text not null,
+  57:   espectro      text not null check (espectro in ('esquerda','centro-esquerda','centro','centro-direita','direita')),
+  58:   score         integer not null check (score between 1 and 10), -- 1=extrema-esq, 10=extrema-dir
+  59:   ativo_2026    boolean not null default true,
+  60:   observacoes   text,
+  61:   updated_at    timestamptz not null default now()
+  62: );
+  63: 
+  64: -- EXTREMA-ESQUERDA / ESQUERDA (score 1-2)
+  65: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+  66: (13,  'PT',        'Partido dos Trabalhadores',              'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+  67: (50,  'PSOL',      'Partido Socialismo e Liberdade',          'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+  68: (29,  'PCO',       'Partido da Causa Operaria',                'esquerda', 1, 'Extrema-esquerda na classificacao fornecida'),
+  69: (65,  'PC do B',   'Partido Comunista do Brasil',              'esquerda', 2, 'Grafia real na fonte TSE: "PC do B" (com espacos) -- BUG antigo usava PCdoB'),
+  70: (16,  'PSTU',      'Partido Socialista dos Trabalhadores Unificado', 'esquerda', 2, NULL),
+  71: (21,  'PCB',       'Partido Comunista Brasileiro',             'esquerda', 2, NULL),
+  72: (80,  'UP',        'Unidade Popular',                          'esquerda', 2, NULL)
+  73: 
+  74: -- CENTRO-ESQUERDA (score 3-4)
+  75: ;
+  76: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+  77: (12,  'PDT',       'Partido Democratico Trabalhista',          'centro-esquerda', 4, NULL),
+  78: (40,  'PSB',       'Partido Socialista Brasileiro',            'centro-esquerda', 4, NULL),
+  79: (23,  'CIDADANIA', 'Cidadania',                                'centro-esquerda', 4, NULL),
+  80: (43,  'PV',        'Partido Verde',                            'centro-esquerda', 4, NULL),
+  81: (18,  'REDE',      'Rede Sustentabilidade',                    'centro-esquerda', 4, NULL)
+  82: 
+  83: -- CENTRO (score 5) -- inclui DC e PODE ("visao independente" na fonte,
+  84: -- sem eixo esq-dir proprio no schema atual -- mantidos neutros)
+  85: ;
+  86: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+  87: (15,  'MDB',       'Movimento Democratico Brasileiro',         'centro', 5, NULL),
+  88: (55,  'PSD',       'Partido Social Democratico',                'centro', 5, NULL),
+  89: (45,  'PSDB',      'Partido da Social Democracia Brasileira',   'centro-direita', 6, 'Corrigido para centro-direita apos auditoria publica (subagente, 19/07) -- consenso academico/DIAP posiciona PSDB como liberal-conservador desde os anos 90, nao centro puro'),
+  90: (70,  'AVANTE',    'Avante',                                    'centro', 5, NULL),
+  91: (77,  'SOLIDARIEDADE', 'Solidariedade',                          'centro', 5, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia este partido do indice (inclusive de campanhas Solidariedade, como Beny)'),
+  92: (35,  'PMB',       'Partido da Mulher Brasileira',              'centro', 5, NULL),
+  93: (27,  'DC',        'Democracia Crista',                         'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro'),
+  94: (19,  'PODE',      'Podemos',                                   'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro')
+  95: 
+  96: -- CENTRO-DIREITA (score 6)
+  97: ;
+  98: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+  99: (36,  'AGIR',      'Agir',                                      'centro-direita', 6, NULL),
+ 100: (33,  'PMN',       'Partido Mobilizacao Nacional',              'centro-direita', 6, 'Renomeado "Mobilizacao Nacional" -- ver tambem sg_partido MOBILIZA'),
+ 101: (33,  'MOBILIZA',  'Mobilizacao Nacional',                      'centro-direita', 6, 'Mesmo partido do PMN, grafia usada em pleitos recentes')
+ 102: on conflict (sg_partido) do nothing;
+ 103: 
+ 104: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+ 105: (90,  'PROS',      'Partido Republicano da Ordem Social',        'centro-direita', 6, NULL),
+ 106: (14,  'PTB',       'Partido Trabalhista Brasileiro',             'centro-direita', 6, NULL)
+ 107: 
+ 108: -- DIREITA (score 8) -- inclui PP e UNIAO BRASIL, movidos de centro-direita
+ 109: -- apos auditoria publica (subagente, 19/07): PP e heranca direta da
+ 110: -- ARENA/PDS, sempre catalogado como ala mais a direita do Centrero junto
+ 111: -- com Republicanos/PL; Uniao Brasil (fusao DEM+PSL) tem bancada
+ 112: -- evangelica/bolsonarista relevante, fontes 2025/26 colocam junto com
+ 113: -- Republicanos/PL/Novo no campo direita
+ 114: ;
+ 115: insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+ 116: (22,  'PL',        'Partido Liberal',                            'direita', 8, NULL),
+ 117: (11,  'PP',        'Progressistas',                              'direita', 8, 'Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+ 118: (44,  'UNIÃO',     'Uniao Brasil',                                'direita', 8, 'Grafia real na fonte TSE: COM ACENTO -- BUG antigo (UNIAO sem acento) excluia 4,3M votos so em RJ/cargo6. Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+ 119: (28,  'PRTB',      'Partido Renovador Trabalhista Brasileiro',   'direita', 8, NULL),
+ 120: (10,  'REPUBLICANOS', 'Republicanos',                            'direita', 8, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia 1,87M votos so em RJ/cargo6'),
+ 121: (30,  'NOVO',      'Partido Novo',                                'direita', 8, NULL),
+ 122: (20,  'PSC',       'Partido Social Cristao',                      'direita', 8, NULL),
+ 123: (51,  'PATRIOTA',  'Patriota',                                    'direita', 8, NULL),
+ 124: (52,  'PRD',       'Partido Renovacao Democratica',               'direita', 8, NULL),
+ 125: (54,  'PPL',       'Partido Patria Livre',                        'direita', 8, 'Sem votos observados em RJ/PR hoje; mantido por completude'),
+ 126: (17,  'PSL',       'Partido Social Liberal',                      'direita', 8, 'Incorporado ao Uniao Brasil; sem votos observados em RJ/PR hoje, mantido por completude');
+ 127: 
+ 128: create index partidos_espectro_espectro_idx on public.partidos_espectro(espectro);
+ 129: 
+ 130: -- 2. Materialized view recriada: ESCOPO LOCAL (Prefeito=11, Vereador=13)
+ 131: --    -- reflete quem manda na cidade, nao mistura com eleicoes estaduais/
+ 132: --    federais. Motivo: ver comentario extenso no topo desta migration.
+ 133: drop materialized view if exists public.mv_espectro_por_zona cascade;
+ 134: 
+ 135: create materialized view public.mv_espectro_por_zona as
+ 136: select v.sg_uf,
+ 137:        v.cd_municipio,
+ 138:        v.nr_zona,
+ 139:        case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end as cargo_grupo,
+ 140:        pe.espectro,
+ 141:        pe.score,
+ 142:        sum(v.qt_votos) as total_votos
+ 143: from tse_votacao_secao v
+ 144: join partidos_espectro pe on pe.sg_partido = v.sg_partido::text
+ 145: where v.cd_cargo in (1, 3, 5, 6, 7, 11, 13) -- Presidente/Governador/Senador/DepFed/DepEst/Prefeito/Vereador
+ 146: group by v.sg_uf, v.cd_municipio, v.nr_zona,
+ 147:          (case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end),
+ 148:          pe.espectro, pe.score;
+ 149: 
+ 150: create unique index idx_mv_espectro_por_zona
+ 151:   on public.mv_espectro_por_zona (sg_uf, cd_municipio, nr_zona, cargo_grupo, espectro, score);
+ 152: 
+ 153: create or replace view public.vw_indice_ideologico_zona
+ 154: with (security_invoker = true) as
+ 155: select sg_uf,
+ 156:        cd_municipio,
+ 157:        nr_zona,
+ 158:        cargo_grupo,
+ 159:        round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+ 160:        case
+ 161:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+ 162:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+ 163:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+ 164:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+ 165:          else 'direita'
+ 166:        end as classificacao,
+ 167:        sum(total_votos) as total_votos_zona
+ 168: from public.mv_espectro_por_zona
+ 169: group by sg_uf, cd_municipio, nr_zona, cargo_grupo;
+ 170: 
+ 171: create or replace view public.vw_indice_ideologico_municipio
+ 172: with (security_invoker = true) as
+ 173: select sg_uf,
+ 174:        cd_municipio,
+ 175:        cargo_grupo,
+ 176:        round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+ 177:        case
+ 178:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+ 179:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+ 180:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+ 181:          when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+ 182:          else 'direita'
+ 183:        end as classificacao,
+ 184:        sum(total_votos) as total_votos
+ 185: from public.mv_espectro_por_zona
+ 186: group by sg_uf, cd_municipio, cargo_grupo;
+ 187: 
+ 188: revoke all on public.mv_espectro_por_zona from anon, public;
+ 189: grant select on public.mv_espectro_por_zona to authenticated, service_role;
+ 190: grant select on public.vw_indice_ideologico_zona to authenticated, service_role;
+ 191: grant select on public.vw_indice_ideologico_municipio to authenticated, service_role;
+ 192: revoke all on public.vw_indice_ideologico_zona from anon;
+ 193: revoke all on public.vw_indice_ideologico_municipio from anon;
+ 194: 
+ 195: notify pgrst, 'reload schema';
+
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:16:50.051115Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+2026-07-19T03:16:51.299969Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A leitura integral confirmou a alteração de metodologia autorizada: dois grupos de cargo e grants apenas para `authenticated`/`service_role`. Vou aplicar exatamente o SQL atual pelo mecanismo formal de migration e, em seguida, rodar as quatro auditorias pedidas.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw app\\supabase\\migrations\\072_fix_partidos_espectro_completo.sql" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 2166ms:
+-- 072: reescreve partidos_espectro com classificacao completa e corrige bug
+-- CRITICO de join: sg_partido tinha grafia divergente da fonte real
+-- (tse_votos_zona_candidato), excluindo silenciosamente partidos inteiros
+-- do indice ideologico. Achado ao investigar reclamacao do Theo: Marica
+-- (onde ele mora, prefeitura+camara dominadas pelo PT) aparecia como
+-- "centro" (indice -0.24) quando deveria ser fortemente esquerda.
+--
+-- BUGS CONFIRMADOS (query ao vivo em tse_votos_zona_candidato RJ+PR):
+--   'UNIAO' (tabela) vs 'UNIÃO' (fonte, com acento) -- nunca casava.
+--     4.337.857 votos de UNIAO excluidos so no cargo 6/RJ.
+--   'Republicanos'/'Solidariedade' (mixed case) vs 'REPUBLICANOS'/
+--     'SOLIDARIEDADE' (fonte, maiusculas) -- nunca casavam.
+--     1.869.755 + 1.279.809 votos excluidos (SOLIDARIEDADE e o proprio
+--     partido do Beny -- o candidato ficava fora do proprio indice).
+--   'PCdoB' (tabela, sem espacos) vs 'PC do B' (fonte, com espacos) --
+--     nunca casava.
+--   Nunca cadastrados: DC, MOBILIZA, PMN, PMB, PRTB, PSC, PSTU, PCB, PCO
+--     (parties reais com votos em RJ/PR, confirmado por SELECT DISTINCT).
+--   sg_partido NAO tinha UNIQUE constraint -- registros duplicados pro
+--     mesmo partido (ex.: 'PODE' aparecia 2x com nr_partido diferente)
+--     multiplicavam o JOIN e inflavam a soma (mesma classe de bug da M-063).
+--
+-- CLASSIFICACAO: fonte primaria fornecida pelo Theo (18/07), com PT e PSOL
+-- reclassificados para extrema-esquerda por instrucao explicita dele
+-- ("nova classificacao"). DC e PODE sao "visao independente" na fonte —
+-- mantidos em 'centro' (score neutro) por nao existir handling separado
+-- no schema hoje; nota registrada em observacoes.
+--
+-- ESCOPO DO INDICE (mudanca de metodologia, autorizada pelo Theo, ajustada
+-- apos ele sugerir "2 mapas" / "1 mapa com toggle" em vez de so filtrar
+-- cargo local -- ambas eleicoes sao reais e a divergencia entre elas E a
+-- informacao estrategica, nao ruido a descartar):
+-- antes o indice somava TODOS os cargos (governador+senador+dep.federal+
+-- dep.estadual 2022 + prefeito+vereador 2024) numa unica media, diluindo
+-- tudo. Marica: PT venceu prefeitura (91.789 x 27.755 do PL) e vereanca
+-- com folga, mas Governador 2022 foi pro PL (47.295 x 39.789 do PSB) --
+-- misturados, o indice ficava proximo de zero, escondendo os dois sinais.
+--
+-- Solucao: mv_espectro_por_zona agora carrega uma coluna `cargo_grupo`
+-- com dois blocos (cada eleicao e um pleito distinto, o Theo tem razao):
+--   'local'            -> Prefeito(11) + Vereador(13)      -- poder municipal
+--   'estadual_federal' -> Presidente(1) + Governador(3) + Senador(5) +
+--                         Dep.Federal(6) + Dep.Estadual(7) -- poder estadual/nacional
+-- As views ideologicas viram parametrizadas por grupo (2 linhas por
+-- municipio/zona, uma por bloco) em vez de uma so -- o frontend decide se
+-- mostra os 2 mapas lado a lado ou um mapa com toggle de bloco.
+
+-- 1. Recria a tabela com UNIQUE em sg_partido (a chave real do JOIN;
+--    nr_partido nunca foi usado na consulta, so guardado como metadado)
+drop table if exists public.partidos_espectro cascade;
+
+create table public.partidos_espectro (
+  id            serial primary key,
+  nr_partido    integer,
+  sg_partido    text not null unique,
+  nm_partido    text not null,
+  espectro      text not null check (espectro in ('esquerda','centro-esquerda','centro','centro-direita','direita')),
+  score         integer not null check (score between 1 and 10), -- 1=extrema-esq, 10=extrema-dir
+  ativo_2026    boolean not null default true,
+  observacoes   text,
+  updated_at    timestamptz not null default now()
+);
+
+-- EXTREMA-ESQUERDA / ESQUERDA (score 1-2)
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(13,  'PT',        'Partido dos Trabalhadores',              'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(50,  'PSOL',      'Partido Socialismo e Liberdade',          'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(29,  'PCO',       'Partido da Causa Operaria',                'esquerda', 1, 'Extrema-esquerda na classificacao fornecida'),
+(65,  'PC do B',   'Partido Comunista do Brasil',              'esquerda', 2, 'Grafia real na fonte TSE: "PC do B" (com espacos) -- BUG antigo usava PCdoB'),
+(16,  'PSTU',      'Partido Socialista dos Trabalhadores Unificado', 'esquerda', 2, NULL),
+(21,  'PCB',       'Partido Comunista Brasileiro',             'esquerda', 2, NULL),
+(80,  'UP',        'Unidade Popular',                          'esquerda', 2, NULL)
+
+-- CENTRO-ESQUERDA (score 3-4)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(12,  'PDT',       'Partido Democratico Trabalhista',          'centro-esquerda', 4, NULL),
+(40,  'PSB',       'Partido Socialista Brasileiro',            'centro-esquerda', 4, NULL),
+(23,  'CIDADANIA', 'Cidadania',                                'centro-esquerda', 4, NULL),
+(43,  'PV',        'Partido Verde',                            'centro-esquerda', 4, NULL),
+(18,  'REDE',      'Rede Sustentabilidade',                    'centro-esquerda', 4, NULL)
+
+-- CENTRO (score 5) -- inclui DC e PODE ("visao independente" na fonte,
+-- sem eixo esq-dir proprio no schema atual -- mantidos neutros)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(15,  'MDB',       'Movimento Democratico Brasileiro',         'centro', 5, NULL),
+(55,  'PSD',       'Partido Social Democratico',                'centro', 5, NULL),
+(45,  'PSDB',      'Partido da Social Democracia Brasileira',   'centro-direita', 6, 'Corrigido para centro-direita apos auditoria publica (subagente, 19/07) -- consenso academico/DIAP posiciona PSDB como liberal-conservador desde os anos 90, nao centro puro'),
+(70,  'AVANTE',    'Avante',                                    'centro', 5, NULL),
+(77,  'SOLIDARIEDADE', 'Solidariedade',                          'centro', 5, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia este partido do indice (inclusive de campanhas Solidariedade, como Beny)'),
+(35,  'PMB',       'Partido da Mulher Brasileira',              'centro', 5, NULL),
+(27,  'DC',        'Democracia Crista',                         'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro'),
+(19,  'PODE',      'Podemos',                                   'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro')
+
+-- CENTRO-DIREITA (score 6)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(36,  'AGIR',      'Agir',                                      'centro-direita', 6, NULL),
+(33,  'PMN',       'Partido Mobilizacao Nacional',              'centro-direita', 6, 'Renomeado "Mobilizacao Nacional" -- ver tambem sg_partido MOBILIZA'),
+(33,  'MOBILIZA',  'Mobilizacao Nacional',                      'centro-direita', 6, 'Mesmo partido do PMN, grafia usada em pleitos recentes')
+on conflict (sg_partido) do nothing;
+
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(90,  'PROS',      'Partido Republicano da Ordem Social',        'centro-direita', 6, NULL),
+(14,  'PTB',       'Partido Trabalhista Brasileiro',             'centro-direita', 6, NULL)
+
+-- DIREITA (score 8) -- inclui PP e UNIAO BRASIL, movidos de centro-direita
+-- apos auditoria publica (subagente, 19/07): PP e heranca direta da
+-- ARENA/PDS, sempre catalogado como ala mais a direita do Centrero junto
+-- com Republicanos/PL; Uniao Brasil (fusao DEM+PSL) tem bancada
+-- evangelica/bolsonarista relevante, fontes 2025/26 colocam junto com
+-- Republicanos/PL/Novo no campo direita
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(22,  'PL',        'Partido Liberal',                            'direita', 8, NULL),
+(11,  'PP',        'Progressistas',                              'direita', 8, 'Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(44,  'UNIÃO',     'Uniao Brasil',                                'direita', 8, 'Grafia real na fonte TSE: COM ACENTO -- BUG antigo (UNIAO sem acento) excluia 4,3M votos so em RJ/cargo6. Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(28,  'PRTB',      'Partido Renovador Trabalhista Brasileiro',   'direita', 8, NULL),
+(10,  'REPUBLICANOS', 'Republicanos',                            'direita', 8, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia 1,87M votos so em RJ/cargo6'),
+(30,  'NOVO',      'Partido Novo',                                'direita', 8, NULL),
+(20,  'PSC',       'Partido Social Cristao',                      'direita', 8, NULL),
+(51,  'PATRIOTA',  'Patriota',                                    'direita', 8, NULL),
+(52,  'PRD',       'Partido Renovacao Democratica',               'direita', 8, NULL),
+(54,  'PPL',       'Partido Patria Livre',                        'direita', 8, 'Sem votos observados em RJ/PR hoje; mantido por completude'),
+(17,  'PSL',       'Partido Social Liberal',                      'direita', 8, 'Incorporado ao Uniao Brasil; sem votos observados em RJ/PR hoje, mantido por completude');
+
+create index partidos_espectro_espectro_idx on public.partidos_espectro(espectro);
+
+-- 2. Materialized view recriada: ESCOPO LOCAL (Prefeito=11, Vereador=13)
+--    -- reflete quem manda na cidade, nao mistura com eleicoes estaduais/
+--    federais. Motivo: ver comentario extenso no topo desta migration.
+drop materialized view if exists public.mv_espectro_por_zona cascade;
+
+create materialized view public.mv_espectro_por_zona as
+select v.sg_uf,
+       v.cd_municipio,
+       v.nr_zona,
+       case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end as cargo_grupo,
+       pe.espectro,
+       pe.score,
+       sum(v.qt_votos) as total_votos
+from tse_votacao_secao v
+join partidos_espectro pe on pe.sg_partido = v.sg_partido::text
+where v.cd_cargo in (1, 3, 5, 6, 7, 11, 13) -- Presidente/Governador/Senador/DepFed/DepEst/Prefeito/Vereador
+group by v.sg_uf, v.cd_municipio, v.nr_zona,
+         (case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end),
+         pe.espectro, pe.score;
+
+create unique index idx_mv_espectro_por_zona
+  on public.mv_espectro_por_zona (sg_uf, cd_municipio, nr_zona, cargo_grupo, espectro, score);
+
+create or replace view public.vw_indice_ideologico_zona
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       nr_zona,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos_zona
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, nr_zona, cargo_grupo;
+
+create or replace view public.vw_indice_ideologico_municipio
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, cargo_grupo;
+
+revoke all on public.mv_espectro_por_zona from anon, public;
+grant select on public.mv_espectro_por_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_municipio to authenticated, service_role;
+revoke all on public.vw_indice_ideologico_zona from anon;
+revoke all on public.vw_indice_ideologico_municipio from anon;
+
+notify pgrst, 'reload schema';
+
+
+mcp: codex_apps/supabase.apply_migration started
+mcp: codex_apps/supabase.apply_migration (failed)
+2026-07-19T03:17:00.837162Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.get_advisors started
+mcp: codex_apps/supabase.get_advisors (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:17:26.586799Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:17:38.003988Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:17:49.468316Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A aplicação retornou sucesso e a auditoria pós-DDL está em execução. A soma de votos é a consulta mais pesada; aguardo a resposta do banco antes de registrar a migration no handoff.
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (failed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.get_project_url started
+mcp: codex_apps/supabase.get_publishable_keys started
+mcp: codex_apps/supabase.get_project_url (completed)
+mcp: codex_apps/supabase.get_publishable_keys (completed)
+2026-07-19T03:18:07.741771Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A auditoria identificou que a primeira chamada formal não alterou o banco: o histórico não recebeu a 072 e os 13 partidos continuam sem match. Não vou reportar isso como aplicado; vou reaplicar agora e exigir confirmação pelo histórico e pelos resultados pós-migration.
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw app\\supabase\\migrations\\072_fix_partidos_espectro_completo.sql" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 1943ms:
+-- 072: reescreve partidos_espectro com classificacao completa e corrige bug
+-- CRITICO de join: sg_partido tinha grafia divergente da fonte real
+-- (tse_votos_zona_candidato), excluindo silenciosamente partidos inteiros
+-- do indice ideologico. Achado ao investigar reclamacao do Theo: Marica
+-- (onde ele mora, prefeitura+camara dominadas pelo PT) aparecia como
+-- "centro" (indice -0.24) quando deveria ser fortemente esquerda.
+--
+-- BUGS CONFIRMADOS (query ao vivo em tse_votos_zona_candidato RJ+PR):
+--   'UNIAO' (tabela) vs 'UNIÃO' (fonte, com acento) -- nunca casava.
+--     4.337.857 votos de UNIAO excluidos so no cargo 6/RJ.
+--   'Republicanos'/'Solidariedade' (mixed case) vs 'REPUBLICANOS'/
+--     'SOLIDARIEDADE' (fonte, maiusculas) -- nunca casavam.
+--     1.869.755 + 1.279.809 votos excluidos (SOLIDARIEDADE e o proprio
+--     partido do Beny -- o candidato ficava fora do proprio indice).
+--   'PCdoB' (tabela, sem espacos) vs 'PC do B' (fonte, com espacos) --
+--     nunca casava.
+--   Nunca cadastrados: DC, MOBILIZA, PMN, PMB, PRTB, PSC, PSTU, PCB, PCO
+--     (parties reais com votos em RJ/PR, confirmado por SELECT DISTINCT).
+--   sg_partido NAO tinha UNIQUE constraint -- registros duplicados pro
+--     mesmo partido (ex.: 'PODE' aparecia 2x com nr_partido diferente)
+--     multiplicavam o JOIN e inflavam a soma (mesma classe de bug da M-063).
+--
+-- CLASSIFICACAO: fonte primaria fornecida pelo Theo (18/07), com PT e PSOL
+-- reclassificados para extrema-esquerda por instrucao explicita dele
+-- ("nova classificacao"). DC e PODE sao "visao independente" na fonte —
+-- mantidos em 'centro' (score neutro) por nao existir handling separado
+-- no schema hoje; nota registrada em observacoes.
+--
+-- ESCOPO DO INDICE (mudanca de metodologia, autorizada pelo Theo, ajustada
+-- apos ele sugerir "2 mapas" / "1 mapa com toggle" em vez de so filtrar
+-- cargo local -- ambas eleicoes sao reais e a divergencia entre elas E a
+-- informacao estrategica, nao ruido a descartar):
+-- antes o indice somava TODOS os cargos (governador+senador+dep.federal+
+-- dep.estadual 2022 + prefeito+vereador 2024) numa unica media, diluindo
+-- tudo. Marica: PT venceu prefeitura (91.789 x 27.755 do PL) e vereanca
+-- com folga, mas Governador 2022 foi pro PL (47.295 x 39.789 do PSB) --
+-- misturados, o indice ficava proximo de zero, escondendo os dois sinais.
+--
+-- Solucao: mv_espectro_por_zona agora carrega uma coluna `cargo_grupo`
+-- com dois blocos (cada eleicao e um pleito distinto, o Theo tem razao):
+--   'local'            -> Prefeito(11) + Vereador(13)      -- poder municipal
+--   'estadual_federal' -> Presidente(1) + Governador(3) + Senador(5) +
+--                         Dep.Federal(6) + Dep.Estadual(7) -- poder estadual/nacional
+-- As views ideologicas viram parametrizadas por grupo (2 linhas por
+-- municipio/zona, uma por bloco) em vez de uma so -- o frontend decide se
+-- mostra os 2 mapas lado a lado ou um mapa com toggle de bloco.
+
+-- 1. Recria a tabela com UNIQUE em sg_partido (a chave real do JOIN;
+--    nr_partido nunca foi usado na consulta, so guardado como metadado)
+drop table if exists public.partidos_espectro cascade;
+
+create table public.partidos_espectro (
+  id            serial primary key,
+  nr_partido    integer,
+  sg_partido    text not null unique,
+  nm_partido    text not null,
+  espectro      text not null check (espectro in ('esquerda','centro-esquerda','centro','centro-direita','direita')),
+  score         integer not null check (score between 1 and 10), -- 1=extrema-esq, 10=extrema-dir
+  ativo_2026    boolean not null default true,
+  observacoes   text,
+  updated_at    timestamptz not null default now()
+);
+
+-- EXTREMA-ESQUERDA / ESQUERDA (score 1-2)
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(13,  'PT',        'Partido dos Trabalhadores',              'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(50,  'PSOL',      'Partido Socialismo e Liberdade',          'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(29,  'PCO',       'Partido da Causa Operaria',                'esquerda', 1, 'Extrema-esquerda na classificacao fornecida'),
+(65,  'PC do B',   'Partido Comunista do Brasil',              'esquerda', 2, 'Grafia real na fonte TSE: "PC do B" (com espacos) -- BUG antigo usava PCdoB'),
+(16,  'PSTU',      'Partido Socialista dos Trabalhadores Unificado', 'esquerda', 2, NULL),
+(21,  'PCB',       'Partido Comunista Brasileiro',             'esquerda', 2, NULL),
+(80,  'UP',        'Unidade Popular',                          'esquerda', 2, NULL)
+
+-- CENTRO-ESQUERDA (score 3-4)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(12,  'PDT',       'Partido Democratico Trabalhista',          'centro-esquerda', 4, NULL),
+(40,  'PSB',       'Partido Socialista Brasileiro',            'centro-esquerda', 4, NULL),
+(23,  'CIDADANIA', 'Cidadania',                                'centro-esquerda', 4, NULL),
+(43,  'PV',        'Partido Verde',                            'centro-esquerda', 4, NULL),
+(18,  'REDE',      'Rede Sustentabilidade',                    'centro-esquerda', 4, NULL)
+
+-- CENTRO (score 5) -- inclui DC e PODE ("visao independente" na fonte,
+-- sem eixo esq-dir proprio no schema atual -- mantidos neutros)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(15,  'MDB',       'Movimento Democratico Brasileiro',         'centro', 5, NULL),
+(55,  'PSD',       'Partido Social Democratico',                'centro', 5, NULL),
+(45,  'PSDB',      'Partido da Social Democracia Brasileira',   'centro-direita', 6, 'Corrigido para centro-direita apos auditoria publica (subagente, 19/07) -- consenso academico/DIAP posiciona PSDB como liberal-conservador desde os anos 90, nao centro puro'),
+(70,  'AVANTE',    'Avante',                                    'centro', 5, NULL),
+(77,  'SOLIDARIEDADE', 'Solidariedade',                          'centro', 5, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia este partido do indice (inclusive de campanhas Solidariedade, como Beny)'),
+(35,  'PMB',       'Partido da Mulher Brasileira',              'centro', 5, NULL),
+(27,  'DC',        'Democracia Crista',                         'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro'),
+(19,  'PODE',      'Podemos',                                   'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro')
+
+-- CENTRO-DIREITA (score 6)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(36,  'AGIR',      'Agir',                                      'centro-direita', 6, NULL),
+(33,  'PMN',       'Partido Mobilizacao Nacional',              'centro-direita', 6, 'Renomeado "Mobilizacao Nacional" -- ver tambem sg_partido MOBILIZA'),
+(33,  'MOBILIZA',  'Mobilizacao Nacional',                      'centro-direita', 6, 'Mesmo partido do PMN, grafia usada em pleitos recentes')
+on conflict (sg_partido) do nothing;
+
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(90,  'PROS',      'Partido Republicano da Ordem Social',        'centro-direita', 6, NULL),
+(14,  'PTB',       'Partido Trabalhista Brasileiro',             'centro-direita', 6, NULL)
+
+-- DIREITA (score 8) -- inclui PP e UNIAO BRASIL, movidos de centro-direita
+-- apos auditoria publica (subagente, 19/07): PP e heranca direta da
+-- ARENA/PDS, sempre catalogado como ala mais a direita do Centrero junto
+-- com Republicanos/PL; Uniao Brasil (fusao DEM+PSL) tem bancada
+-- evangelica/bolsonarista relevante, fontes 2025/26 colocam junto com
+-- Republicanos/PL/Novo no campo direita
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(22,  'PL',        'Partido Liberal',                            'direita', 8, NULL),
+(11,  'PP',        'Progressistas',                              'direita', 8, 'Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(44,  'UNIÃO',     'Uniao Brasil',                                'direita', 8, 'Grafia real na fonte TSE: COM ACENTO -- BUG antigo (UNIAO sem acento) excluia 4,3M votos so em RJ/cargo6. Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(28,  'PRTB',      'Partido Renovador Trabalhista Brasileiro',   'direita', 8, NULL),
+(10,  'REPUBLICANOS', 'Republicanos',                            'direita', 8, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia 1,87M votos so em RJ/cargo6'),
+(30,  'NOVO',      'Partido Novo',                                'direita', 8, NULL),
+(20,  'PSC',       'Partido Social Cristao',                      'direita', 8, NULL),
+(51,  'PATRIOTA',  'Patriota',                                    'direita', 8, NULL),
+(52,  'PRD',       'Partido Renovacao Democratica',               'direita', 8, NULL),
+(54,  'PPL',       'Partido Patria Livre',                        'direita', 8, 'Sem votos observados em RJ/PR hoje; mantido por completude'),
+(17,  'PSL',       'Partido Social Liberal',                      'direita', 8, 'Incorporado ao Uniao Brasil; sem votos observados em RJ/PR hoje, mantido por completude');
+
+create index partidos_espectro_espectro_idx on public.partidos_espectro(espectro);
+
+-- 2. Materialized view recriada: ESCOPO LOCAL (Prefeito=11, Vereador=13)
+--    -- reflete quem manda na cidade, nao mistura com eleicoes estaduais/
+--    federais. Motivo: ver comentario extenso no topo desta migration.
+drop materialized view if exists public.mv_espectro_por_zona cascade;
+
+create materialized view public.mv_espectro_por_zona as
+select v.sg_uf,
+       v.cd_municipio,
+       v.nr_zona,
+       case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end as cargo_grupo,
+       pe.espectro,
+       pe.score,
+       sum(v.qt_votos) as total_votos
+from tse_votacao_secao v
+join partidos_espectro pe on pe.sg_partido = v.sg_partido::text
+where v.cd_cargo in (1, 3, 5, 6, 7, 11, 13) -- Presidente/Governador/Senador/DepFed/DepEst/Prefeito/Vereador
+group by v.sg_uf, v.cd_municipio, v.nr_zona,
+         (case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end),
+         pe.espectro, pe.score;
+
+create unique index idx_mv_espectro_por_zona
+  on public.mv_espectro_por_zona (sg_uf, cd_municipio, nr_zona, cargo_grupo, espectro, score);
+
+create or replace view public.vw_indice_ideologico_zona
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       nr_zona,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos_zona
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, nr_zona, cargo_grupo;
+
+create or replace view public.vw_indice_ideologico_municipio
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, cargo_grupo;
+
+revoke all on public.mv_espectro_por_zona from anon, public;
+grant select on public.mv_espectro_por_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_municipio to authenticated, service_role;
+revoke all on public.vw_indice_ideologico_zona from anon;
+revoke all on public.vw_indice_ideologico_municipio from anon;
+
+notify pgrst, 'reload schema';
+
+
+mcp: codex_apps/supabase.apply_migration started
+mcp: codex_apps/supabase.apply_migration (failed)
+2026-07-19T03:18:20.102185Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "Get-Content -Raw app\\supabase\\migrations\\072_fix_partidos_espectro_completo.sql" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 1916ms:
+-- 072: reescreve partidos_espectro com classificacao completa e corrige bug
+-- CRITICO de join: sg_partido tinha grafia divergente da fonte real
+-- (tse_votos_zona_candidato), excluindo silenciosamente partidos inteiros
+-- do indice ideologico. Achado ao investigar reclamacao do Theo: Marica
+-- (onde ele mora, prefeitura+camara dominadas pelo PT) aparecia como
+-- "centro" (indice -0.24) quando deveria ser fortemente esquerda.
+--
+-- BUGS CONFIRMADOS (query ao vivo em tse_votos_zona_candidato RJ+PR):
+--   'UNIAO' (tabela) vs 'UNIÃO' (fonte, com acento) -- nunca casava.
+--     4.337.857 votos de UNIAO excluidos so no cargo 6/RJ.
+--   'Republicanos'/'Solidariedade' (mixed case) vs 'REPUBLICANOS'/
+--     'SOLIDARIEDADE' (fonte, maiusculas) -- nunca casavam.
+--     1.869.755 + 1.279.809 votos excluidos (SOLIDARIEDADE e o proprio
+--     partido do Beny -- o candidato ficava fora do proprio indice).
+--   'PCdoB' (tabela, sem espacos) vs 'PC do B' (fonte, com espacos) --
+--     nunca casava.
+--   Nunca cadastrados: DC, MOBILIZA, PMN, PMB, PRTB, PSC, PSTU, PCB, PCO
+--     (parties reais com votos em RJ/PR, confirmado por SELECT DISTINCT).
+--   sg_partido NAO tinha UNIQUE constraint -- registros duplicados pro
+--     mesmo partido (ex.: 'PODE' aparecia 2x com nr_partido diferente)
+--     multiplicavam o JOIN e inflavam a soma (mesma classe de bug da M-063).
+--
+-- CLASSIFICACAO: fonte primaria fornecida pelo Theo (18/07), com PT e PSOL
+-- reclassificados para extrema-esquerda por instrucao explicita dele
+-- ("nova classificacao"). DC e PODE sao "visao independente" na fonte —
+-- mantidos em 'centro' (score neutro) por nao existir handling separado
+-- no schema hoje; nota registrada em observacoes.
+--
+-- ESCOPO DO INDICE (mudanca de metodologia, autorizada pelo Theo, ajustada
+-- apos ele sugerir "2 mapas" / "1 mapa com toggle" em vez de so filtrar
+-- cargo local -- ambas eleicoes sao reais e a divergencia entre elas E a
+-- informacao estrategica, nao ruido a descartar):
+-- antes o indice somava TODOS os cargos (governador+senador+dep.federal+
+-- dep.estadual 2022 + prefeito+vereador 2024) numa unica media, diluindo
+-- tudo. Marica: PT venceu prefeitura (91.789 x 27.755 do PL) e vereanca
+-- com folga, mas Governador 2022 foi pro PL (47.295 x 39.789 do PSB) --
+-- misturados, o indice ficava proximo de zero, escondendo os dois sinais.
+--
+-- Solucao: mv_espectro_por_zona agora carrega uma coluna `cargo_grupo`
+-- com dois blocos (cada eleicao e um pleito distinto, o Theo tem razao):
+--   'local'            -> Prefeito(11) + Vereador(13)      -- poder municipal
+--   'estadual_federal' -> Presidente(1) + Governador(3) + Senador(5) +
+--                         Dep.Federal(6) + Dep.Estadual(7) -- poder estadual/nacional
+-- As views ideologicas viram parametrizadas por grupo (2 linhas por
+-- municipio/zona, uma por bloco) em vez de uma so -- o frontend decide se
+-- mostra os 2 mapas lado a lado ou um mapa com toggle de bloco.
+
+-- 1. Recria a tabela com UNIQUE em sg_partido (a chave real do JOIN;
+--    nr_partido nunca foi usado na consulta, so guardado como metadado)
+drop table if exists public.partidos_espectro cascade;
+
+create table public.partidos_espectro (
+  id            serial primary key,
+  nr_partido    integer,
+  sg_partido    text not null unique,
+  nm_partido    text not null,
+  espectro      text not null check (espectro in ('esquerda','centro-esquerda','centro','centro-direita','direita')),
+  score         integer not null check (score between 1 and 10), -- 1=extrema-esq, 10=extrema-dir
+  ativo_2026    boolean not null default true,
+  observacoes   text,
+  updated_at    timestamptz not null default now()
+);
+
+-- EXTREMA-ESQUERDA / ESQUERDA (score 1-2)
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(13,  'PT',        'Partido dos Trabalhadores',              'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(50,  'PSOL',      'Partido Socialismo e Liberdade',          'esquerda', 1, 'Reclassificado extrema-esquerda por instrucao do Theo (18/07)'),
+(29,  'PCO',       'Partido da Causa Operaria',                'esquerda', 1, 'Extrema-esquerda na classificacao fornecida'),
+(65,  'PC do B',   'Partido Comunista do Brasil',              'esquerda', 2, 'Grafia real na fonte TSE: "PC do B" (com espacos) -- BUG antigo usava PCdoB'),
+(16,  'PSTU',      'Partido Socialista dos Trabalhadores Unificado', 'esquerda', 2, NULL),
+(21,  'PCB',       'Partido Comunista Brasileiro',             'esquerda', 2, NULL),
+(80,  'UP',        'Unidade Popular',                          'esquerda', 2, NULL)
+
+-- CENTRO-ESQUERDA (score 3-4)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(12,  'PDT',       'Partido Democratico Trabalhista',          'centro-esquerda', 4, NULL),
+(40,  'PSB',       'Partido Socialista Brasileiro',            'centro-esquerda', 4, NULL),
+(23,  'CIDADANIA', 'Cidadania',                                'centro-esquerda', 4, NULL),
+(43,  'PV',        'Partido Verde',                            'centro-esquerda', 4, NULL),
+(18,  'REDE',      'Rede Sustentabilidade',                    'centro-esquerda', 4, NULL)
+
+-- CENTRO (score 5) -- inclui DC e PODE ("visao independente" na fonte,
+-- sem eixo esq-dir proprio no schema atual -- mantidos neutros)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(15,  'MDB',       'Movimento Democratico Brasileiro',         'centro', 5, NULL),
+(55,  'PSD',       'Partido Social Democratico',                'centro', 5, NULL),
+(45,  'PSDB',      'Partido da Social Democracia Brasileira',   'centro-direita', 6, 'Corrigido para centro-direita apos auditoria publica (subagente, 19/07) -- consenso academico/DIAP posiciona PSDB como liberal-conservador desde os anos 90, nao centro puro'),
+(70,  'AVANTE',    'Avante',                                    'centro', 5, NULL),
+(77,  'SOLIDARIEDADE', 'Solidariedade',                          'centro', 5, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia este partido do indice (inclusive de campanhas Solidariedade, como Beny)'),
+(35,  'PMB',       'Partido da Mulher Brasileira',              'centro', 5, NULL),
+(27,  'DC',        'Democracia Crista',                         'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro'),
+(19,  'PODE',      'Podemos',                                   'centro', 5, 'Visao independente na classificacao fornecida -- sem bucket proprio no schema, mantido neutro')
+
+-- CENTRO-DIREITA (score 6)
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(36,  'AGIR',      'Agir',                                      'centro-direita', 6, NULL),
+(33,  'PMN',       'Partido Mobilizacao Nacional',              'centro-direita', 6, 'Renomeado "Mobilizacao Nacional" -- ver tambem sg_partido MOBILIZA'),
+(33,  'MOBILIZA',  'Mobilizacao Nacional',                      'centro-direita', 6, 'Mesmo partido do PMN, grafia usada em pleitos recentes')
+on conflict (sg_partido) do nothing;
+
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(90,  'PROS',      'Partido Republicano da Ordem Social',        'centro-direita', 6, NULL),
+(14,  'PTB',       'Partido Trabalhista Brasileiro',             'centro-direita', 6, NULL)
+
+-- DIREITA (score 8) -- inclui PP e UNIAO BRASIL, movidos de centro-direita
+-- apos auditoria publica (subagente, 19/07): PP e heranca direta da
+-- ARENA/PDS, sempre catalogado como ala mais a direita do Centrero junto
+-- com Republicanos/PL; Uniao Brasil (fusao DEM+PSL) tem bancada
+-- evangelica/bolsonarista relevante, fontes 2025/26 colocam junto com
+-- Republicanos/PL/Novo no campo direita
+;
+insert into partidos_espectro (nr_partido, sg_partido, nm_partido, espectro, score, observacoes) values
+(22,  'PL',        'Partido Liberal',                            'direita', 8, NULL),
+(11,  'PP',        'Progressistas',                              'direita', 8, 'Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(44,  'UNIÃO',     'Uniao Brasil',                                'direita', 8, 'Grafia real na fonte TSE: COM ACENTO -- BUG antigo (UNIAO sem acento) excluia 4,3M votos so em RJ/cargo6. Corrigido de centro-direita para direita apos auditoria publica (subagente, 19/07)'),
+(28,  'PRTB',      'Partido Renovador Trabalhista Brasileiro',   'direita', 8, NULL),
+(10,  'REPUBLICANOS', 'Republicanos',                            'direita', 8, 'Grafia real na fonte TSE: MAIUSCULAS -- BUG antigo excluia 1,87M votos so em RJ/cargo6'),
+(30,  'NOVO',      'Partido Novo',                                'direita', 8, NULL),
+(20,  'PSC',       'Partido Social Cristao',                      'direita', 8, NULL),
+(51,  'PATRIOTA',  'Patriota',                                    'direita', 8, NULL),
+(52,  'PRD',       'Partido Renovacao Democratica',               'direita', 8, NULL),
+(54,  'PPL',       'Partido Patria Livre',                        'direita', 8, 'Sem votos observados em RJ/PR hoje; mantido por completude'),
+(17,  'PSL',       'Partido Social Liberal',                      'direita', 8, 'Incorporado ao Uniao Brasil; sem votos observados em RJ/PR hoje, mantido por completude');
+
+create index partidos_espectro_espectro_idx on public.partidos_espectro(espectro);
+
+-- 2. Materialized view recriada: ESCOPO LOCAL (Prefeito=11, Vereador=13)
+--    -- reflete quem manda na cidade, nao mistura com eleicoes estaduais/
+--    federais. Motivo: ver comentario extenso no topo desta migration.
+drop materialized view if exists public.mv_espectro_por_zona cascade;
+
+create materialized view public.mv_espectro_por_zona as
+select v.sg_uf,
+       v.cd_municipio,
+       v.nr_zona,
+       case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end as cargo_grupo,
+       pe.espectro,
+       pe.score,
+       sum(v.qt_votos) as total_votos
+from tse_votacao_secao v
+join partidos_espectro pe on pe.sg_partido = v.sg_partido::text
+where v.cd_cargo in (1, 3, 5, 6, 7, 11, 13) -- Presidente/Governador/Senador/DepFed/DepEst/Prefeito/Vereador
+group by v.sg_uf, v.cd_municipio, v.nr_zona,
+         (case when v.cd_cargo in (11, 13) then 'local' else 'estadual_federal' end),
+         pe.espectro, pe.score;
+
+create unique index idx_mv_espectro_por_zona
+  on public.mv_espectro_por_zona (sg_uf, cd_municipio, nr_zona, cargo_grupo, espectro, score);
+
+create or replace view public.vw_indice_ideologico_zona
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       nr_zona,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos_zona
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, nr_zona, cargo_grupo;
+
+create or replace view public.vw_indice_ideologico_municipio
+with (security_invoker = true) as
+select sg_uf,
+       cd_municipio,
+       cargo_grupo,
+       round(sum(total_votos::numeric * (score::numeric - 5.0)) / nullif(sum(total_votos), 0)::numeric, 2) as indice,
+       case
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -1.5 then 'esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < -0.5 then 'centro-esquerda'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 0.5  then 'centro'
+         when (sum(total_votos * (score - 5)) / nullif(sum(total_votos), 0)::numeric) < 1.5  then 'centro-direita'
+         else 'direita'
+       end as classificacao,
+       sum(total_votos) as total_votos
+from public.mv_espectro_por_zona
+group by sg_uf, cd_municipio, cargo_grupo;
+
+revoke all on public.mv_espectro_por_zona from anon, public;
+grant select on public.mv_espectro_por_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_zona to authenticated, service_role;
+grant select on public.vw_indice_ideologico_municipio to authenticated, service_role;
+revoke all on public.vw_indice_ideologico_zona from anon;
+revoke all on public.vw_indice_ideologico_municipio from anon;
+
+notify pgrst, 'reload schema';
+
+
+mcp: codex_apps/supabase.apply_migration started
+2026-07-19T03:18:37.499372Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:19:00.858384Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.apply_migration (completed)
+2026-07-19T03:19:07.468136Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+A reaplicação com o conteúdo SQL extraído corretamente foi concluída (`success: true`). Há um ponto a confirmar na auditoria de permissões: as views podem manter o `PUBLIC` padrão apesar do `REVOKE ... FROM anon`; vou testar o acesso REST efetivo e registrar o resultado, sem ampliar o escopo da migration.
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:19:38.492892Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:20:09.802613Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:20:41.687919Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.get_advisors started
+mcp: codex_apps/supabase.get_advisors (completed)
+2026-07-19T03:20:56.320390Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:21:22.854432Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:21:54.325379Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:22:26.814025Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command '$headers=@{apikey='"'sb_publishable_DwBJeZt-yNvsn9yilICuxw_HNjnX98N'}; "'$u='"'https://oshiovjmopuyrxzborli.supabase.co/rest/v1/vw_indice_ideologico_municipio?sg_uf=eq.RJ&cd_municipio=eq.58530&select=cargo_grupo,indice,classificacao'; try { "'$r=Invoke-WebRequest -Uri $u -Headers $headers -UseBasicParsing -ErrorAction Stop; "HTTP=$($r.StatusCode)"; "ROWS=$((ConvertFrom-Json $r.Content).Count)" } catch { "HTTP=$([int]$_.Exception.Response.StatusCode.value__)"; "BODY=$($_.ErrorDetails.Message)" }' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+ succeeded in 3828ms:
+HTTP=401
+BODY=
+{
+  "code": "42501",
+  "details": null,
+  "hint": null,
+  "message": "permission denied for view vw_indice_ideologico_municipio"
+}
+
+2026-07-19T03:22:33.611973Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:22:53.428733Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+2026-07-19T03:23:24.831814Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:23:56.456586Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+mcp: codex_apps/supabase.execute_sql (completed)
+mcp: codex_apps/supabase.execute_sql started
+mcp: codex_apps/supabase.execute_sql (completed)
+2026-07-19T03:24:00.794363Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+Validação principal fechou: Maricá agora retorna `local = -1,70 / esquerda` e `estadual_federal = -0,24 / centro`; os votos com partido têm diferença zero. O acesso anônimo à REST foi negado corretamente (401), enquanto o papel `authenticated` executou a view com 2 linhas. Vou registrar a M-072 no handoff.
+apply patch
+patch: completed
+C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\HANDOFF_AGENTES.md
+diff --git a/HANDOFF_AGENTES.md b/HANDOFF_AGENTES.md
+index 7c0bd9e0f5df74e5dafeb1be498f2ef1d7ff1e4f..0243c499829a613049ddb351d8bf449968a0ccb9
+--- a/HANDOFF_AGENTES.md
++++ b/HANDOFF_AGENTES.md
+@@ -210,7 +210,7 @@
+ | 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+ | 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+ | 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+-| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
++| 072 | fix_partidos_espectro_completo (recria partidos_espectro com UNIQUE por sigla TSE, corrige grafias e cobertura RJ/PR; mv/vw ideológicas por cargo_grupo `local` e `estadual_federal`; grant authenticated/service_role, anon revogado). Aplicada formalmente via MCP; auditoria: 0 siglas sem match, 0 duplicatas, Maricá local -1,70/esquerda. | Codex | aplicada |
+ | 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+
+diff --git a/HANDOFF_AGENTES.md b/HANDOFF_AGENTES.md
+index 7c0bd9e0f5df74e5dafeb1be498f2ef1d7ff1e4f..0243c499829a613049ddb351d8bf449968a0ccb9
+--- a/HANDOFF_AGENTES.md
++++ b/HANDOFF_AGENTES.md
+@@ -210,7 +210,7 @@
+ | 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+ | 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+ | 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+-| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
++| 072 | fix_partidos_espectro_completo (recria partidos_espectro com UNIQUE por sigla TSE, corrige grafias e cobertura RJ/PR; mv/vw ideológicas por cargo_grupo `local` e `estadual_federal`; grant authenticated/service_role, anon revogado). Aplicada formalmente via MCP; auditoria: 0 siglas sem match, 0 duplicatas, Maricá local -1,70/esquerda. | Codex | aplicada |
+ | 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+
+2026-07-19T03:24:07.239833Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command "rg -n \"\\| 072 \\|\" HANDOFF_AGENTES.md; git diff -- HANDOFF_AGENTES.md; git status --short" in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+exec
+"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command '$f='"'C:\\Users\\Theo Barros\\.codex\\memories\\MEMORY.md'; Get-Content "'$f | Select-Object -Skip 10 -First 7; Get-Content $f | Select-Object -Skip 140 -First 7' in C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL
+diff --git a/HANDOFF_AGENTES.md b/HANDOFF_AGENTES.md
+index 7c0bd9e0f5df74e5dafeb1be498f2ef1d7ff1e4f..0243c499829a613049ddb351d8bf449968a0ccb9
+--- a/HANDOFF_AGENTES.md
++++ b/HANDOFF_AGENTES.md
+@@ -210,7 +210,7 @@
+ | 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+ | 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+ | 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+-| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
++| 072 | fix_partidos_espectro_completo (recria partidos_espectro com UNIQUE por sigla TSE, corrige grafias e cobertura RJ/PR; mv/vw ideológicas por cargo_grupo `local` e `estadual_federal`; grant authenticated/service_role, anon revogado). Aplicada formalmente via MCP; auditoria: 0 siglas sem match, 0 duplicatas, Maricá local -1,70/esquerda. | Codex | aplicada |
+ | 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+
+2026-07-19T03:24:28.048281Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+2026-07-19T03:24:32.210161Z ERROR codex_core::tools::router: error=Exit code: 124
+Wall time: 16.3 seconds
+Output:
+command timed out after 16254 milliseconds
+
+ exited 124 in 16254ms:
+diff --git a/HANDOFF_AGENTES.md b/HANDOFF_AGENTES.md
+index 7c0bd9e0f5df74e5dafeb1be498f2ef1d7ff1e4f..0243c499829a613049ddb351d8bf449968a0ccb9
+--- a/HANDOFF_AGENTES.md
++++ b/HANDOFF_AGENTES.md
+@@ -210,7 +210,7 @@
+ | 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+ | 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+ | 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+-| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
++| 072 | fix_partidos_espectro_completo (recria partidos_espectro com UNIQUE por sigla TSE, corrige grafias e cobertura RJ/PR; mv/vw ideológicas por cargo_grupo `local` e `estadual_federal`; grant authenticated/service_role, anon revogado). Aplicada formalmente via MCP; auditoria: 0 siglas sem match, 0 duplicatas, Maricá local -1,70/esquerda. | Codex | aplicada |
+ | 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+
+2026-07-19T03:24:34.693255Z ERROR codex_models_manager::manager: failed to renew cache TTL: missing field `supports_reasoning_summaries` at line 88 column 5
+codex
+ARQUIVO
+
+[072_fix_partidos_espectro_completo.sql](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\supabase\migrations\072_fix_partidos_espectro_completo.sql)  
+[HANDOFF_AGENTES.md](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\HANDOFF_AGENTES.md)
+
+ALTERAÇÃO
+
+M-072 aplicada formalmente: `20260719031836`.
+
+- C-2: 0 siglas sem match em RJ/PR; 0 duplicatas.
+- Votos RJ com partido: `51.797.868` sem join = `51.797.868` com join; diferença `0`.
+- Os `7.458.069` restantes são `sg_partido` nulo/vazio, não partido sem cadastro.
+- C-3 Maricá (`58530`): `local = -1,70`, `esquerda`; `estadual_federal = -0,24`, `centro`.
+- C-4: `authenticated` e `service_role` têm SELECT nas MV/views; `anon` não. REST com chave pública retornou `401 permission denied`; sob papel `authenticated`, a view retornou 2 linhas para Maricá.
+- Advisor de segurança executado; sem achado crítico novo da M-072.
+diff --git a/HANDOFF_AGENTES.md b/HANDOFF_AGENTES.md
+index 7c0bd9e0f5df74e5dafeb1be498f2ef1d7ff1e4f..0243c499829a613049ddb351d8bf449968a0ccb9
+--- a/HANDOFF_AGENTES.md
++++ b/HANDOFF_AGENTES.md
+@@ -210,7 +210,7 @@
+ | 069 | policy_select_ibge_tables (causa raiz REAL do "PIB R$ 0,00": ibge_indicadores e ibge_municipios tinham RLS habilitado com ZERO policies — todo SELECT voltava vazio, mesma classe da M-059. Dado sempre existiu: Niterói pib 128.397,37, 92/92 RJ com pib+renda. Policy SELECT authenticated nas duas. Validado ao vivo no dashboard) | Claude | aplicada |
+ | 070 | vw_municipio_centroide (view security_invoker: média lat/lon dos locais de votação geocodados por município — substitui dicionário hardcoded de ~30 municípios PR que deixava o mapa do Espectro sem NENHUM círculo pra RJ/SP. 92/92 RJ cobertos. Grant authenticated+service_role, anon revogado) | Claude | aplicada |
+ | 071 | grant_select_mv_espectro (vw_indice_ideologico_municipio/zona são security_invoker e leem de mv_espectro_por_zona/mv_espectro_zona que não tinham NENHUM grant — permission denied pra todo usuário logado, página Espectro com 0 municípios. Grant SELECT authenticated+service_role nas duas MVs; anon segue sem acesso) | Claude | aplicada |
+-| 072+ | LIVRE - reservar aqui antes de usar          |        |          |
++| 072 | fix_partidos_espectro_completo (recria partidos_espectro com UNIQUE por sigla TSE, corrige grafias e cobertura RJ/PR; mv/vw ideológicas por cargo_grupo `local` e `estadual_federal`; grant authenticated/service_role, anon revogado). Aplicada formalmente via MCP; auditoria: 0 siglas sem match, 0 duplicatas, Maricá local -1,70/esquerda. | Codex | aplicada |
+ | 20260717010417 | p0_fecha_leitura_publica_e_funcoes_anon (fora da trilha sequencial — aplicada via apply_migration/MCP) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_todas_assinaturas_anon (via apply_migration/MCP; revoke anon — insuficiente sozinha) | Claude | aplicada |
+ | ts-20260717 | p0_revoke_fn_dossie_candidato_public_grant (via apply_migration/MCP; revoke de PUBLIC — esta fechou o furo. Licao: SECURITY DEFINER sempre revogar de PUBLIC, nao so anon; CREATE OR REPLACE reabre grant default) | Claude | aplicada |
+
+tokens used
+99.522
+ARQUIVO
+
+[072_fix_partidos_espectro_completo.sql](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\app\supabase\migrations\072_fix_partidos_espectro_completo.sql)  
+[HANDOFF_AGENTES.md](C:\Users\Theo Barros\Claude\Projects\RADAR ELEITORAL\HANDOFF_AGENTES.md)
+
+ALTERAÇÃO
+
+M-072 aplicada formalmente: `20260719031836`.
+
+- C-2: 0 siglas sem match em RJ/PR; 0 duplicatas.
+- Votos RJ com partido: `51.797.868` sem join = `51.797.868` com join; diferença `0`.
+- Os `7.458.069` restantes são `sg_partido` nulo/vazio, não partido sem cadastro.
+- C-3 Maricá (`58530`): `local = -1,70`, `esquerda`; `estadual_federal = -0,24`, `centro`.
+- C-4: `authenticated` e `service_role` têm SELECT nas MV/views; `anon` não. REST com chave pública retornou `401 permission denied`; sob papel `authenticated`, a view retornou 2 linhas para Maricá.
+- Advisor de segurança executado; sem achado crítico novo da M-072.

@@ -115,5 +115,5 @@ CREATE POLICY score_evid_owner ON score_evidencias FOR SELECT TO authenticated
     JOIN campanhas c ON c.id = s.campanha_id
     WHERE c.user_id = auth.uid()));
 
-GRANT SELECT ON modelos_score TO authenticated, anon;
+GRANT SELECT ON modelos_score TO authenticated;
 GRANT SELECT ON score_snapshots, score_execucoes, score_evidencias TO authenticated;

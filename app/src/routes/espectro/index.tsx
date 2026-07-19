@@ -13,10 +13,20 @@ import L from "leaflet";
 interface MunicipioEspectroRaw {
   sg_uf: string;
   cd_municipio: number;
+  cargo_grupo: "local" | "estadual_federal";
   indice: number | null;
   classificacao?: string | null;
   total_votos: number;
 }
+
+// M-072 (19/07): a view agora traz 2 linhas por município (uma por bloco
+// de eleição) em vez de misturar tudo numa média só. "local" = Prefeito +
+// Vereador (poder municipal); "estadual_federal" = Presidente + Governador
+// + Senador + Dep.Federal + Dep.Estadual. A divergência entre os dois É a
+// informação estratégica (ex.: cidade governada pela esquerda localmente
+// mas que votou direita pra presidente/governador) — pedido explícito do
+// Theo, não é ruído a esconder.
+type CargoGrupo = "local" | "estadual_federal";
 
 interface CentroideRaw {
   sg_uf: string;
@@ -148,7 +158,23 @@ function EspectroMap({
         interactive: true,
       }).addTo(map);
 
+      // Rótulo SEMPRE visível (não precisa passar o mouse) — nome do
+      // município + espectro colorido, pra bater o olho no mapa e já
+      // saber onde é esquerda/centro/direita (pedido explícito do Theo).
       circle.bindTooltip(
+        `<div style="font-family:JetBrains Mono,monospace;font-size:10px;line-height:1.3;background:#0A0A0Ae6;color:${corBorder};border:1px solid ${corBorder};padding:2px 6px;border-radius:2px;white-space:nowrap;font-weight:bold;">
+          ${m.nm_municipio}
+        </div>`,
+        {
+          permanent: true,
+          direction: "center",
+          className: "leaflet-tooltip-custom leaflet-tooltip-label",
+          offset: [0, 0],
+        }
+      );
+
+      // Detalhe completo (índice, votos, classe) — clique ou hover no círculo
+      circle.bindPopup(
         `<div style="font-family:JetBrains Mono,monospace;font-size:11px;background:#0A0A0A;color:#E8E8E3;border:1px solid ${corBorder};padding:8px 12px;min-width:180px;">
           <div style="color:${corBorder};font-weight:bold;font-size:13px;margin-bottom:6px;">${m.nm_municipio}</div>
           <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
@@ -168,7 +194,7 @@ function EspectroMap({
             <span style="text-transform:uppercase;">${m.classificacao ?? "—"}</span>
           </div>
         </div>`,
-        { direction: "top", offset: [0, -8], className: "leaflet-tooltip-custom" }
+        { className: "leaflet-popup-custom", closeButton: true, maxWidth: 220 }
       );
 
       layersRef.current.push(circle);
@@ -186,6 +212,10 @@ function EspectroMap({
       <style>{`
         .leaflet-tooltip-custom { background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important; }
         .leaflet-tooltip-custom::before { display:none!important; }
+        .leaflet-tooltip-label { pointer-events:none; }
+        .leaflet-popup-custom .leaflet-popup-content-wrapper,
+        .leaflet-popup-custom .leaflet-popup-tip { background:transparent; box-shadow:none; padding:0; }
+        .leaflet-popup-custom .leaflet-popup-content { margin:0; }
       `}</style>
       <div ref={mapRef} className="absolute inset-0" />
       {loading && (
@@ -252,6 +282,7 @@ function EspectroPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabKey>("mapa");
   const [filtroMunicipio, setFiltroMunicipio] = useState<string | null>(null);
+  const [bloco, setBloco] = useState<CargoGrupo>("local");
 
   useEffect(() => {
     const uf = campanha?.sg_uf ?? "RJ";
@@ -262,11 +293,16 @@ function EspectroPage() {
         // view (indice_ideologico, nm_municipio, partidos_distintos) — o erro
         // era engolido e a página ficava com 0 municípios pra QUALQUER UF.
         // Colunas reais: sg_uf, cd_municipio, indice, classificacao, total_votos.
+        //
+        // M-072 (19/07): view agora tem 2 linhas por município (cargo_grupo
+        // local/estadual_federal) — sem o filtro abaixo, todo município
+        // aparecia duplicado (ex.: Maricá com -1.70 E -0.24 na mesma lista).
         const [espectroRes, centroideRes] = await Promise.all([
           (supabase as any)
             .from("vw_indice_ideologico_municipio")
-            .select("sg_uf,cd_municipio,indice,classificacao,total_votos")
+            .select("sg_uf,cd_municipio,cargo_grupo,indice,classificacao,total_votos")
             .eq("sg_uf", uf)
+            .eq("cargo_grupo", bloco)
             .limit(700),
           (supabase as any)
             .from("vw_municipio_centroide")
@@ -303,7 +339,7 @@ function EspectroPage() {
       }
     }
     fetchEspectro();
-  }, [campanha?.sg_uf]);
+  }, [campanha?.sg_uf, bloco]);
 
   const TABS: { key: TabKey; label: string; Icon: any }[] = [
     { key: "mapa", label: "MAPA IDEOLÓGICO", Icon: MapIcon },
@@ -322,6 +358,37 @@ function EspectroPage() {
           </span>
         </div>
         <div className="flex items-center gap-4">
+          {/* Toggle de bloco eleitoral — M-072 (19/07), pedido do Theo:
+              "cidade governada pela esquerda mas votou direita pra
+              presidente/governador" é informação real, não deve ser
+              escondida numa média só. */}
+          <div className="flex border border-surface-border overflow-hidden">
+            <button
+              onClick={() => setBloco("local")}
+              className={`px-3 py-1 text-[10px] font-mono font-bold tracking-wide transition-colors ${
+                bloco === "local"
+                  ? "bg-primary text-black"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+              title="Prefeito + Vereador (poder municipal)"
+            >
+              PREFEITURA/CÂMARA
+            </button>
+            <button
+              onClick={() => setBloco("estadual_federal")}
+              className={`px-3 py-1 text-[10px] font-mono font-bold tracking-wide transition-colors border-l border-surface-border ${
+                bloco === "estadual_federal"
+                  ? "bg-primary text-black"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+              title="Presidente + Governador + Senador + Dep.Federal + Dep.Estadual"
+            >
+              ESTADUAL/FEDERAL
+            </button>
+          </div>
+          <div
+            className="h-5 w-px bg-surface-border"
+          />
           <span className="text-[10px] text-on-surface-variant font-mono">
             {municipios.length} municípios mapeados
           </span>
@@ -383,6 +450,14 @@ function EspectroPage() {
                   </p>
                   <p className="opacity-60">
                     O tamanho do círculo é proporcional ao total de votos do município.
+                  </p>
+                  <p className="pt-1 border-t border-surface-border">
+                    <span className="text-primary">2 blocos separados</span> de propósito:{" "}
+                    <span className="text-on-surface">PREFEITURA/CÂMARA</span> mostra quem manda
+                    hoje na cidade; <span className="text-on-surface">ESTADUAL/FEDERAL</span>{" "}
+                    mostra como a mesma cidade votou pra presidente/governador/senador/deputados.
+                    Uma cidade pode aparecer esquerda num bloco e direita no outro — isso é dado
+                    real, não erro de cálculo.
                   </p>
                 </div>
               </div>

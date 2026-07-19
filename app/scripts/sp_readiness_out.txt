@@ -1,0 +1,46 @@
+== 1. Cobertura bruta tse_votacao_secao por UF/ano ==
+('PR', 2022, 3397518, 399)
+('PR', 2024, 2077777, 399)
+('RJ', 2022, 6833325, 92)
+('RJ', 2024, 3384471, 92)
+
+== 2. cd_cargo nulo (não deveria existir) ==
+[]
+
+== 3. sg_partido nulo/vazio (branco/nulo esperado, não erro de import) ==
+[('PR', 338137), ('RJ', 420382)]
+
+== 4. Pré-agregação tse_votos_zona_candidato (M-066) atualizada e íntegra ==
+('PR', 3, 4296, Decimal('6815688'))
+('PR', 5, 4696, Decimal('6815688'))
+('PR', 6, 87959, Decimal('6815689'))
+('PR', 7, 99113, Decimal('6815689'))
+('PR', 11, 2119, Decimal('3486658'))
+('PR', 13, 45926, Decimal('6574703'))
+('RJ', 3, 1987, Decimal('9884393'))
+('RJ', 5, 2685, Decimal('9880775'))
+('RJ', 6, 119834, Decimal('9885614'))
+('RJ', 7, 148651, Decimal('9886320'))
+('RJ', 11, 1397, Decimal('10104837'))
+('RJ', 13, 73105, Decimal('9613998'))
+
+== 5. Sanidade: soma agregada == soma fonte (cargo 6) ==
+RJ fonte: 9885614 agregado: 9885614 OK
+PR fonte: 6815689 agregado: 6815689 OK
+
+== 6. tse_eleitores_zona (M-061) cobertura ==
+[('RJ', 183, Decimal('25861225')), ('PR', 421, Decimal('8645891'))]
+
+== 7. municipios_correspondencia cobertura ==
+[('RJ', 92)]
+
+== 8. tse_locais_votacao (centroides M-070) ==
+[('PR', 33230, 399, 0), ('RJ', 39832, 92, 39832), ('SP', 406512, 645, 203256)]
+
+== 9. dim_vagas_eletivas (M-065 Codex) cargo 6/8/13 cobertura RJ/PR/SP ==
+[('PR', 6, 1), ('PR', 7, 1), ('RJ', 6, 1), ('RJ', 7, 1), ('SP', 6, 1), ('SP', 7, 1)]
+
+== 10. Estado ATUAL de SP (pra saber o ponto de partida se destravar) ==
+SP votacao_secao: [('SP', 2022, 3950893), ('SP', 2024, 9611258)]
+SP pre-agregado: (0,)
+SP correspondencia: (0,)

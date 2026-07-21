@@ -5,8 +5,9 @@ Data da leitura: 21/07/2026. Fonte: agregados públicos TSE já carregados no Ra
 ## Base observada
 
 - Campanha: Gilmar Honório de Lima (Sub Honório), DC, nº 27999, deputado estadual.
-- Histórico próprio: 5.050 votos para vereador no Rio de Janeiro em 2024, distribuídos em 60 zonas.
-- Maiores zonas de 2024: 28 (696 votos), 182 (373), 180 (176), 9 (144) e 32 (120).
+- Histórico próprio auditado: 3.889 votos para vereador no Rio de Janeiro em 2024, distribuídos em 49 zonas.
+- Maiores zonas de 2024: 182 (373 votos), 180 (176), 9 (144), 238 (114) e 185 (114).
+- Correção: o agregado `tse_votos_zona_candidato` retornava 5.050 porque a sua chave usa o número de urna; em 2024, o nº 27999 também pertence a candidaturas de outros municípios. A fonte por seção, filtrada pelo nome do candidato, é a referência deste relatório.
 
 ## Expansão inicial (TSE 2022, deputado estadual)
 

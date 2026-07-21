@@ -224,6 +224,7 @@ Antes de criar migration, verificar o maior numero em app/supabase/migrations/ E
 | 079 | tse_comparecimento_zona_real (C2 Codex: tabela presença oficial; SEM policy/grant — fecha na 080) | Codex | **pronta, apply Theo** |
 | 080 | scores_comparecimento_real_v2 (G1b: fn usa tse_comparecimento 2022/546/t1/sem trânsito; RLS tabela; 075 quarentena) | Grok | **escrita, NÃO aplicada — aguarda 079+import+aprovação delta** |
 | 083 | leitura_autenticada_dossie_diligencia (TSE candidatos + espectro partidário) | Codex | reservada |
+| 084 | radar_incidentes_oportunidades (incidentes, evidências, planos e decisões com RLS por campanha) | Codex | reservada |
 
 ### Frente Claude concluída — P0-1 calcular-scores + P1 varrer-noticias (17-18/07/2026 madrugada)
 

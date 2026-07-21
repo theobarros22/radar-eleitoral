@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ExternalLink, Eye, ShieldCheck, Sparkles } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useInteligencia, type NoticiaLocal } from "~/hooks/useInteligencia";
+import { supabase } from "~/lib/supabase";
 
 export const Route = createFileRoute("/incidentes/")({ component: RadarIncidentesPage });
 
@@ -22,6 +23,9 @@ function labelSentimento(sentimento: Incident["sentimento"]) {
 function RadarIncidentesPage() {
   const { campanha, loading: loadingCampanha } = useCampanha();
   const { noticias, loading, error } = useInteligencia(campanha?.id ?? null, campanha?.sg_uf ?? null);
+  const [registrando, setRegistrando] = useState<string | null>(null);
+  const [registrados, setRegistrados] = useState<Set<string>>(() => new Set());
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const incidents = useMemo<Incident[]>(() => {
     const grouped = new Map<string, Incident>();
@@ -40,6 +44,57 @@ function RadarIncidentesPage() {
 
   const critical = incidents.filter((item) => item.urgencia >= 8 || item.sentimento === "negativo").length;
 
+  async function registrarIncidente(incident: Incident) {
+    if (!campanha?.id || registrando) return;
+    setRegistrando(incident.id);
+    setFeedback(null);
+    try {
+      const base = incident.evidencias[0];
+      const { data: criado, error: incidenteError } = await (supabase as any)
+        .from("incidentes")
+        .insert({
+          campanha_id: campanha.id,
+          titulo: base.titulo,
+          resumo: base.resumo,
+          tema: incident.tema,
+          bairro: incident.bairro,
+          municipio: campanha.nm_municipio ?? null,
+          sg_uf: campanha.sg_uf ?? null,
+          classificacao: incident.sentimento === "negativo" ? "risco" : incident.sentimento === "positivo" ? "oportunidade" : "observacao",
+          prioridade: incident.urgencia,
+          status: "triagem",
+        })
+        .select("id")
+        .single();
+      if (incidenteError) throw incidenteError;
+
+      const evidencias = incident.evidencias.map((evidence) => ({
+        incidente_id: criado.id,
+        inteligencia_territorial_id: evidence.id,
+        titulo: evidence.titulo,
+        url_fonte: evidence.url === "#" ? null : evidence.url,
+        fonte: evidence.fonte,
+        confianca: 0.8,
+      }));
+      const { error: evidenciaError } = await (supabase as any).from("incidente_evidencias").insert(evidencias);
+      if (evidenciaError) throw evidenciaError;
+
+      const { error: decisaoError } = await (supabase as any).from("incidente_decisoes").insert({
+        incidente_id: criado.id,
+        decisao: "criado",
+        justificativa: "Registrado manualmente a partir de sinais públicos agrupados.",
+      });
+      if (decisaoError) throw decisaoError;
+
+      setRegistrados((current) => new Set(current).add(incident.id));
+      setFeedback("Incidente registrado em triagem. Revise as evidências antes de aprovar qualquer resposta.");
+    } catch (cause: any) {
+      setFeedback(`Não foi possível registrar o incidente: ${cause?.message ?? "erro desconhecido"}`);
+    } finally {
+      setRegistrando(null);
+    }
+  }
+
   if (loadingCampanha || loading) {
     return <div className="min-h-[60vh] flex items-center justify-center text-primary font-mono text-xs tracking-widest">ORGANIZANDO SINAIS PÚBLICOS…</div>;
   }
@@ -56,6 +111,7 @@ function RadarIncidentesPage() {
       </header>
 
       {error ? <div className="border border-critical/50 bg-critical/10 p-4 text-critical text-xs">Não foi possível carregar sinais: {error}</div> : null}
+      {feedback ? <div className="border border-primary/40 bg-primary/5 p-4 text-primary text-xs">{feedback}</div> : null}
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Metric label="SINAIS CAPTURADOS" value={noticias.length} />
@@ -97,6 +153,14 @@ function RadarIncidentesPage() {
                       FONTE <ExternalLink className="w-3 h-3" />
                     </a>
                   ) : null)}
+                  <button
+                    type="button"
+                    onClick={() => registrarIncidente(incident)}
+                    disabled={registrando !== null || registrados.has(incident.id)}
+                    className="border border-primary/50 hover:bg-primary hover:text-black text-primary px-2 py-1 text-[10px] disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-primary"
+                  >
+                    {registrados.has(incident.id) ? "EM TRIAGEM" : registrando === incident.id ? "REGISTRANDO…" : "REGISTRAR INCIDENTE"}
+                  </button>
                 </div>
               </div>
               <div className="mt-3 text-[10px] text-outline flex items-center gap-2"><Sparkles className="w-3 h-3" /> Próxima ação sugerida: revisar evidências e decidir entre monitorar, informar, vistoriar ou propor.</div>

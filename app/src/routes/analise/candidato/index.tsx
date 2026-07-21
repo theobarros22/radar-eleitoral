@@ -429,7 +429,7 @@ function DNACandidatoPage() {
               <img
                 alt="Candidate Profile"
                 className="w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-                src={cadastroMestre?.url_foto || campanha?.url_foto || "/natthalia.png"}
+                src={campanha?.url_foto || cadastroMestre?.url_foto || "/natthalia.png"}
               />
               <div className="absolute top-2 left-2 bg-background/80 px-2 py-0.5 text-[9px] font-mono border border-surface-border text-primary font-bold">
                 {campanha?.nome_candidato?.toUpperCase() || "NATTHALIA PACCOLA"}

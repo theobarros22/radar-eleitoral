@@ -412,7 +412,8 @@ function CadastroMestrePage() {
   };
 
   useEffect(() => {
-    fetchCandidates();
+    const selectedId = new URLSearchParams(window.location.search).get("campanha") ?? undefined;
+    fetchCandidates(selectedId);
     fetchSystemStats();
     fetchProductStats();
 

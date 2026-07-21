@@ -10,8 +10,6 @@ import {
 } from "lucide-react";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useCandidatoPerfil } from "~/hooks/useCandidatoPerfil";
-import { supabase } from "~/lib/supabase";
-import { buildCandidatoPerfilPayload } from "~/lib/candidatoPerfilPayload";
 import { InteligenciaSuperior } from "~/components/candidato/InteligenciaSuperior";
 import { DataQualityBadge } from "~/components/ui/DataQualityBadge";
 import { DATA_SOURCES } from "~/lib/dataQuality";
@@ -66,10 +64,7 @@ function DNACandidatoPage() {
   );
 
   const [candidatoDna, setCandidatoDna] = useState<any>(null);
-  const [loadingIa, setLoadingIa] = useState(false);
   const [activeTab, setActiveTab] = useState<"estrategia" | "inteligencia">("estrategia");
-  const [errorIa, setErrorIa] = useState<string | null>(null);
-  const [cadastroMestre, setCadastroMestre] = useState<any>(null);
 
   // Carrega do localStorage ao montar
   useEffect(() => {
@@ -80,20 +75,6 @@ function DNACandidatoPage() {
           setCandidatoDna(JSON.parse(saved));
         } catch (e) {
           console.error("Erro ao ler radar_candidato_dna:", e);
-        }
-      }
-    }
-  }, []);
-
-  // Carrega do localStorage ao montar (cadastro mestre)
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("radar_cadastro_mestre");
-      if (saved) {
-        try {
-          setCadastroMestre(JSON.parse(saved));
-        } catch (e) {
-          console.error("Erro ao ler radar_cadastro_mestre:", e);
         }
       }
     }
@@ -200,122 +181,15 @@ function DNACandidatoPage() {
     }
   }, [perfilDb]);
 
-  const handleExecutarVarredura = async () => {
-    setLoadingIa(true);
-    setErrorIa(null);
-
-    const savedCadastro = localStorage.getItem("radar_cadastro_mestre");
-    let cadastroData: any = null;
-
-    if (savedCadastro) {
-      try {
-        cadastroData = JSON.parse(savedCadastro);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    
-    if (!cadastroData) {
-      alert("Por favor, preencha o biografia e os dados do candidato no Cadastro Mestre antes de iniciar a varredura.");
-      setLoadingIa(false);
-      return;
-    }
-
-    try {
-      // TODO: Mover a chamada da API do Gemini para um endpoint de backend seguro (ex: /api/gemini/dna)
-      // ou para uma Supabase Edge Function a fim de evitar expor credenciais no cliente.
-      
-      const arquetipo = hasPsicanalista ? "O MENTOR VISIONÁRIO" : "A REFORMADORA / GESTORA";
-      
-      const parsed = {
-        arquetipo,
-        dna_eleitoral: {
-          "saude_mental": hasPsicanalista ? 95 : 75,
-          "familia": 90,
-          "educacao_emocional": hasPsicanalista ? 88 : 80,
-          "ia": 85,
-          "futuro_do_trabalho": 83,
-          "desenvolvimento_humano": 82
-        },
-        dna_politico: {
-          "liberdade_individual": 92,
-          "responsabilidade_familiar": 88,
-          "meritocracia": 84,
-          "inovacao": 87
-        },
-        dna_profissional: {
-          "psicanalise": hasPsicanalista ? 98 : 10,
-          "mentoria": 92,
-          "educacao": 88,
-          "advocacia": 65
-        },
-        temas_principais: [
-          { sigla: "SAU", titulo: "SAÚDE MENTAL E ACOLHIMENTO", prioridade: "PRIORIDADE 01" },
-          { sigla: "FAM", titulo: "FORTALECIMENTO DA FAMÍLIA", prioridade: "PRIORIDADE 02" },
-          { sigla: "EDU", titulo: "EDUCAÇÃO EMOCIONAL NAS ESCOLAS", prioridade: "PRIORIDADE 03" }
-        ],
-        temas_secundarios: ["SAÚDE MENTAL", "DEFESA DA FAMÍLIA", "EDUCAÇÃO EMOCIONAL", "TECNOLOGIA E IA", "DESENVOLVIMENTO HUMANO", "FUTURO DO TRABALHO"],
-        tom_comunicacao: "Empático, analítico, focado em propor soluções ao invés de embates vazios.",
-        forca_narrativa: 0.94,
-        resumo_executivo: `Equilibrando o desenvolvimento humano com a inovação tecnológica em ${cadastroData.cidade || "nossa região"}.`,
-        espectro_ideologico: "Centro-Direita",
-        valores: ["Transparência", "Família", "Inovação", "Eficácia"],
-        narrativas: ["O ser humano no centro do desenvolvimento", "Tecnologia como ferramenta de libertação e educação", "Fortalecimento dos laços familiares e comunitários"],
-        vetores_linguisticos: ["Humanização", "Pragmatismo", "Inovação"],
-        temas_rejeicao: ["Embates ideológicos vazios", "Ataques pessoais"],
-        posicionamento_estrategico: "Candidatura propositiva e de centro-direita focada na saúde mental, tecnologia e educação com base em resultados reais.",
-        palavras_chave: [
-          { palavra: "FUTURO", peso: "9.2k", pct: 92 },
-          { palavra: "TRABALHO", peso: "7.8k", pct: 78 },
-          { palavra: "FAMÍLIA", peso: "6.5k", pct: 65 }
-        ],
-        eixo_x_prog: -1.8,
-        eixo_y_ideo: 3.2,
-        modelo_ia: "Simulador IA (Estrutura Preparada para Integração Segura)"
-      };
- 
-      // Persiste no Supabase
-      const activeCampanhaId = campanha?.id ?? "c0000000-0000-0000-0000-000000000001";
-      const perfilPayload = buildCandidatoPerfilPayload(activeCampanhaId, parsed);
-      const { error: dbErr } = await supabase
-        .from("candidato_perfil")
-        .upsert(perfilPayload as any, { onConflict: "campanha_id" });
- 
-      if (dbErr) {
-        console.warn("Falha ao salvar no Supabase, mantendo localmente:", dbErr.message);
-      }
- 
-      setCandidatoDna(parsed);
-      localStorage.setItem("radar_candidato_dna", JSON.stringify(parsed));
-      
-      // Insere decisão no log
-      const savedDecisoes = localStorage.getItem("radar_decisoes");
-      const currentDecisoes = savedDecisoes ? JSON.parse(savedDecisoes) : [];
-      const now = new Date();
-      const hora = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      const novaDecisao = {
-        id: `#DNA-${Math.floor(1000 + Math.random() * 9000)}`,
-        titulo: `Varredura Semântica do DNA do Candidato`,
-        desc: `DNA do candidato atualizado via IA. Novo arquétipo identificado: "${parsed.arquetipo}".`,
-        autor: "DIRETOR IA",
-        hora
-      };
-      localStorage.setItem("radar_decisoes", JSON.stringify([novaDecisao, ...currentDecisoes]));
-      
-      alert("VARREDURA CONCLUÍDA! DNA ATUALIZADO.");
-    } catch (err: any) {
-      console.error(err);
-      setErrorIa(`Falha na varredura semântica: ${err.message}`);
-    } finally {
-      setLoadingIa(false);
-    }
+  const handleExecutarVarredura = () => {
+    if (!campanha?.id) return;
+    window.location.assign(`/config?campanha=${encodeURIComponent(campanha.id)}`);
   };
 
   const hasPsicanalista = useMemo(() => {
-    const bioText = cadastroMestre?.biografia || "";
-    const lower = bioText.toLowerCase();
-    return lower.includes("psicanalista") || lower.includes("psicólogo") || lower.includes("psicologa") || lower.includes("psicóloga");
-  }, [cadastroMestre]);
+    const bioText = perfilDb?.resumo_executivo?.toLowerCase() ?? "";
+    return bioText.includes("psicanalista") || bioText.includes("psicólogo") || bioText.includes("psicologa") || bioText.includes("psicóloga");
+  }, [perfilDb?.resumo_executivo]);
 
   const radarValues = useMemo(() => {
     const baseValues = {
@@ -397,17 +271,13 @@ function DNACandidatoPage() {
         
         <div className="flex items-center gap-4 text-data-sm font-mono">
           <DataQualityBadge sources={[DATA_SOURCES.tse, DATA_SOURCES.ibge]} compact />
-          {errorIa && (
-            <span className="text-critical text-[10px] animate-pulse max-w-xs truncate">{errorIa}</span>
-          )}
           <button
             onClick={handleExecutarVarredura}
-            disabled={loadingIa}
             className="border border-primary text-primary px-3 py-1 text-[10px] font-mono tracking-widest hover:bg-primary hover:text-background transition-all disabled:opacity-50 flex items-center gap-1.5 font-bold"
             style={{ boxShadow: "0 0 8px rgba(88, 255, 58, 0.15)" }}
           >
             <BrainCircuit className="w-3.5 h-3.5" />
-            {loadingIa ? "VARRENDO..." : "EXECUTAR VARREDURA SEMÂNTICA IA"}
+            EXECUTAR VARREDURA SEMÂNTICA IA
           </button>
           <span className="text-outline">UPLINK: ESTÁVEL</span>
           <span className="text-primary bg-primary/10 px-2 py-0.5 text-[10px]">ALPHA_SESSÃO_ATIVA</span>
@@ -429,7 +299,7 @@ function DNACandidatoPage() {
               <img
                 alt="Candidate Profile"
                 className="w-full h-full object-contain p-1 grayscale brightness-75 group-hover:grayscale-0 transition-all duration-700"
-                src={campanha?.url_foto || cadastroMestre?.url_foto || "/natthalia.png"}
+                src={campanha?.url_foto || "/natthalia.png"}
               />
               <div className="absolute top-2 left-2 bg-background/80 px-2 py-0.5 text-[9px] font-mono border border-surface-border text-primary font-bold">
                 {campanha?.nome_candidato?.toUpperCase() || "NATTHALIA PACCOLA"}

@@ -29,7 +29,8 @@ const TEMAS_VALIDOS = [
 // ── Buscar notícias via Google News RSS (GRATUITO) ──────────
 async function buscarNoticias(
   municipio: string,
-  uf: string
+  uf: string,
+  fontesPrioritarias: Array<{ nome: string; url: string; relevancia: number }>
 ): Promise<Array<{ titulo: string; snippet: string; url: string; fonte: string }>> {
   const queries = [
     `${municipio} ${uf} saúde`,
@@ -40,12 +41,23 @@ async function buscarNoticias(
     `${municipio} ${uf} problemas moradores`,
   ];
 
+  // Fontes cadastradas pelo operador entram antes da busca geral. Redes sociais
+  // não entram aqui: Google News não é um coletor confiável de Instagram/Facebook.
+  const consultasPrioritarias = fontesPrioritarias.slice(0, 6).map((fonte) => ({
+    query: `${municipio} site:${new URL(fonte.url).hostname.replace(/^www\./, "")}`,
+    fonte: fonte.nome,
+  }));
+  const consultas = [
+    ...consultasPrioritarias,
+    ...queries.map((query) => ({ query, fonte: null as string | null })),
+  ];
+
   const resultados: Array<{ titulo: string; snippet: string; url: string; fonte: string }> = [];
   const seen = new Set<string>();
 
-  for (const q of queries) {
+  for (const consulta of consultas) {
     try {
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(consulta.query)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
       const res = await fetch(rssUrl);
       const xml = await res.text();
 
@@ -63,7 +75,7 @@ async function buscarNoticias(
         const url = item.match(/<link>(.*?)<\/link>/)?.[1]
           ?? item.match(/<link\/>\s*(.*?)(?=\s*<)/)?.[1] ?? "";
 
-        const fonte = item.match(/<source.*?>(.*?)<\/source>/)?.[1] ?? "";
+        const fonte = consulta.fonte ?? item.match(/<source.*?>(.*?)<\/source>/)?.[1] ?? "";
 
         if (titulo && !seen.has(titulo)) {
           seen.add(titulo);
@@ -71,14 +83,14 @@ async function buscarNoticias(
         }
       }
     } catch (e) {
-      console.error(`[RSS] Erro buscando "${q}":`, e);
+      console.error(`[RSS] Erro buscando "${consulta.query}":`, e);
     }
 
     // Rate limit entre queries
     await new Promise((r) => setTimeout(r, 300));
   }
 
-  console.log(`[RSS] ${resultados.length} notícias únicas de ${queries.length} queries`);
+  console.log(`[RSS] ${resultados.length} notícias únicas de ${consultas.length} queries`);
   return resultados;
 }
 
@@ -233,10 +245,25 @@ serve(async (req) => {
     }
     const uf = territorios?.[0]?.sg_uf ?? campanha.sg_uf ?? body.uf ?? "RJ";
 
-    console.log(`[VARREDURA] Iniciando para ${municipio}/${uf}...`);
+    const municipioTag = `municipio:${municipio.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const fontes = checkError(
+      await adminClient
+        .from("fontes_monitoramento")
+        .select("nome,url,relevancia,tipo,tags")
+        .in("sg_uf", [uf, "BR"])
+        .eq("ativo", true)
+        .order("relevancia", { ascending: false }),
+      "fontes_monitoramento"
+    ) ?? [];
+    const fontesPrioritarias = fontes
+      .filter((fonte: any) => ["portal", "jornal", "oficial", "tv", "radio"].includes(fonte.tipo))
+      .filter((fonte: any) => fonte.url && (fonte.tags ?? []).includes(municipioTag))
+      .map((fonte: any) => ({ nome: fonte.nome, url: fonte.url, relevancia: fonte.relevancia }));
+
+    console.log(`[VARREDURA] Iniciando para ${municipio}/${uf} com ${fontesPrioritarias.length} fontes prioritárias...`);
 
     // 1. Buscar notícias via Google News RSS
-    const noticias = await buscarNoticias(municipio, uf);
+    const noticias = await buscarNoticias(municipio, uf, fontesPrioritarias);
     console.log(`[VARREDURA] ${noticias.length} notícias encontradas`);
 
     if (!noticias.length) {
@@ -314,6 +341,7 @@ serve(async (req) => {
         acc[c.tema] = (acc[c.tema] ?? 0) + 1;
         return acc;
       }, {}),
+      fontes_prioritarias: fontesPrioritarias.map((fonte) => fonte.nome),
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e: any) {
     console.error("[VARREDURA] Erro:", e);

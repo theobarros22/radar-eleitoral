@@ -82,6 +82,7 @@ const NAV_SECTIONS = [
     items: [
       { to: "/ranking/", label: "Ranking Territorial", icon: Trophy },
       { to: "/diagnostico/", label: "Diagnostico", icon: MapPinned },
+      { to: "/diligencia/", label: "Dossiê de Diligência", icon: Telescope },
     ],
   },
   {

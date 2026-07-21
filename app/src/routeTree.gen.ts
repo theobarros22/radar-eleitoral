@@ -29,6 +29,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as ExecucaoIndexRouteImport } from './routes/execucao/index'
 import { Route as EspectroIndexRouteImport } from './routes/espectro/index'
 import { Route as DiretorMidiaIndexRouteImport } from './routes/diretor-midia/index'
+import { Route as DiligenciaIndexRouteImport } from './routes/diligencia/index'
 import { Route as DiagnosticoIndexRouteImport } from './routes/diagnostico/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as CriseIndexRouteImport } from './routes/crise/index'
@@ -145,6 +146,11 @@ const DiretorMidiaIndexRoute = DiretorMidiaIndexRouteImport.update({
   path: '/diretor-midia/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiligenciaIndexRoute = DiligenciaIndexRouteImport.update({
+  id: '/diligencia/',
+  path: '/diligencia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiagnosticoIndexRoute = DiagnosticoIndexRouteImport.update({
   id: '/diagnostico/',
   path: '/diagnostico/',
@@ -237,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/crise/': typeof CriseIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/diagnostico/': typeof DiagnosticoIndexRoute
+  '/diligencia/': typeof DiligenciaIndexRoute
   '/diretor-midia/': typeof DiretorMidiaIndexRoute
   '/espectro/': typeof EspectroIndexRoute
   '/execucao/': typeof ExecucaoIndexRoute
@@ -274,6 +281,7 @@ export interface FileRoutesByTo {
   '/crise': typeof CriseIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/diagnostico': typeof DiagnosticoIndexRoute
+  '/diligencia': typeof DiligenciaIndexRoute
   '/diretor-midia': typeof DiretorMidiaIndexRoute
   '/espectro': typeof EspectroIndexRoute
   '/execucao': typeof ExecucaoIndexRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/crise/': typeof CriseIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/diagnostico/': typeof DiagnosticoIndexRoute
+  '/diligencia/': typeof DiligenciaIndexRoute
   '/diretor-midia/': typeof DiretorMidiaIndexRoute
   '/espectro/': typeof EspectroIndexRoute
   '/execucao/': typeof ExecucaoIndexRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/crise/'
     | '/dashboard/'
     | '/diagnostico/'
+    | '/diligencia/'
     | '/diretor-midia/'
     | '/espectro/'
     | '/execucao/'
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/crise'
     | '/dashboard'
     | '/diagnostico'
+    | '/diligencia'
     | '/diretor-midia'
     | '/espectro'
     | '/execucao'
@@ -425,6 +436,7 @@ export interface FileRouteTypes {
     | '/crise/'
     | '/dashboard/'
     | '/diagnostico/'
+    | '/diligencia/'
     | '/diretor-midia/'
     | '/espectro/'
     | '/execucao/'
@@ -463,6 +475,7 @@ export interface RootRouteChildren {
   CriseIndexRoute: typeof CriseIndexRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DiagnosticoIndexRoute: typeof DiagnosticoIndexRoute
+  DiligenciaIndexRoute: typeof DiligenciaIndexRoute
   DiretorMidiaIndexRoute: typeof DiretorMidiaIndexRoute
   EspectroIndexRoute: typeof EspectroIndexRoute
   ExecucaoIndexRoute: typeof ExecucaoIndexRoute
@@ -627,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiretorMidiaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/diligencia/': {
+      id: '/diligencia/'
+      path: '/diligencia'
+      fullPath: '/diligencia/'
+      preLoaderRoute: typeof DiligenciaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diagnostico/': {
       id: '/diagnostico/'
       path: '/diagnostico'
@@ -751,6 +771,7 @@ const rootRouteChildren: RootRouteChildren = {
   CriseIndexRoute: CriseIndexRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DiagnosticoIndexRoute: DiagnosticoIndexRoute,
+  DiligenciaIndexRoute: DiligenciaIndexRoute,
   DiretorMidiaIndexRoute: DiretorMidiaIndexRoute,
   EspectroIndexRoute: EspectroIndexRoute,
   ExecucaoIndexRoute: ExecucaoIndexRoute,

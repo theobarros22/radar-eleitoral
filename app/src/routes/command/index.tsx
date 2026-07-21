@@ -357,6 +357,7 @@ function Campanhas() {
   const navigate = useNavigate();
   const [campanhas, setCampanhas] = useState<any[]>([]);
   const [search, setSearch] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
@@ -368,10 +369,13 @@ function Campanhas() {
   }, []);
 
   const q = search.toLowerCase();
+  const archivedCount = campanhas.filter((c) => c.status === "arquivada").length;
   const filtered = campanhas.filter((c) =>
-    (c.nome_candidato || "").toLowerCase().includes(q) ||
-    (c.sg_uf || "").toLowerCase().includes(q) ||
-    (c.cargo || "").toLowerCase().includes(q));
+    (showArchived || c.status !== "arquivada") && (
+      (c.nome_candidato || "").toLowerCase().includes(q) ||
+      (c.sg_uf || "").toLowerCase().includes(q) ||
+      (c.cargo || "").toLowerCase().includes(q)
+    ));
 
   const abrir = (id: string) => {
     window.localStorage.setItem("radar.activeCampaignId", id);
@@ -381,8 +385,9 @@ function Campanhas() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <p className="text-xs text-outline">{campanhas.length} operacoes cadastradas</p>
+        <p className="text-xs text-outline">{filtered.length} operações visíveis{archivedCount ? ` · ${archivedCount} arquivada${archivedCount > 1 ? "s" : ""}` : ""}</p>
         <div className="flex items-center gap-3">
+          {archivedCount > 0 && <button onClick={() => setShowArchived((value) => !value)} className="border border-[#203127] hover:border-primary/50 text-outline hover:text-primary text-xs py-2 px-3 whitespace-nowrap">{showArchived ? "Ocultar arquivadas" : "Ver arquivadas"}</button>}
           <div className="relative w-72">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar candidato, UF ou cargo..." className="w-full bg-[#0B100D] border border-[#203127] text-xs py-2 pl-9 pr-3 focus:border-primary/50 focus:outline-none text-on-surface" />

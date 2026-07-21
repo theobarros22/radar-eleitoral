@@ -38,6 +38,8 @@ async function buscarNoticias(
     `${municipio} ${uf} educação`,
     `${municipio} ${uf} saneamento`,
     `${municipio} ${uf} transporte`,
+    `${municipio} ${uf} trânsito`,
+    `${municipio} ${uf} eventos serviços públicos`,
     `${municipio} ${uf} problemas moradores`,
   ];
 

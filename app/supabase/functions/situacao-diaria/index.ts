@@ -3,8 +3,8 @@
 // de status_geral em codigo (nao IA) -> insert imutavel em situacao_diaria.
 // Invocacao: service key (cron 06h ou manual). Nunca reescreve dia ja gerado.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "@shared/cors.ts";
-import { callGemini, parseStrictJson } from "@shared/gemini.ts";
+import { corsHeaders } from "../_shared/cors.ts";
+import { callGemini, parseStrictJson } from "../_shared/gemini.ts";
 
 const SYSTEM_PROMPT = `Você é o Estrategista-Chefe de Campanha. Recebe o dossiê do candidato e o delta determinístico do dia (fatos novos apurados por código, não por IA). Sua tarefa: produzir a situação diária da campanha.
 Regras:

@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "@shared/cors.ts";
-import { sendPaymentAccessEmail } from "@shared/payment-email.ts";
+import { corsHeaders } from "../_shared/cors.ts";
+import { sendPaymentAccessEmail } from "../_shared/payment-email.ts";
 
 const encoder = new TextEncoder();
 

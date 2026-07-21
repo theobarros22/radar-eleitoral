@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCampanha } from "~/hooks/useCampanha";
 import { useOperacao, Tarefa } from "~/hooks/useOperacao";
+import { useTerritoriosReais } from "~/hooks/useTerritoriosReais";
+import { InteligenciaSuperior } from "~/components/candidato/InteligenciaSuperior";
 import { 
   ClipboardList, Calendar, Users, MapPinned,
   CheckCircle, Clock, AlertTriangle, ShieldAlert
@@ -18,6 +20,7 @@ function OperacaoDashboard() {
     abandonados, eficiencia, semLideranca, 
     loading, updateTarefaStatus 
   } = useOperacao(campanha?.id);
+  const { territorios, loading: loadingTerritorios } = useTerritoriosReais(12);
 
   if (!campanha) {
     return (
@@ -82,6 +85,15 @@ function OperacaoDashboard() {
           <p className="text-xs text-outline mt-1 font-mono">Alto score, zero líderes ativos</p>
         </div>
       </div>
+
+      <section className="space-y-4">
+        <div className="flex items-center gap-2 border-b border-surface-border pb-2"><MapPinned className="w-4 h-4 text-primary" /><div><h2 className="text-label-caps text-on-surface">Direcionamento de Rua</h2><p className="text-xs text-outline">Sinais agregados por território; não infere opinião de pessoas.</p></div></div>
+        {loadingTerritorios ? <p className="text-xs text-outline">Calculando prioridades territoriais...</p> : <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{territorios.slice(0, 6).map((t) => <div key={t.id} className="bg-surface border border-surface-border p-4"><p className="font-bold">{t.name}</p><p className="text-xs text-primary mt-1">{t.priorityLevel} prioridade · score {t.priorityScore.toFixed(1)}</p><p className="text-xs text-on-surface-variant mt-2">Histórico agregado: afinidade {t.iat.toFixed(1)} · risco {t.risk.toFixed(1)} · concorrência {t.competition.toFixed(1)}</p><p className="text-xs text-outline mt-2">Ação: {t.recommendedAction}</p><p className="text-[10px] text-outline mt-2">Confiança {t.confidenceLevel} · {t.dataNote}</p></div>)}</div>}
+      </section>
+
+      <section className="h-[620px] border border-surface-border bg-[#0E0E0E]">
+        <InteligenciaSuperior campanhaId={campanha.id} cdMunicipio={campanha.nm_municipio ?? null} sgUf={campanha.sg_uf} />
+      </section>
 
       {/* KANBAN DE TAREFAS */}
       <section className="space-y-4">

@@ -41,6 +41,7 @@ type Modo =
   | "classificacao_territorios"
   | "meta_votos"
   | "plano"
+  | "estrategia_trafego"
   | "pergunta_livre";
 
 interface InteligenciaInput {
@@ -185,6 +186,7 @@ function buildPrompt({ modo, pergunta, dossie }: { modo: Modo; pergunta: string;
     classificacao_territorios: "Classifique os territórios em BASE CONSOLIDADA, EXPANSÃO, DISPUTADO, HOSTIL ou INVIÁVEL.",
     meta_votos: "Explique o caminho matemático e político até a meta de votos, com origem territorial dos votos.",
     plano: "Monte o plano estratégico da campanha: onde competir, por quais votos, com que mensagem, em que ordem e com que recursos.",
+    estrategia_trafego: "Monte uma estratégia de tráfego pago baseada somente no dossiê: objetivo, territórios, público permitido, material a criar, plataforma, orçamento diário, duração, KPI e critério de interrupção. Não invente performance, CPM, CPC, público sensível ou cobertura geográfica. Declare lacunas e exija aprovação jurídica antes de impulsionar.",
     pergunta_livre: pergunta || "Responda à pergunta livre usando apenas o dossiê.",
   };
 
@@ -241,6 +243,7 @@ function isModoValido(modo: string): modo is Modo {
     "classificacao_territorios",
     "meta_votos",
     "plano",
+    "estrategia_trafego",
     "pergunta_livre",
   ].includes(modo);
 }

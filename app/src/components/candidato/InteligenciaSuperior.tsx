@@ -10,6 +10,7 @@ export type ModoIa =
   | "mapa_oportunidades"
   | "meta_votos"
   | "plano"
+  | "estrategia_trafego"
   | "classificacao_territorios"
   | "pergunta_livre";
 
@@ -59,6 +60,7 @@ const MODOS = [
   { id: "mapa_oportunidades", label: "MAPA DE OPORTUNIDADES" },
   { id: "meta_votos", label: "META DE VOTOS" },
   { id: "plano", label: "PLANO ESTRATÉGICO" },
+  { id: "estrategia_trafego", label: "ESTRATÉGIA DE TRÁFEGO" },
   { id: "classificacao_territorios", label: "CLASSIFICAÇÃO DE TERRITÓRIOS" },
 ];
 

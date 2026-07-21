@@ -8,6 +8,7 @@ import {
 import { useAuth } from "~/auth/AuthProvider";
 import { Logo } from "~/components/Logo";
 import { usePlatformAdmin } from "~/hooks/usePlatformAdmin";
+import { useCampaignContext } from "~/campaign/CampaignProvider";
 import { supabase } from "~/lib/supabase";
 import { invokeEdgeFunction } from "~/lib/edgeHelpers";
 
@@ -355,6 +356,7 @@ function Restricted() {
 
 function Campanhas() {
   const navigate = useNavigate();
+  const { selectCampanha } = useCampaignContext();
   const [campanhas, setCampanhas] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -378,7 +380,7 @@ function Campanhas() {
     ));
 
   const abrir = (id: string) => {
-    window.localStorage.setItem("radar.activeCampaignId", id);
+    selectCampanha(id);
     navigate({ to: "/dashboard/" });
   };
 

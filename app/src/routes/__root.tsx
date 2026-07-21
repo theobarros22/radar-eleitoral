@@ -102,6 +102,7 @@ const NAV_SECTIONS = [
       { to: "/operacao/", label: "Operacao", icon: Activity },
       { to: "/execucao/", label: "Plano de Acao", icon: ClipboardList },
       { to: "/relatorios/", label: "Relatorio Executivo", icon: FileText },
+      { to: "/performance/", label: "Central de Tráfego", icon: TrendingUp },
     ],
   },
   {

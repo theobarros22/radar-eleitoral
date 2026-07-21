@@ -320,6 +320,12 @@ function RootComponent() {
   }, [isPublic, loading, location.pathname, navigate, session]);
 
   useEffect(() => {
+    if (session && location.pathname !== "/bolso/" && window.matchMedia("(max-width: 767px)").matches) {
+      void navigate({ to: "/bolso/" });
+    }
+  }, [location.pathname, navigate, session]);
+
+  useEffect(() => {
     let meta = document.querySelector('meta[name="robots"]');
     if (!meta) {
       meta = document.createElement("meta");
@@ -355,6 +361,10 @@ function RootComponent() {
         <Outlet />
       </div>
     );
+  }
+
+  if (location.pathname.startsWith("/bolso/")) {
+    return <CampaignProvider><div className="min-h-screen bg-[#050505]"><Outlet /></div></CampaignProvider>;
   }
 
   return (

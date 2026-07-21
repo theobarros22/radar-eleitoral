@@ -37,6 +37,7 @@ import { Route as ConfigIndexRouteImport } from './routes/config/index'
 import { Route as ConcorrenciaIndexRouteImport } from './routes/concorrencia/index'
 import { Route as ComplianceIndexRouteImport } from './routes/compliance/index'
 import { Route as CommandIndexRouteImport } from './routes/command/index'
+import { Route as BolsoIndexRouteImport } from './routes/bolso/index'
 import { Route as BibliotecaIndexRouteImport } from './routes/biblioteca/index'
 import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
 import { Route as AudienciaIndexRouteImport } from './routes/audiencia/index'
@@ -184,6 +185,11 @@ const CommandIndexRoute = CommandIndexRouteImport.update({
   path: '/command/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BolsoIndexRoute = BolsoIndexRouteImport.update({
+  id: '/bolso/',
+  path: '/bolso/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BibliotecaIndexRoute = BibliotecaIndexRouteImport.update({
   id: '/biblioteca/',
   path: '/biblioteca/',
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/bolso/': typeof BolsoIndexRoute
   '/command/': typeof CommandIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/audiencia': typeof AudienciaIndexRoute
   '/auditoria': typeof AuditoriaIndexRoute
   '/biblioteca': typeof BibliotecaIndexRoute
+  '/bolso': typeof BolsoIndexRoute
   '/command': typeof CommandIndexRoute
   '/compliance': typeof ComplianceIndexRoute
   '/concorrencia': typeof ConcorrenciaIndexRoute
@@ -295,6 +303,7 @@ export interface FileRoutesById {
   '/audiencia/': typeof AudienciaIndexRoute
   '/auditoria/': typeof AuditoriaIndexRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
+  '/bolso/': typeof BolsoIndexRoute
   '/command/': typeof CommandIndexRoute
   '/compliance/': typeof ComplianceIndexRoute
   '/concorrencia/': typeof ConcorrenciaIndexRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/bolso/'
     | '/command/'
     | '/compliance/'
     | '/concorrencia/'
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/audiencia'
     | '/auditoria'
     | '/biblioteca'
+    | '/bolso'
     | '/command'
     | '/compliance'
     | '/concorrencia'
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/audiencia/'
     | '/auditoria/'
     | '/biblioteca/'
+    | '/bolso/'
     | '/command/'
     | '/compliance/'
     | '/concorrencia/'
@@ -442,6 +454,7 @@ export interface RootRouteChildren {
   AudienciaIndexRoute: typeof AudienciaIndexRoute
   AuditoriaIndexRoute: typeof AuditoriaIndexRoute
   BibliotecaIndexRoute: typeof BibliotecaIndexRoute
+  BolsoIndexRoute: typeof BolsoIndexRoute
   CommandIndexRoute: typeof CommandIndexRoute
   ComplianceIndexRoute: typeof ComplianceIndexRoute
   ConcorrenciaIndexRoute: typeof ConcorrenciaIndexRoute
@@ -670,6 +683,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommandIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bolso/': {
+      id: '/bolso/'
+      path: '/bolso'
+      fullPath: '/bolso/'
+      preLoaderRoute: typeof BolsoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/biblioteca/': {
       id: '/biblioteca/'
       path: '/biblioteca'
@@ -722,6 +742,7 @@ const rootRouteChildren: RootRouteChildren = {
   AudienciaIndexRoute: AudienciaIndexRoute,
   AuditoriaIndexRoute: AuditoriaIndexRoute,
   BibliotecaIndexRoute: BibliotecaIndexRoute,
+  BolsoIndexRoute: BolsoIndexRoute,
   CommandIndexRoute: CommandIndexRoute,
   ComplianceIndexRoute: ComplianceIndexRoute,
   ConcorrenciaIndexRoute: ConcorrenciaIndexRoute,

@@ -112,6 +112,9 @@ const NAV_SECTIONS = [
       { to: "/crise/", label: "Radar de Crise", icon: Flame },
       { to: "/monitoramento/", label: "Monitoramento", icon: Activity },
       { to: "/espectro/", label: "Espectro Ideologico", icon: Telescope },
+      { to: "/audiencia/", label: "Audiência", icon: Users },
+      { to: "/biblioteca/", label: "Biblioteca", icon: Newspaper },
+      { to: "/memoria/", label: "Memória Estratégica", icon: BrainCircuit },
     ],
   },
   {

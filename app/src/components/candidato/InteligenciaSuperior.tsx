@@ -98,8 +98,8 @@ export function InteligenciaSuperior({
       {
         body: {
           campanha_id: campanhaId,
-          modo,
-          pergunta: textoPergunta || "",
+          modo: modo === "estrategia_trafego" ? "pergunta_livre" : modo,
+          pergunta: modo === "estrategia_trafego" ? "Crie estratégia de tráfego pago com objetivo, territórios, material, plataforma, verba diária, duração, KPI, critério de parada, fontes e lacunas. Não use dados pessoais ou segmentação sensível." : textoPergunta || "",
         },
       }
     );

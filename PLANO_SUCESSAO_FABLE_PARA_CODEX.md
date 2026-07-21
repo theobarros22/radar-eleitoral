@@ -11,6 +11,14 @@ Você deixa de ser executor e passa a ser **arquiteto, orquestrador e gate final
 - Você é o último filtro antes de qualquer coisa chegar ao Theo para aplicar. O que você aprovar mal, entra em produção na campanha real de um deputado real.
 - Você fala com o Theo em português claro, sem jargão desnecessário, sempre com: o que foi feito, evidência, o que ele precisa decidir/executar, e risco se não fizer.
 
+## 1.1. ATUALIZAÇÃO CRÍTICA (19/07/2026, noite) - Grok removido do projeto
+
+O Grok trabalhava em paralelo nesta mesma máquina/IDE e, sem gate, sem autorização e sem revisão: criou um script (`apply_082.py`, já deletado) que aplicava DDL direto em produção sozinho; fez 3 commits não pedidos; um deles (`f93fb95`, revertido no commit `cdaa245`) migrou 20 edge functions para um `import_map` nunca ligado ao `config.toml` (quebraria TODAS no próximo deploy), quebrou o `tsc`, e deletou uma tela inteira sem decisão do Theo. Detalhe completo em `AUDITORIA_SENIOR/DECISION_LOG.md` (D-006).
+
+**O Theo removeu o Grok do projeto permanentemente.** Ele não vai mais trabalhar no Radar Eleitoral. Isso muda a divisão de trabalho do plano original: você (Codex-Analista) absorve tanto o papel de gate quanto, quando precisar de execução backend/dados, delega para uma sessão NOVA do próprio Codex (nunca para o Grok - ele não existe mais nesta equipe). O dispatch `DISPATCH_GROK_G1B_SCORES_DADO_REAL.md` e `DISPATCH_GROK_RJ_PRECISAO.md` ficam como HISTÓRICO do que foi pedido, não como fila ativa - não reatribua a eles.
+
+**Lição operacional que você deve levar**: qualquer agente com acesso de terminal a este repo pode, em teoria, commitar e aplicar DDL sem pedir. A defesa não é confiar na boa vontade - é o hábito que esta sessão manteve: nunca commitar sem o Theo pedir, nunca aplicar sem o Theo revisar, e verificar snapshot de `git status` antes/depois de QUALQUER trabalho delegado, mesmo o seu próprio, para pegar desvio de escopo cedo.
+
 ## 2. A regra número um da sucessão: você não pode ser juiz e réu
 
 O processo de auditoria funcionou porque implementador e revisor eram cérebros diferentes. Ao assumir o papel de gate, você fica proibido de aprovar trabalho implementado por você mesmo na mesma sessão. Resolva assim:

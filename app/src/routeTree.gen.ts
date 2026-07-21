@@ -26,6 +26,7 @@ import { Route as MatchIndexRouteImport } from './routes/match/index'
 import { Route as MasterIndexRouteImport } from './routes/master/index'
 import { Route as MapaIndexRouteImport } from './routes/mapa/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as IncidentesIndexRouteImport } from './routes/incidentes/index'
 import { Route as ExecucaoIndexRouteImport } from './routes/execucao/index'
 import { Route as EspectroIndexRouteImport } from './routes/espectro/index'
 import { Route as DiretorMidiaIndexRouteImport } from './routes/diretor-midia/index'
@@ -129,6 +130,11 @@ const MapaIndexRoute = MapaIndexRouteImport.update({
 const LoginIndexRoute = LoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncidentesIndexRoute = IncidentesIndexRouteImport.update({
+  id: '/incidentes/',
+  path: '/incidentes/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExecucaoIndexRoute = ExecucaoIndexRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/diretor-midia/': typeof DiretorMidiaIndexRoute
   '/espectro/': typeof EspectroIndexRoute
   '/execucao/': typeof ExecucaoIndexRoute
+  '/incidentes/': typeof IncidentesIndexRoute
   '/login/': typeof LoginIndexRoute
   '/mapa/': typeof MapaIndexRoute
   '/master/': typeof MasterIndexRoute
@@ -285,6 +292,7 @@ export interface FileRoutesByTo {
   '/diretor-midia': typeof DiretorMidiaIndexRoute
   '/espectro': typeof EspectroIndexRoute
   '/execucao': typeof ExecucaoIndexRoute
+  '/incidentes': typeof IncidentesIndexRoute
   '/login': typeof LoginIndexRoute
   '/mapa': typeof MapaIndexRoute
   '/master': typeof MasterIndexRoute
@@ -324,6 +332,7 @@ export interface FileRoutesById {
   '/diretor-midia/': typeof DiretorMidiaIndexRoute
   '/espectro/': typeof EspectroIndexRoute
   '/execucao/': typeof ExecucaoIndexRoute
+  '/incidentes/': typeof IncidentesIndexRoute
   '/login/': typeof LoginIndexRoute
   '/mapa/': typeof MapaIndexRoute
   '/master/': typeof MasterIndexRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/diretor-midia/'
     | '/espectro/'
     | '/execucao/'
+    | '/incidentes/'
     | '/login/'
     | '/mapa/'
     | '/master/'
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/diretor-midia'
     | '/espectro'
     | '/execucao'
+    | '/incidentes'
     | '/login'
     | '/mapa'
     | '/master'
@@ -440,6 +451,7 @@ export interface FileRouteTypes {
     | '/diretor-midia/'
     | '/espectro/'
     | '/execucao/'
+    | '/incidentes/'
     | '/login/'
     | '/mapa/'
     | '/master/'
@@ -479,6 +491,7 @@ export interface RootRouteChildren {
   DiretorMidiaIndexRoute: typeof DiretorMidiaIndexRoute
   EspectroIndexRoute: typeof EspectroIndexRoute
   ExecucaoIndexRoute: typeof ExecucaoIndexRoute
+  IncidentesIndexRoute: typeof IncidentesIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   MapaIndexRoute: typeof MapaIndexRoute
   MasterIndexRoute: typeof MasterIndexRoute
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login/'
       preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incidentes/': {
+      id: '/incidentes/'
+      path: '/incidentes'
+      fullPath: '/incidentes/'
+      preLoaderRoute: typeof IncidentesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/execucao/': {
@@ -775,6 +795,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiretorMidiaIndexRoute: DiretorMidiaIndexRoute,
   EspectroIndexRoute: EspectroIndexRoute,
   ExecucaoIndexRoute: ExecucaoIndexRoute,
+  IncidentesIndexRoute: IncidentesIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   MapaIndexRoute: MapaIndexRoute,
   MasterIndexRoute: MasterIndexRoute,

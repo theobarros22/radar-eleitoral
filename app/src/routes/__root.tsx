@@ -62,6 +62,7 @@ const TOUR_IDS: Record<string, string> = {
   "/copilot/": "tour-copilot",
   "/crise/": "tour-crise",
   "/monitoramento/": "tour-monitoramento",
+  "/incidentes/": "tour-incidentes",
   "/espectro/": "tour-espectro",
   "/onboarding/": "tour-onboarding",
   "/config/": "tour-config",
@@ -110,6 +111,7 @@ const NAV_SECTIONS = [
     items: [
       { to: "/copilot/", label: "Pergunte ao Radar", icon: BrainCircuit },
       { to: "/crise/", label: "Radar de Crise", icon: Flame },
+      { to: "/incidentes/", label: "Radar de Incidentes", icon: AlertTriangle },
       { to: "/monitoramento/", label: "Monitoramento", icon: Activity },
       { to: "/espectro/", label: "Espectro Ideologico", icon: Telescope },
       { to: "/audiencia/", label: "Audiência", icon: Users },

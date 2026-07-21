@@ -23,8 +23,9 @@ import { useCampanha } from "~/hooks/useCampanha";
 import { useSocialAnalytics } from "~/hooks/useSocialAnalytics";
 import { getTema, SENTIMENTO_CORES } from "~/lib/temas";
 import SocialDataUpload from "~/components/radar/SocialDataUpload";
+import { InteligenciaSuperior } from "~/components/candidato/InteligenciaSuperior";
 
-type Aba = "estrategia" | "dados";
+type Aba = "estrategia" | "dados" | "inteligencia";
 
 // ── Types ───────────────────────────────────────────────────
 interface EstrategiaTrafego {
@@ -341,7 +342,7 @@ REGRAS:
 
       {/* Abas */}
       <div className="flex border-b border-surface-border">
-        {(["estrategia", "dados"] as Aba[]).map((a) => (
+        {(["estrategia", "inteligencia", "dados"] as Aba[]).map((a) => (
           <button
             key={a}
             onClick={() => setAba(a)}
@@ -349,7 +350,7 @@ REGRAS:
               aba === a ? "border-b-2 border-primary text-primary" : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
-            {a === "estrategia" ? <><Eye className="w-3 h-3" />ESTRATEGIA</> : (
+            {a === "estrategia" ? <><Eye className="w-3 h-3" />ESTRATEGIA</> : a === "inteligencia" ? <><Zap className="w-3 h-3" />INTELIGÊNCIA SUPERIOR</> : (
               <><Upload className="w-3 h-3" />DADOS DE MIDIA
                 {dadosSociais.length > 0 && (
                   <span className="bg-primary text-[#050505] text-[9px] font-bold px-1.5 py-0.5 rounded-full">{dadosSociais.length}</span>
@@ -359,6 +360,8 @@ REGRAS:
           </button>
         ))}
       </div>
+
+      {aba === "inteligencia" && <div className="h-[calc(100vh-18rem)] min-h-[560px]"><InteligenciaSuperior campanhaId={campanha?.id ?? null} cdMunicipio={campanha?.nm_municipio ?? null} sgUf={campanha?.sg_uf} /></div>}
 
       {/* ── ABA DADOS ── */}
       {aba === "dados" && (

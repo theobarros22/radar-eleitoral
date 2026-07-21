@@ -428,7 +428,7 @@ function DNACandidatoPage() {
             <div className="relative border border-surface-border overflow-hidden group h-48 bg-surface-subtle">
               <img
                 alt="Candidate Profile"
-                className="w-full h-full object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                className="w-full h-full object-contain p-1 grayscale brightness-75 group-hover:grayscale-0 transition-all duration-700"
                 src={campanha?.url_foto || cadastroMestre?.url_foto || "/natthalia.png"}
               />
               <div className="absolute top-2 left-2 bg-background/80 px-2 py-0.5 text-[9px] font-mono border border-surface-border text-primary font-bold">

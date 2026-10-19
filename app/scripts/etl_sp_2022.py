@@ -39,7 +39,7 @@ HEADERS = {
 UF = "SP"
 ANO = 2022
 BATCH_SIZE = 500
-WORK_DIR = Path(r"E:\RADAR ELEITORAL\etl_sp_2022")
+WORK_DIR = Path(os.environ.get("RADAR_ETL_SP_2022_WORK_DIR", r"E:\RADAR ELEITORAL\etl_sp_2022"))
 WORK_DIR.mkdir(exist_ok=True, parents=True)
 
 URLS = {
@@ -47,6 +47,17 @@ URLS = {
     "votacao_secao":  "https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_secao/votacao_secao_2022_SP.zip",
     "locais_votacao": "https://cdn.tse.jus.br/estatistica/sead/odsele/eleitorado_locais_votacao/eleitorado_local_votacao_2022.zip",
     "perfil_secao":   "https://cdn.tse.jus.br/estatistica/sead/odsele/perfil_eleitor_secao/perfil_eleitor_secao_2022_SP.zip",
+}
+
+CARGO_TEXTO_PARA_CODIGO = {
+    "PRESIDENTE": 1,
+    "GOVERNADOR": 3,
+    "SENADOR": 5,
+    "DEPUTADO FEDERAL": 6,
+    "DEPUTADO ESTADUAL": 7,
+    "DEPUTADO DISTRITAL": 8,
+    "PREFEITO": 11,
+    "VEREADOR": 13,
 }
 
 # ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -134,6 +145,25 @@ def process_in_batches(table: str, generator, transform_fn, label: str):
     return total
 
 
+def _resolver_cargo(row: dict):
+    ds_cargo_raw = (row.get("DS_CARGO") or row.get("NM_CARGO") or "").strip()
+    cd_cargo_raw = row.get("CD_CARGO")
+
+    cd_cargo = None
+    if cd_cargo_raw not in (None, ""):
+        try:
+            cd_cargo = int(cd_cargo_raw)
+        except (ValueError, TypeError):
+            cd_cargo = None
+
+    if cd_cargo is None and ds_cargo_raw:
+        cd_cargo = CARGO_TEXTO_PARA_CODIGO.get(ds_cargo_raw.upper())
+
+    if cd_cargo is not None:
+        return cd_cargo, (ds_cargo_raw or None), "validado"
+    return None, (ds_cargo_raw or None), "cargo_desconhecido"
+
+
 # ─── STEP 1: CANDIDATOS SP 2022 ──────────────────────────────────────────────
 
 def transform_candidato(row: dict):
@@ -187,14 +217,15 @@ def etl_candidatos():
 # ─── STEP 2: VOTACAO POR SECAO SP 2022 ───────────────────────────────────────
 
 def transform_votacao(row: dict):
-    # Filtrando apenas Deputado Federal (6)
-    try:
-        cd_cargo = int(row.get("CD_CARGO", 0) or 0)
-    except ValueError:
-        cd_cargo = 0
-        
-    if cd_cargo != 6:
-        return None
+    cd_cargo, ds_cargo, status_cargo = _resolver_cargo(row)
+
+    sq_candidato = None
+    sq_raw = row.get("SQ_CANDIDATO")
+    if sq_raw not in (None, ""):
+        try:
+            sq_candidato = int(sq_raw)
+        except (ValueError, TypeError):
+            sq_candidato = None
 
     nr_votavel = row.get("NR_VOTAVEL", row.get("NR_CANDIDATO", "")).strip()
     nm_votavel = row.get("NM_VOTAVEL", row.get("NM_CANDIDATO", "")).strip()
@@ -221,6 +252,10 @@ def transform_votacao(row: dict):
         "nm_candidato": nm_votavel[:200],
         "sg_partido": row.get("SG_PARTIDO", "")[:20],
         "qt_votos": qt_votos,
+        "cd_cargo": cd_cargo,
+        "ds_cargo": ds_cargo,
+        "sq_candidato": sq_candidato,
+        "status_cargo": status_cargo,
     }
 
 

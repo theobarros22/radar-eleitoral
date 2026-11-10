@@ -1,0 +1,19 @@
+{
+  "name": "radar-eleitoral-2",
+  "version": "2.0.0",
+  "description": "Radar Eleitoral 2.0 - War Room local (Volare Intelligence)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test:contract": "node tests/test_frontend_contract.js",
+    "test:inline": "node tests/test_inline_scripts.js",
+    "test:isolation": "node tests/test_candidate_isolation.js",
+    "test:visual": "electron tests/test_visual_resolutions.js",
+    "test:db": "node tests/test_db_isolation.js",
+    "test": "node tests/test_frontend_contract.js && node tests/test_inline_scripts.js && node tests/test_main_startup.js && node tests/test_candidate_isolation.js && node tests/test_db_isolation.js && electron tests/test_visual_resolutions.js"
+  },
+  "devDependencies": {
+    "electron": "^44.2.0"
+  }
+}

@@ -7,6 +7,7 @@ Objetivo: voltar a executar o painel Electron com o banco local. Este componente
 - Código do painel e scripts SQL nesta branch (`backup/radar-local-20261110`).
 - Cópia de arquivos e programas locais em `F:\RADAR_BACKUP_VERIFICADO_20261110\fontes-locais` (manifesto `fontes-manifesto.json`).
 - Dump de 29/10/2026 em `F:\RADAR_BACKUP_VERIFICADO_20261110\radar_local_2026-10-29_220002.dump` (`verificacao.json`, SHA-256 conferido, `pg_restore --list` passou).
+- Dump novo da instância recuperada em `F:\RADAR_BACKUP_VERIFICADO_20261110\radar_local_recuperado_20261110.dump` (`radar_local_recuperado_20261110.manifest.json`; 2.884.666.768 bytes; SHA-256 `c37db5071b26354795cba41966dcd987e5ff4a3eb796161f0f93869140346f7b`; `pg_restore --list` passou). Gerado após iniciar a cópia física na porta isolada 55433. Uma restauração completa desse dump ainda não foi testada.
 - Cópia física do `pgdata` de 10/11/2026 em `F:\RADAR_BACKUP_VERIFICADO_20261110\pgdata-copia-fria-nao-restaurada` (`pgdata-manifesto.json`, 2.444 arquivos com SHA-256 conferido). Essa cópia foi iniciada em F: na porta isolada 55433; recuperação automática do PostgreSQL terminou e consultas de leitura retornaram 209 tabelas públicas, 6 campanhas e 36 registros de espectro. Isso ainda não valida todas as funções da aplicação.
 
 O repositório **não contém o banco, credenciais, binários PostgreSQL/PostgREST nem dados de campanha**. Guarde o diretório F: e seus manifestos separadamente; clonar apenas este repositório não recupera os dados.
